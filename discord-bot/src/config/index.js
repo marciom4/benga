@@ -36,6 +36,8 @@ const config = {
     sessionSecret: process.env.SESSION_SECRET || '',
     sessionTtlMs: (Number(process.env.SESSION_TTL_HOURS) || 168) * 3600 * 1000,
     trustProxy: bool(process.env.TRUST_PROXY, false),
+    // false = roda só o bot, sem o painel web (ex.: hospedagens que não aceitam sites).
+    enabled: bool(process.env.DASHBOARD_ENABLED, true),
   },
   storage: {
     databasePath: path.resolve(ROOT, process.env.DATABASE_PATH || './data/bot.sqlite'),
@@ -52,7 +54,7 @@ config.web.secureCookies = config.web.baseUrl.startsWith('https://');
 /**
  * Validates mandatory variables. Returns an array of human readable problems.
  */
-config.validate = function validate({ requireWeb = true } = {}) {
+config.validate = function validate({ requireWeb = config.web.enabled } = {}) {
   const problems = [];
   if (!config.discord.token) problems.push('DISCORD_TOKEN não definido.');
   if (!/^\d{15,25}$/.test(config.discord.clientId)) problems.push('DISCORD_CLIENT_ID inválido ou ausente.');

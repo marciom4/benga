@@ -17,13 +17,18 @@ async function main() {
 
   const stats = require('./services/statsService');
   const { createClient } = require('./bot/client');
-  const { createServer } = require('./dashboard/server');
   const scheduler = require('./systems/scheduler');
 
   stats.start();
   const client = createClient();
-  const web = createServer(client);
-  await web.listen();
+  let web = null;
+  if (config.web.enabled) {
+    const { createServer } = require('./dashboard/server');
+    web = createServer(client);
+    await web.listen();
+  } else {
+    logger.info('Painel web desativado (DASHBOARD_ENABLED=false): executando somente o bot.');
+  }
   await client.login(config.discord.token);
 
   let shuttingDown = false;
@@ -33,8 +38,8 @@ async function main() {
     logger.info(`Recebido ${signal}, encerrando...`);
     scheduler.stop();
     stats.stop();
-    web.io.close();
-    web.server.close();
+    web?.io.close();
+    web?.server.close();
     await client.destroy().catch(() => null);
     database.close();
     process.exit(0);

@@ -18,9 +18,10 @@ Bot completo para Discord com site e painel de administração web. O bot e o pa
 8. [Comandos](#comandos)
 9. [Permissões e segurança](#permissões-e-segurança)
 10. [Estrutura do projeto](#estrutura-do-projeto)
-11. [Raspberry Pi (instalação automática)](#raspberry-pi-instalação-automática)
-12. [Produção](#produção)
-13. [Solução de problemas](#solução-de-problemas)
+11. [Discloud (grátis, somente o bot)](#discloud-grátis-somente-o-bot)
+12. [Raspberry Pi (instalação automática)](#raspberry-pi-instalação-automática)
+13. [Produção](#produção)
+14. [Solução de problemas](#solução-de-problemas)
 
 ---
 
@@ -121,6 +122,7 @@ npm run check
 | `DISCORD_CLIENT_SECRET` | sim | Client Secret do OAuth2. |
 | `SESSION_SECRET` | sim | String aleatória com 32+ caracteres. Também deriva a chave que criptografa os tokens OAuth guardados na sessão. |
 | `BASE_URL` | sim | URL pública do painel, sem barra final. |
+| `DASHBOARD_ENABLED` | não | `false` roda só o bot, sem o painel (padrão `true`). Sem o painel, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET` e `BASE_URL` não são exigidos. |
 | `PORT` | não | Porta HTTP (padrão `3000`). |
 | `HOST` | não | Interface do painel. Use `127.0.0.1` quando o acesso externo for por túnel (o script do Raspberry Pi já faz isso). |
 | `DEV_GUILD_ID` | não | Se definido, os comandos slash são registrados só nesse servidor (aparecem na hora). Vazio = registro global (pode levar alguns minutos). |
@@ -252,6 +254,27 @@ discord-bot/
 **Como as partes conversam:** o painel chama a API REST (`/api/guilds/:id/...`), que valida a entrada, confere a permissão e chama os mesmos `systems/` usados pelos comandos. Os sistemas gravam no banco e publicam eventos no barramento interno (`services/eventBus.js`); o Socket.IO repassa esses eventos só para quem tem acesso ao módulo daquele servidor. As configurações ficam em cache e são invalidadas a cada alteração, então o bot usa os valores novos imediatamente.
 
 ---
+
+## Discloud (grátis, somente o bot)
+
+No plano grátis, a Discloud hospeda apenas **bots**: sites, como o painel, exigem um plano pago. Por isso o fluxo é este: o **bot fica online na Discloud** e o **painel roda no seu PC** quando você quiser configurar.
+
+1. No seu PC: `npm install`, preencha o `.env` com `BASE_URL=http://localhost:3000` e cadastre `http://localhost:3000/auth/callback` em OAuth2 → Redirects.
+2. Rode `npm start`, abra <http://localhost:3000> e configure tudo pelo painel.
+3. Pare com **Ctrl+C**. Nunca deixe o bot rodando no PC e na Discloud ao mesmo tempo, senão ele responde em dobro.
+4. Gere o pacote de envio:
+
+```bash
+npm run discloud
+```
+
+5. Envie o `discloud-upload.zip` pelo site ou pelo bot da Discloud.
+
+O ZIP leva o `discloud.config`, o código, o banco de dados com as suas configurações e um `.env` com `DASHBOARD_ENABLED=false` (só o bot). Ele contém o token: não compartilhe.
+
+**Para mudar configurações depois:** pare o bot na Discloud, baixe um backup dos arquivos da aplicação e coloque a pasta `data/` dele no projeto do seu PC, para não perder tickets, advertências e outros dados registrados enquanto o bot estava online. Depois repita os passos 2 a 5.
+
+O plano grátis tem cerca de 100 MB de RAM e o bot já foi ajustado para gastar pouco. Se ele reiniciar por falta de memória em servidores grandes, aumente o `RAM` no `discloud.config`, se o seu plano permitir.
 
 ## Raspberry Pi (instalação automática)
 

@@ -20,7 +20,14 @@ function createClient() {
       GatewayIntentBits.DirectMessages,
     ],
     partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.GuildMember, Partials.User],
-    makeCache: Options.cacheWithLimits({ ...Options.DefaultMakeCacheSettings, MessageManager: 500 }),
+    // Small caches keep memory low (hosts like Discloud's free plan have ~100 MB).
+    // Message logs (deleted/edited) only need recent messages; older ones are logged as uncached.
+    makeCache: Options.cacheWithLimits({ ...Options.DefaultMakeCacheSettings, MessageManager: 100, ReactionManager: 0, PresenceManager: 0 }),
+    sweepers: {
+      ...Options.DefaultSweeperSettings,
+      messages: { interval: 900, lifetime: 3600 },
+      threads: { interval: 3600, lifetime: 3600 },
+    },
     allowedMentions: { parse: ['users'], repliedUser: false },
   });
 
