@@ -15,6 +15,20 @@ async function main() {
   database.init(config.storage.databasePath);
   logger.info(`Banco de dados: ${config.storage.databasePath}`);
 
+  // ── MODE=panel: only the web panel; the bot connects to it through the bridge ──
+  if (config.mode === 'panel') {
+    const { createServer } = require('./dashboard/server');
+    const { createPanelBridge } = require('./bridge/panelBridge');
+    const web = createServer(null, { bridge: createPanelBridge() });
+    await web.listen();
+    logger.info('Modo painel: aguardando a conexão do bot pela ponte.');
+    registerShutdown(async () => {
+      web.io.close();
+      web.server.close();
+    });
+    return;
+  }
+
   const stats = require('./services/statsService');
   const { createClient } = require('./bot/client');
   const scheduler = require('./systems/scheduler');
@@ -22,25 +36,37 @@ async function main() {
   stats.start();
   const client = createClient();
   let web = null;
-  if (config.web.enabled) {
+  let bridge = null;
+  if (config.mode === 'all') {
     const { createServer } = require('./dashboard/server');
     web = createServer(client);
     await web.listen();
+  } else if (config.bridge.panelUrl) {
+    const { startBotBridge } = require('./bridge/botBridge');
+    bridge = startBotBridge(client);
+    logger.info(`Modo bot: o painel fica em ${config.bridge.panelUrl} (conectando pela ponte).`);
   } else {
-    logger.info('Painel web desativado (DASHBOARD_ENABLED=false): executando somente o bot.');
+    logger.info('Modo bot: painel web desativado, executando somente o bot.');
   }
   await client.login(config.discord.token);
 
+  registerShutdown(async () => {
+    scheduler.stop();
+    stats.stop();
+    bridge?.close();
+    web?.io.close();
+    web?.server.close();
+    await client.destroy().catch(() => null);
+  });
+}
+
+function registerShutdown(cleanup) {
   let shuttingDown = false;
   const shutdown = async (signal) => {
     if (shuttingDown) return;
     shuttingDown = true;
     logger.info(`Recebido ${signal}, encerrando...`);
-    scheduler.stop();
-    stats.stop();
-    web?.io.close();
-    web?.server.close();
-    await client.destroy().catch(() => null);
+    await cleanup().catch(() => null);
     database.close();
     process.exit(0);
   };

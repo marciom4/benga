@@ -28,10 +28,15 @@ function moduleForEvent(event) {
 
 const OVERVIEW_EVENTS = new Set(['ticket:opened', 'ticket:closed', 'registration:new', 'suggestion:new', 'moderation:new', 'member:join', 'member:leave']);
 
-function setupSocket(httpServer, sessionMiddleware, client) {
+function setupSocket(httpServer, sessionMiddleware, client, bridge = null) {
   const allowedOrigin = new URL(config.web.baseUrl).origin;
+  // Where status and access checks come from: the local bot, or the remote bot through the bridge.
+  const source = bridge
+    ? { status: () => bridge.status(), access: (guildId, userId) => bridge.access(guildId, userId) }
+    : { status: () => botStatus(client), access: (guildId, userId) => getAccess(client, guildId, userId) };
   const io = new Server(httpServer, {
     serveClient: true,
+    maxHttpBufferSize: bridge ? 16 * 1024 * 1024 : 1e6, // bridge responses may carry transcripts
     allowRequest: (req, callback) => {
       const origin = req.headers.origin;
       callback(null, !origin || origin === allowedOrigin);
@@ -39,6 +44,7 @@ function setupSocket(httpServer, sessionMiddleware, client) {
   });
 
   io.engine.use(sessionMiddleware);
+  if (bridge) bridge.attach(io);
   io.use((socket, next) => {
     const user = socket.request.session?.user;
     if (!user) return next(new Error('unauthorized'));
@@ -48,13 +54,13 @@ function setupSocket(httpServer, sessionMiddleware, client) {
 
   io.on('connection', (socket) => {
     socket.join('global');
-    socket.emit('bot:status', botStatus(client));
+    socket.emit('bot:status', source.status());
 
     socket.on('guild:join', async (guildId, ack = () => null) => {
       try {
         if (typeof guildId !== 'string' || !/^\d{15,25}$/.test(guildId)) return ack({ ok: false });
         for (const room of socket.rooms) if (room.startsWith('guild:')) socket.leave(room);
-        const access = await getAccess(client, guildId, socket.data.userId);
+        const access = await source.access(guildId, socket.data.userId);
         if (!access) return ack({ ok: false, error: 'forbidden' });
         for (const module of access.modules) socket.join(`guild:${guildId}:${module}`);
         return ack({ ok: true });
@@ -75,7 +81,7 @@ function setupSocket(httpServer, sessionMiddleware, client) {
     if (OVERVIEW_EVENTS.has(event)) io.to(`guild:${guildId}:overview`).emit('guild:activity', { event, payload });
   });
 
-  const pushStatus = () => io.to('global').emit('bot:status', botStatus(client));
+  const pushStatus = () => io.to('global').emit('bot:status', source.status());
   bus.on('bot:status', pushStatus);
   bus.on('bot:guilds', pushStatus);
   bus.on('bot:ready', pushStatus);

@@ -15,7 +15,7 @@ const logger = require('../utils/logger')('web');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-function createServer(client) {
+function createServer(client, { bridge = null } = {}) {
   const app = express();
   app.set('client', client);
   app.set('trust proxy', config.web.trustProxy ? 1 : false);
@@ -69,7 +69,7 @@ function createServer(client) {
   app.use(sessionMiddleware);
 
   app.use('/auth', authRoutes);
-  app.use('/api', createApiRouter(client));
+  app.use('/api', createApiRouter(client, bridge));
 
   // Static assets
   const chartJsPath = path.join(path.dirname(require.resolve('chart.js')), 'chart.umd.min.js');
@@ -88,7 +88,7 @@ function createServer(client) {
   app.use(errorHandler);
 
   const server = http.createServer(app);
-  const io = setupSocket(server, sessionMiddleware, client);
+  const io = setupSocket(server, sessionMiddleware, client, bridge);
 
   function listen() {
     return new Promise((resolve) => {

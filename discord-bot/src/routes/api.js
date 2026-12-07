@@ -12,7 +12,8 @@ const guilds = require('../controllers/guildsController');
 const logs = require('../controllers/logsController');
 const guildRoutes = require('./guild');
 
-function createApiRouter(client) {
+function createApiRouter(client, bridge = null) {
+  if (bridge) return createPanelRouter(bridge);
   const router = express.Router();
   router.use(apiLimiter);
 
@@ -32,6 +33,57 @@ function createApiRouter(client) {
   router.get('/system/security', requireOwner, h(logs.securityList));
 
   router.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
+  return router;
+}
+
+/**
+ * MODE=panel: login, session, CSRF and rate limits are handled here; every request that needs the
+ * bot (data, actions, access checks) is forwarded to it through the bridge.
+ */
+function createPanelRouter(bridge) {
+  const config = require('../config');
+  const { OFFLINE_STATUS } = require('../bridge/panelBridge');
+  const { accessToken, simplifyGuilds } = require('../controllers/authController');
+  const oauth = require('../services/discordOAuth');
+  const { HttpError } = require('../utils/httpError');
+  const router = express.Router();
+  router.use(apiLimiter);
+
+  const forward = async (req, res, override = {}) => {
+    const method = override.method || req.method;
+    const result = await bridge.request({
+      method,
+      url: override.url || req.originalUrl.replace(/^\/api/, ''),
+      body: method === 'GET' ? undefined : req.body,
+      ip: req.ip,
+      session: req.session?.user ? { user: req.session.user, guilds: req.session.guilds || [], guildsFetchedAt: req.session.guildsFetchedAt } : {},
+    });
+    res.status(result.status || 502);
+    for (const [k, v] of Object.entries(result.headers || {})) res.set(k, v);
+    res.send(Buffer.from(result.body || []));
+  };
+
+  router.get('/public/stats', h(async (req, res) => {
+    if (!bridge.connected()) return res.json({ ...OFFLINE_STATUS, tickets: 0, brandName: config.brandName });
+    return forward(req, res);
+  }));
+
+  router.use(requireAuth, csrfProtection);
+  router.get('/me', h(auth.me));
+  router.post('/auth/logout', h(auth.logout));
+  router.get('/bot/status', h(async (req, res) => {
+    if (!bridge.connected()) return res.json({ ...bridge.status(), tickets: 0, totals: {}, series: [] });
+    return forward(req, res);
+  }));
+  router.post('/guilds/refresh', h(async (req, res) => {
+    const token = await accessToken(req).catch(() => null);
+    if (!token) throw new HttpError(401, 'Sessão expirada. Faça login novamente.');
+    req.session.guilds = simplifyGuilds(await oauth.fetchGuilds(token));
+    req.session.guildsFetchedAt = Date.now();
+    return forward(req, res, { method: 'GET', url: '/guilds' });
+  }));
+  router.get('/system/security', requireOwner, h(logs.securityList));
+  router.use(h((req, res) => forward(req, res)));
   return router;
 }
 

@@ -2,6 +2,8 @@
 
 Bot completo para Discord com site e painel de administração web. O bot e o painel rodam **no mesmo processo** e compartilham o mesmo cliente do Discord e o mesmo banco de dados: o que você muda no painel vale na hora no bot, e o que acontece no Discord aparece no painel em tempo real (Socket.IO).
 
+Se quiser hospedar os dois separados (por exemplo, bot na Discloud e painel no Render, ambos grátis), use o [modo ponte](#modo-ponte-bot-na-discloud--painel-no-render).
+
 **Stack:** Node.js 20+, discord.js v14, Express, Socket.IO, SQLite (better-sqlite3), Chart.js, HTML/CSS/JS sem etapa de build, OAuth2 do Discord.
 
 ---
@@ -19,9 +21,10 @@ Bot completo para Discord com site e painel de administração web. O bot e o pa
 9. [Permissões e segurança](#permissões-e-segurança)
 10. [Estrutura do projeto](#estrutura-do-projeto)
 11. [Discloud (grátis, somente o bot)](#discloud-grátis-somente-o-bot)
-12. [Raspberry Pi (instalação automática)](#raspberry-pi-instalação-automática)
-13. [Produção](#produção)
-14. [Solução de problemas](#solução-de-problemas)
+12. [Modo ponte: bot na Discloud + painel no Render](#modo-ponte-bot-na-discloud--painel-no-render)
+13. [Raspberry Pi (instalação automática)](#raspberry-pi-instalação-automática)
+14. [Produção](#produção)
+15. [Solução de problemas](#solução-de-problemas)
 
 ---
 
@@ -122,7 +125,10 @@ npm run check
 | `DISCORD_CLIENT_SECRET` | sim | Client Secret do OAuth2. |
 | `SESSION_SECRET` | sim | String aleatória com 32+ caracteres. Também deriva a chave que criptografa os tokens OAuth guardados na sessão. |
 | `BASE_URL` | sim | URL pública do painel, sem barra final. |
-| `DASHBOARD_ENABLED` | não | `false` roda só o bot, sem o painel (padrão `true`). Sem o painel, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET` e `BASE_URL` não são exigidos. |
+| `MODE` | não | `all` (padrão): bot + painel. `bot`: só o bot. `panel`: só o painel, ligado a um bot remoto pelo modo ponte. |
+| `PANEL_URL` | não | Só no bot (`MODE=bot`): endereço https do painel no modo ponte. |
+| `BRIDGE_SECRET` | no modo ponte | Mesmo valor no bot e no painel, 32+ caracteres. Autentica a conexão entre os dois. |
+| `DASHBOARD_ENABLED` | não | `false` é o mesmo que `MODE=bot`: roda só o bot, sem o painel (padrão `true`). Sem o painel, `DISCORD_CLIENT_SECRET`, `SESSION_SECRET` e `BASE_URL` não são exigidos. |
 | `PORT` | não | Porta HTTP (padrão `3000`). |
 | `HOST` | não | Interface do painel. Use `127.0.0.1` quando o acesso externo for por túnel (o script do Raspberry Pi já faz isso). |
 | `DEV_GUILD_ID` | não | Se definido, os comandos slash são registrados só nesse servidor (aparecem na hora). Vazio = registro global (pode levar alguns minutos). |
@@ -227,7 +233,9 @@ Os cargos definidos como **moderação** ou **administração** nas configuraç�
 discord-bot/
 ├── scripts/
 │   ├── check.js              # verificação offline (npm run check)
-│   └── deploy-commands.js    # registro manual dos comandos slash
+│   ├── deploy-commands.js    # registro manual dos comandos slash
+│   ├── discloud-zip.js       # gera o pacote da Discloud (npm run discloud)
+│   └── install-raspberry.sh  # instalação automática no Raspberry Pi
 └── src/
     ├── index.js              # inicialização: banco → bot → painel
     ├── config/               # variáveis de ambiente e constantes (módulos, tipos de log, padrões)
@@ -243,6 +251,7 @@ discord-bot/
     ├── utils/                # logger, tempo, placeholders, construtor de mensagens, transcript, permissões
     ├── routes/               # rotas HTTP (/auth, /api, /api/guilds/:id/…)
     ├── controllers/          # controladores da API
+    ├── bridge/               # modo ponte: bot e painel em hospedagens diferentes
     └── dashboard/
         ├── server.js         # Express + segurança + arquivos estáticos
         ├── socket.js         # Socket.IO com sessão e salas por servidor/módulo
@@ -253,11 +262,13 @@ discord-bot/
 
 **Como as partes conversam:** o painel chama a API REST (`/api/guilds/:id/...`), que valida a entrada, confere a permissão e chama os mesmos `systems/` usados pelos comandos. Os sistemas gravam no banco e publicam eventos no barramento interno (`services/eventBus.js`); o Socket.IO repassa esses eventos só para quem tem acesso ao módulo daquele servidor. As configurações ficam em cache e são invalidadas a cada alteração, então o bot usa os valores novos imediatamente.
 
+No **modo ponte**, o painel (`MODE=panel`) cuida só do login, das sessões e do CSRF; as demais chamadas da API seguem pelo WebSocket autenticado que o bot abre até o painel e são executadas pelo bot com as mesmas rotas, validações e permissões. Os eventos em tempo real voltam pelo mesmo caminho.
+
 ---
 
 ## Discloud (grátis, somente o bot)
 
-No plano grátis, a Discloud hospeda apenas **bots**: sites, como o painel, exigem um plano pago. Por isso o fluxo é este: o **bot fica online na Discloud** e o **painel roda no seu PC** quando você quiser configurar.
+No plano grátis, a Discloud hospeda apenas **bots**: sites, como o painel, exigem um plano pago. Para ter o painel sempre online, veja o [modo ponte](#modo-ponte-bot-na-discloud--painel-no-render). Sem ele, o fluxo é este: o **bot fica online na Discloud** e o **painel roda no seu PC** quando você quiser configurar.
 
 1. No seu PC: `npm install`, preencha o `.env` com `BASE_URL=http://localhost:3000` e cadastre `http://localhost:3000/auth/callback` em OAuth2 → Redirects.
 2. Rode `npm start`, abra <http://localhost:3000> e configure tudo pelo painel.
@@ -270,11 +281,77 @@ npm run discloud
 
 5. Envie o `discloud-upload.zip` pelo site ou pelo bot da Discloud.
 
-O ZIP leva o `discloud.config`, o código, o banco de dados com as suas configurações e um `.env` com `DASHBOARD_ENABLED=false` (só o bot). Ele contém o token: não compartilhe.
+O ZIP leva o `discloud.config`, o código, o banco de dados com as suas configurações e um `.env` com `MODE=bot` (só o bot). Ele contém o token: não compartilhe.
 
 **Para mudar configurações depois:** pare o bot na Discloud, baixe um backup dos arquivos da aplicação e coloque a pasta `data/` dele no projeto do seu PC, para não perder tickets, advertências e outros dados registrados enquanto o bot estava online. Depois repita os passos 2 a 5.
 
 O plano grátis tem cerca de 100 MB de RAM e o bot já foi ajustado para gastar pouco. Se ele reiniciar por falta de memória em servidores grandes, aumente o `RAM` no `discloud.config`, se o seu plano permitir.
+
+## Modo ponte: bot na Discloud + painel no Render
+
+Assim o painel fica online o tempo todo, sem PC ligado, e tudo continua grátis (sem cartão). O **bot** roda na Discloud com o banco de dados; o **painel** roda no plano grátis do Render e conversa com o bot por uma conexão segura (WebSocket) que o próprio bot abre até o painel. Todas as ações do painel são executadas pelo bot, então os dados ficam num lugar só.
+
+### 1. Gere os segredos
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Rode duas vezes: um resultado é o `BRIDGE_SECRET` (vai no bot e no painel), o outro é o `SESSION_SECRET` do painel.
+
+### 2. Painel no Render
+
+1. Crie uma conta em <https://render.com> (dá para entrar com o GitHub) e envie este projeto para um repositório seu no GitHub. **Não envie o `.env`** (ele já está no `.gitignore`).
+2. **New → Web Service**, escolha o repositório e preencha:
+   - **Root Directory:** `discord-bot` (a pasta onde está o `package.json`)
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Instance Type:** Free
+3. Em **Environment**, adicione:
+
+| Variável | Valor |
+| --- | --- |
+| `MODE` | `panel` |
+| `BASE_URL` | `https://SEU-APP.onrender.com` (o endereço que o Render mostrar, sem barra final) |
+| `TRUST_PROXY` | `true` |
+| `DISCORD_CLIENT_ID` | Application ID |
+| `DISCORD_CLIENT_SECRET` | Client Secret |
+| `SESSION_SECRET` | um dos segredos do passo 1 |
+| `BRIDGE_SECRET` | o outro segredo do passo 1 |
+| `OWNER_IDS` | seu ID de usuário (opcional) |
+
+O painel **não** precisa do `DISCORD_TOKEN`.
+
+4. No Developer Portal, em **OAuth2 → Redirects**, adicione `https://SEU-APP.onrender.com/auth/callback`.
+5. Abra o endereço do painel. Enquanto o bot não se conectar, ele aparece como offline.
+
+### 3. Bot na Discloud
+
+1. No `.env` do seu PC, preencha:
+
+```env
+PANEL_URL=https://SEU-APP.onrender.com
+BRIDGE_SECRET=o-mesmo-segredo-da-ponte
+```
+
+2. Gere o pacote. **No primeiro envio**, se você já configurou o bot pelo painel do PC, leve o banco junto:
+
+```bash
+npm run discloud -- --with-data
+```
+
+Nos envios seguintes (atualização de código), use só `npm run discloud`: no modo ponte o ZIP **não** leva a pasta `data/`, para não apagar os tickets e as configurações que o bot já tem online.
+
+3. Envie o `discloud-upload.zip` na Discloud. O log do bot deve mostrar `Conectado ao painel remoto`, e o painel passa a mostrar o bot online.
+
+### Bom saber
+
+- O plano grátis do Render "dorme" após uns 15 minutos sem tráfego e acorda no próximo acesso (a primeira abertura pode levar perto de um minuto). As tentativas de reconexão do bot também acordam o painel.
+- O disco do Render grátis é apagado a cada reinício: você precisa entrar de novo no painel, e o log de segurança da página **Sistema** recomeça. Os dados do bot (tickets, configurações, logs) não são afetados, porque ficam na Discloud.
+- O painel só aceita o bot que apresentar o `BRIDGE_SECRET` certo. Se o segredo vazar, troque-o nos dois lados.
+- Nunca rode o bot no PC enquanto ele estiver online na Discloud.
+
+---
 
 ## Raspberry Pi (instalação automática)
 

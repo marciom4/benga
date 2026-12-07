@@ -2,8 +2,10 @@
 
 /**
  * Gera "discloud-upload.zip" pronto para enviar à Discloud (plano grátis: somente o bot).
- * Inclui: discloud.config, package.json, package-lock.json, src/, .env (com DASHBOARD_ENABLED=false)
- * e a pasta data/ (banco de dados e transcripts com as configurações feitas no painel local).
+ * Inclui: discloud.config, package.json, package-lock.json, src/ e um .env com MODE=bot.
+ * Sem PANEL_URL (painel no PC): inclui também a pasta data/ com as configurações feitas no painel local.
+ * Com PANEL_URL (modo ponte, painel no Render): data/ fica de fora, para um novo envio não apagar
+ * os dados do bot que está online. Use "npm run discloud -- --with-data" para enviá-la mesmo assim.
  * Não inclui node_modules (a Discloud instala as dependências).
  * Uso: npm run discloud      (pare o bot local antes!)
  */
@@ -24,6 +26,13 @@ const envGet = (k) => (envText.match(new RegExp(`^${k}=(.*)$`, 'm')) || [])[1]?.
 if (!envGet('DISCORD_TOKEN')) die('DISCORD_TOKEN está vazio no .env.');
 if (!/^\d{15,25}$/.test(envGet('DISCORD_CLIENT_ID'))) die('DISCORD_CLIENT_ID está vazio ou inválido no .env.');
 
+const panelUrl = envGet('PANEL_URL');
+if (panelUrl) {
+  if (!/^https:\/\/[^/]+/.test(panelUrl)) die('PANEL_URL deve ser o endereço https do painel (ex.: https://meu-painel.onrender.com).');
+  if (envGet('BRIDGE_SECRET').length < 32) die('BRIDGE_SECRET precisa ter pelo menos 32 caracteres (o mesmo valor configurado no painel).');
+}
+const withData = !panelUrl || process.argv.includes('--with-data');
+
 const dbRel = (envGet('DATABASE_PATH') || './data/bot.sqlite').replace(/^\.\//, '');
 const wal = path.join(ROOT, `${dbRel}-wal`);
 if (fs.existsSync(wal) && fs.statSync(wal).size > 0) {
@@ -31,9 +40,10 @@ if (fs.existsSync(wal) && fs.statSync(wal).size > 0) {
 }
 
 // The uploaded .env runs the bot only (the free plan does not host websites).
-const uploadEnv = /^DASHBOARD_ENABLED=.*$/m.test(envText)
-  ? envText.replace(/^DASHBOARD_ENABLED=.*$/m, 'DASHBOARD_ENABLED=false')
-  : `${envText.replace(/\n*$/, '\n')}DASHBOARD_ENABLED=false\n`;
+const setVar = (text, key, value) => (new RegExp(`^${key}=.*$`, 'm').test(text)
+  ? text.replace(new RegExp(`^${key}=.*$`, 'm'), `${key}=${value}`)
+  : `${text.replace(/\n*$/, '\n')}${key}=${value}\n`);
+const uploadEnv = setVar(setVar(envText, 'MODE', 'bot'), 'DASHBOARD_ENABLED', 'false');
 
 // ───────────── File list ─────────────
 const files = [];
@@ -53,7 +63,7 @@ const add = (rel) => {
 if (!files.some((f) => f.name === 'discloud.config')) die('discloud.config não encontrado na pasta do projeto.');
 files.push({ name: '.env', data: Buffer.from(uploadEnv) });
 const dataDir = path.dirname(dbRel);
-const hasData = fs.existsSync(path.join(ROOT, dbRel));
+const hasData = withData && fs.existsSync(path.join(ROOT, dbRel));
 if (hasData) add(dataDir);
 
 // ───────────── Minimal ZIP writer (deflate) ─────────────
@@ -119,8 +129,10 @@ fs.writeFileSync(OUT, Buffer.concat([...locals, ...centrals, end]));
 
 const kb = Math.round(fs.statSync(OUT).size / 1024);
 console.log(`\n✔ Gerado: ${path.relative(process.cwd(), OUT) || OUT} (${files.length} arquivos, ${kb} KB)`);
-console.log(hasData
-  ? '  Inclui o banco de dados com as configurações feitas no painel.'
-  : '  Atenção: nenhum banco de dados encontrado. O bot vai começar com as configurações padrão.');
-console.log('  O .env do ZIP roda somente o bot (DASHBOARD_ENABLED=false). Seu .env local não foi alterado.');
+if (hasData) console.log('  Inclui o banco de dados com as configurações feitas no painel.');
+else if (!withData) console.log('  Modo ponte: o banco de dados NÃO foi incluído (os dados ficam no bot online).');
+else console.log('  Atenção: nenhum banco de dados encontrado. O bot vai começar com as configurações padrão.');
+console.log(panelUrl
+  ? `  O bot vai se conectar ao painel em ${panelUrl}. Seu .env local não foi alterado.`
+  : '  O .env do ZIP roda somente o bot (MODE=bot). Seu .env local não foi alterado.');
 console.log('  Não compartilhe este arquivo: ele contém o token do bot.\n');

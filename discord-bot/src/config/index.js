@@ -36,8 +36,23 @@ const config = {
     sessionSecret: process.env.SESSION_SECRET || '',
     sessionTtlMs: (Number(process.env.SESSION_TTL_HOURS) || 168) * 3600 * 1000,
     trustProxy: bool(process.env.TRUST_PROXY, false),
-    // false = roda só o bot, sem o painel web (ex.: hospedagens que não aceitam sites).
-    enabled: bool(process.env.DASHBOARD_ENABLED, true),
+  },
+  /**
+   * MODE: all   = bot + painel no mesmo processo (padrão)
+   *       bot   = somente o bot (com PANEL_URL, conecta-se a um painel remoto pela ponte)
+   *       panel = somente o painel; repassa os pedidos ao bot conectado pela ponte
+   * DASHBOARD_ENABLED=false continua valendo como sinônimo de MODE=bot.
+   */
+  mode: (() => {
+    const m = String(process.env.MODE || '').toLowerCase();
+    if (['all', 'bot', 'panel'].includes(m)) return m;
+    return bool(process.env.DASHBOARD_ENABLED, true) ? 'all' : 'bot';
+  })(),
+  bridge: {
+    // Endereço público do painel remoto (usado pelo bot em MODE=bot).
+    panelUrl: (process.env.PANEL_URL || '').replace(/\/+$/, ''),
+    // Senha compartilhada entre bot e painel (mesmo valor nos dois lados, 32+ caracteres).
+    secret: process.env.BRIDGE_SECRET || '',
   },
   storage: {
     databasePath: path.resolve(ROOT, process.env.DATABASE_PATH || './data/bot.sqlite'),
@@ -51,13 +66,25 @@ const config = {
 config.web.redirectUri = `${config.web.baseUrl}/auth/callback`;
 config.web.secureCookies = config.web.baseUrl.startsWith('https://');
 
+config.web.enabled = config.mode !== 'bot';
+config.runsBot = config.mode !== 'panel';
+
 /**
  * Validates mandatory variables. Returns an array of human readable problems.
  */
 config.validate = function validate({ requireWeb = config.web.enabled } = {}) {
   const problems = [];
-  if (!config.discord.token) problems.push('DISCORD_TOKEN não definido.');
+  if (config.runsBot && !config.discord.token) problems.push('DISCORD_TOKEN não definido.');
   if (!/^\d{15,25}$/.test(config.discord.clientId)) problems.push('DISCORD_CLIENT_ID inválido ou ausente.');
+  const needsBridge = config.mode === 'panel' || (config.mode === 'bot' && config.bridge.panelUrl);
+  if (needsBridge && config.bridge.secret.length < 32) problems.push('BRIDGE_SECRET deve ter pelo menos 32 caracteres (o mesmo valor no bot e no painel).');
+  if (config.mode === 'bot' && config.bridge.panelUrl) {
+    try {
+      new URL(config.bridge.panelUrl);
+    } catch {
+      problems.push('PANEL_URL inválida.');
+    }
+  }
   if (requireWeb) {
     if (!config.discord.clientSecret) problems.push('DISCORD_CLIENT_SECRET não definido.');
     if (config.web.sessionSecret.length < 32) problems.push('SESSION_SECRET deve ter pelo menos 32 caracteres.');
