@@ -11,7 +11,9 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
+const Module = require('node:module');
 
 process.env.SESSION_SECRET ||= 'check-only-secret-check-only-secret-0000';
 process.env.DISCORD_CLIENT_ID ||= '000000000000000000';
@@ -33,9 +35,16 @@ console.log('Sintaxe');
 const files = walk(SRC);
 for (const file of files) {
   try {
-    execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
+    if (file.includes(`${path.sep}public${path.sep}`)) {
+      // Browser ES modules: let Node detect the module syntax.
+      execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
+    } else {
+      // CommonJS: compile in-process without running it (one process per file is slow on Windows).
+      new vm.Script(Module.wrap(fs.readFileSync(file, 'utf8')), { filename: file });
+    }
   } catch (err) {
-    fail(`${path.relative(SRC, file)}: ${err.stderr.toString().split('\n').slice(0, 4).join(' ')}`);
+    const detail = err.stderr ? err.stderr.toString().split('\n').slice(0, 4).join(' ') : err.message;
+    fail(`${path.relative(SRC, file)}: ${detail}`);
   }
 }
 ok(`${files.length} arquivos verificados`);
