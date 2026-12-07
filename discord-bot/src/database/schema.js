@@ -1,0 +1,350 @@
+'use strict';
+
+/**
+ * Ordered list of migrations. Never edit an applied migration — append a new one.
+ * All timestamps are stored as INTEGER epoch milliseconds.
+ */
+module.exports = [
+  {
+    version: 1,
+    name: 'initial_schema',
+    sql: `
+      CREATE TABLE users (
+        id TEXT PRIMARY KEY,
+        username TEXT NOT NULL,
+        global_name TEXT,
+        avatar TEXT,
+        created_at INTEGER NOT NULL,
+        last_login_at INTEGER
+      );
+
+      CREATE TABLE sessions (
+        sid TEXT PRIMARY KEY,
+        sess TEXT NOT NULL,
+        expires INTEGER NOT NULL
+      );
+      CREATE INDEX idx_sessions_expires ON sessions(expires);
+
+      CREATE TABLE guilds (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        icon TEXT,
+        owner_id TEXT,
+        member_count INTEGER DEFAULT 0,
+        joined_at INTEGER,
+        left_at INTEGER,
+        active INTEGER NOT NULL DEFAULT 1
+      );
+
+      CREATE TABLE guild_settings (
+        guild_id TEXT NOT NULL,
+        module TEXT NOT NULL,
+        data TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        updated_by TEXT,
+        PRIMARY KEY (guild_id, module)
+      );
+
+      CREATE TABLE dashboard_permissions (
+        guild_id TEXT NOT NULL,
+        role_id TEXT NOT NULL,
+        modules TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (guild_id, role_id)
+      );
+
+      CREATE TABLE ticket_panels (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        channel_id TEXT,
+        message_id TEXT,
+        style TEXT NOT NULL DEFAULT 'buttons',
+        placeholder TEXT,
+        message TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_ticket_panels_guild ON ticket_panels(guild_id);
+
+      CREATE TABLE ticket_categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        panel_id INTEGER NOT NULL REFERENCES ticket_panels(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        description TEXT,
+        emoji TEXT,
+        button_style TEXT NOT NULL DEFAULT 'Primary',
+        parent_id TEXT,
+        support_roles TEXT NOT NULL DEFAULT '[]',
+        welcome TEXT NOT NULL,
+        questions TEXT NOT NULL DEFAULT '[]',
+        naming TEXT NOT NULL DEFAULT 'ticket-{number}',
+        position INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_ticket_categories_panel ON ticket_categories(panel_id);
+
+      CREATE TABLE tickets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        number INTEGER NOT NULL,
+        channel_id TEXT,
+        category_id INTEGER,
+        category_name TEXT,
+        panel_id INTEGER,
+        opener_id TEXT NOT NULL,
+        opener_tag TEXT,
+        claimed_by TEXT,
+        status TEXT NOT NULL DEFAULT 'open',
+        opened_at INTEGER NOT NULL,
+        closed_at INTEGER,
+        closed_by TEXT,
+        close_reason TEXT,
+        rating INTEGER,
+        rating_comment TEXT,
+        transcript_file TEXT,
+        answers TEXT NOT NULL DEFAULT '[]',
+        members TEXT NOT NULL DEFAULT '[]',
+        message_count INTEGER DEFAULT 0,
+        UNIQUE (guild_id, number)
+      );
+      CREATE INDEX idx_tickets_guild_status ON tickets(guild_id, status);
+      CREATE INDEX idx_tickets_channel ON tickets(channel_id);
+
+      CREATE TABLE registration_questions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        label TEXT NOT NULL,
+        placeholder TEXT,
+        style TEXT NOT NULL DEFAULT 'short',
+        required INTEGER NOT NULL DEFAULT 1,
+        min_length INTEGER DEFAULT 0,
+        max_length INTEGER DEFAULT 400,
+        position INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX idx_regq_guild ON registration_questions(guild_id);
+
+      CREATE TABLE registrations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        answers TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        approvals TEXT NOT NULL DEFAULT '[]',
+        reviewer_id TEXT,
+        reviewer_tag TEXT,
+        reason TEXT,
+        review_channel_id TEXT,
+        review_message_id TEXT,
+        created_at INTEGER NOT NULL,
+        reviewed_at INTEGER
+      );
+      CREATE INDEX idx_registrations_guild ON registrations(guild_id, status);
+      CREATE INDEX idx_registrations_user ON registrations(guild_id, user_id);
+
+      CREATE TABLE mod_cases (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        case_number INTEGER NOT NULL,
+        action TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        moderator_id TEXT,
+        moderator_tag TEXT,
+        reason TEXT,
+        duration INTEGER,
+        source TEXT NOT NULL DEFAULT 'command',
+        created_at INTEGER NOT NULL,
+        UNIQUE (guild_id, case_number)
+      );
+      CREATE INDEX idx_mod_cases_user ON mod_cases(guild_id, user_id);
+
+      CREATE TABLE warnings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        moderator_id TEXT,
+        reason TEXT,
+        case_id INTEGER,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL,
+        removed_by TEXT,
+        removed_at INTEGER
+      );
+      CREATE INDEX idx_warnings_user ON warnings(guild_id, user_id, active);
+
+      CREATE TABLE event_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        type TEXT NOT NULL,
+        actor_id TEXT,
+        target_id TEXT,
+        summary TEXT,
+        data TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_event_logs_guild ON event_logs(guild_id, created_at);
+      CREATE INDEX idx_event_logs_type ON event_logs(guild_id, type, created_at);
+
+      CREATE TABLE sent_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        channel_id TEXT NOT NULL,
+        message_id TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        source TEXT NOT NULL DEFAULT 'message',
+        author_id TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER
+      );
+      CREATE INDEX idx_sent_messages_guild ON sent_messages(guild_id, created_at);
+      CREATE UNIQUE INDEX idx_sent_messages_msg ON sent_messages(message_id);
+
+      CREATE TABLE embed_templates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        created_by TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        UNIQUE (guild_id, name)
+      );
+
+      CREATE TABLE announcements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        channel_ids TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        mention TEXT,
+        status TEXT NOT NULL,
+        scheduled_for INTEGER,
+        author_id TEXT,
+        results TEXT,
+        created_at INTEGER NOT NULL,
+        sent_at INTEGER
+      );
+      CREATE INDEX idx_announcements_guild ON announcements(guild_id, created_at);
+
+      CREATE TABLE scheduled_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        kind TEXT NOT NULL DEFAULT 'message',
+        channel_ids TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        mention TEXT,
+        run_at INTEGER NOT NULL,
+        repeat_minutes INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'pending',
+        run_count INTEGER NOT NULL DEFAULT 0,
+        last_run_at INTEGER,
+        last_error TEXT,
+        announcement_id INTEGER,
+        created_by TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_scheduled_due ON scheduled_messages(status, run_at);
+
+      CREATE TABLE suggestions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        number INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        anonymous INTEGER NOT NULL DEFAULT 0,
+        channel_id TEXT,
+        message_id TEXT,
+        status TEXT NOT NULL DEFAULT 'pending',
+        upvotes INTEGER NOT NULL DEFAULT 0,
+        downvotes INTEGER NOT NULL DEFAULT 0,
+        decided_by TEXT,
+        decided_tag TEXT,
+        decision_reason TEXT,
+        created_at INTEGER NOT NULL,
+        decided_at INTEGER,
+        UNIQUE (guild_id, number)
+      );
+
+      CREATE TABLE suggestion_votes (
+        suggestion_id INTEGER NOT NULL REFERENCES suggestions(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL,
+        vote INTEGER NOT NULL,
+        PRIMARY KEY (suggestion_id, user_id)
+      );
+
+      CREATE TABLE role_panels (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        channel_id TEXT,
+        message_id TEXT,
+        type TEXT NOT NULL DEFAULT 'buttons',
+        mode TEXT NOT NULL DEFAULT 'toggle',
+        message TEXT NOT NULL,
+        roles TEXT NOT NULL DEFAULT '[]',
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_role_panels_message ON role_panels(message_id);
+
+      CREATE TABLE temp_roles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        role_id TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        assigned_by TEXT,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_temp_roles_due ON temp_roles(active, expires_at);
+
+      CREATE TABLE audit_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT,
+        user_id TEXT,
+        user_tag TEXT,
+        action TEXT NOT NULL,
+        module TEXT,
+        key TEXT,
+        old_value TEXT,
+        new_value TEXT,
+        ip TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_audit_guild ON audit_log(guild_id, created_at);
+
+      CREATE TABLE security_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        type TEXT NOT NULL,
+        user_id TEXT,
+        ip TEXT,
+        user_agent TEXT,
+        details TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_security_created ON security_log(created_at);
+
+      CREATE TABLE stats_daily (
+        guild_id TEXT NOT NULL,
+        date TEXT NOT NULL,
+        messages INTEGER NOT NULL DEFAULT 0,
+        joins INTEGER NOT NULL DEFAULT 0,
+        leaves INTEGER NOT NULL DEFAULT 0,
+        commands INTEGER NOT NULL DEFAULT 0,
+        tickets_opened INTEGER NOT NULL DEFAULT 0,
+        tickets_closed INTEGER NOT NULL DEFAULT 0,
+        registrations INTEGER NOT NULL DEFAULT 0,
+        mod_actions INTEGER NOT NULL DEFAULT 0,
+        suggestions INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (guild_id, date)
+      );
+    `,
+  },
+];

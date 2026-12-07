@@ -1,0 +1,279 @@
+# Bot de Discord + Painel Web
+
+Bot completo para Discord com site e painel de administração web. O bot e o painel rodam **no mesmo processo** e compartilham o mesmo cliente do Discord e o mesmo banco de dados: o que você muda no painel vale na hora no bot, e o que acontece no Discord aparece no painel em tempo real (Socket.IO).
+
+**Stack:** Node.js 20+, discord.js v14, Express, Socket.IO, SQLite (better-sqlite3), Chart.js, HTML/CSS/JS sem etapa de build, OAuth2 do Discord.
+
+---
+
+## Sumário
+
+1. [Recursos](#recursos)
+2. [Requisitos](#requisitos)
+3. [Configuração no Discord Developer Portal](#configuração-no-discord-developer-portal)
+4. [Instalação](#instalação)
+5. [Variáveis de ambiente](#variáveis-de-ambiente)
+6. [Executando](#executando)
+7. [Primeiros passos no painel](#primeiros-passos-no-painel)
+8. [Comandos](#comandos)
+9. [Permissões e segurança](#permissões-e-segurança)
+10. [Estrutura do projeto](#estrutura-do-projeto)
+11. [Produção](#produção)
+12. [Solução de problemas](#solução-de-problemas)
+
+---
+
+## Recursos
+
+| Módulo | O que faz |
+| --- | --- |
+| **Site** | Página inicial com estatísticas reais (servidores, usuários, tickets, comandos), status online/offline e login. |
+| **Painel** | Login com Discord, lista apenas dos servidores que você pode administrar, status do bot, cards de estatísticas, gráficos de atividade de 14 dias, atualização em tempo real, tema escuro e layout responsivo. |
+| **Tickets** | Vários painéis (botões ou menu), várias categorias por painel com nome, emoji, cor, descrição, categoria de canal, cargos responsáveis, mensagem de abertura e até 5 perguntas iniciais. Reivindicar, adicionar/remover membros, fechar com motivo, transcript HTML, avaliação de 1 a 5, limite por usuário, cargos bloqueados e logs. |
+| **Registro** | Painel com botão, até 10 perguntas (o formulário é dividido em etapas automaticamente), aprovação por um ou mais membros da equipe, cargos ao aprovar, cargos removidos, cargo de visitante, apelido automático, DM com o resultado, expulsão opcional ao reprovar, histórico e logs. |
+| **Moderação** | `/ban /unban /kick /timeout /untimeout /warn /warnings /unwarn /clear /lock /unlock /slowmode /nick /userinfo /serverinfo`, casos numerados, punições automáticas por quantidade de advertências, DM ao punido, motivo obrigatório opcional e ações também pelo painel. Banimentos feitos manualmente no Discord também são registrados. |
+| **Logs** | Canal e ativação por tipo: entradas, saídas, mensagens apagadas/editadas, cargos, apelidos, canais criados/excluídos, banimentos, expulsões, advertências, outras punições, tickets, registros, sugestões e alterações administrativas. Visualizador com filtro e busca. |
+| **Cargos** | Cargos automáticos (membros e bots), painéis de cargos por botão, menu ou reação (modos alternar/único/só adicionar/só remover) e cargos temporários com remoção automática. |
+| **Sugestões** | Painel com formulário, sugestões anônimas opcionais, votos positivos/negativos, tópico de discussão, aprovar/recusar com justificativa, DM ao autor e histórico. |
+| **Mensagens** | Editor visual de mensagens e embeds (título, descrição, cor, imagem, miniatura, autor, rodapé, campos, botões de link, emojis) com prévia ao estilo do Discord, modelos salvos, envio, agendamento com repetição, edição de mensagens já enviadas pelo bot e DMs (desativadas por padrão). |
+| **Anúncios** | Envio para vários canais, menção (@everyone/@here só para administradores, ou um cargo), agendamento e repetição, histórico com resultado por canal e reutilização. |
+| **Configurações** | Prefixo, idioma (pt-BR/en-US), fuso horário, cor padrão, canais principais, cargos de administração e moderação, ativação de cada módulo e mensagens de boas-vindas/saída/DM. |
+| **Permissões do painel** | Acesso parcial por cargo, módulo a módulo. |
+| **Auditoria** | Quem alterou o quê no painel, com valor anterior e novo, data e hora. |
+
+Nada no painel é demonstrativo: todos os números vêm do banco de dados ou do Discord, e todos os botões chamam a API real.
+
+---
+
+## Requisitos
+
+- **Node.js 20.11 ou superior** (testado no Node 22).
+- Ferramentas de compilação só se não houver binário pré-compilado do `better-sqlite3` para a sua plataforma (Windows: "Desktop development with C++" do Visual Studio Build Tools; Linux: `build-essential` e `python3`).
+- Uma aplicação no [Discord Developer Portal](https://discord.com/developers/applications).
+
+---
+
+## Configuração no Discord Developer Portal
+
+1. **Crie a aplicação**
+   Acesse <https://discord.com/developers/applications> → **New Application** → dê um nome → **Create**.
+   Em **General Information**, copie o **Application ID** → `DISCORD_CLIENT_ID`.
+
+2. **Crie o bot e pegue o token**
+   Aba **Bot** → **Reset Token** → copie → `DISCORD_TOKEN`. Esse token dá controle total do bot: nunca o publique nem o envie ao navegador (o projeto nunca faz isso).
+
+3. **Ative as intents privilegiadas** (aba **Bot** → *Privileged Gateway Intents*):
+   - ✅ **Server Members Intent**: entradas e saídas, cargos automáticos, logs de membros, registro.
+   - ✅ **Message Content Intent**: logs de mensagens apagadas/editadas, transcripts e comandos por prefixo.
+   - *Presence Intent* não é necessária.
+
+   Sem essas duas intents o bot não conecta (erro "Used disallowed intents").
+
+4. **Configure o OAuth2 do painel** (aba **OAuth2**)
+   - Copie o **Client Secret** (*Reset Secret*) → `DISCORD_CLIENT_SECRET`.
+   - Em **Redirects**, adicione exatamente `{BASE_URL}/auth/callback`, por exemplo `http://localhost:3000/auth/callback` (desenvolvimento) e `https://painel.seudominio.com/auth/callback` (produção). Precisa ser idêntico ao `BASE_URL` do `.env`.
+
+5. **Convide o bot para o servidor**
+   Com o projeto rodando, use **Adicionar ao servidor** no site (rota `/auth/invite`), ou monte o link no **OAuth2 → URL Generator** com:
+   - Scopes: `bot` e `applications.commands`
+   - Permissões: **Administrator** (mais simples), ou no mínimo: Gerenciar cargos, Gerenciar canais, Expulsar membros, Banir membros, Moderar membros, Gerenciar apelidos, Gerenciar mensagens, Gerenciar tópicos, Ver registro de auditoria, Ver canais, Enviar mensagens, Enviar mensagens em tópicos, Criar tópicos públicos, Inserir links, Anexar arquivos, Ler histórico, Adicionar reações e Usar emojis externos.
+
+6. **Posição do cargo do bot**
+   Em *Configurações do servidor → Cargos*, arraste o cargo do bot **acima** de todos os cargos que ele vai dar, remover ou moderar. O Discord não deixa o bot mexer em cargos ou membros acima dele; o painel mostra esses cargos desabilitados.
+
+---
+
+## Instalação
+
+```bash
+cd discord-bot
+```
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+Edite o `.env` (veja a próxima seção). Para gerar o `SESSION_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Para conferir a instalação sem conectar ao Discord (sintaxe, comandos, configurações padrão, traduções e servidor web):
+
+```bash
+npm run check
+```
+
+---
+
+## Variáveis de ambiente
+
+| Variável | Obrigatória | Descrição |
+| --- | --- | --- |
+| `DISCORD_TOKEN` | sim | Token do bot. |
+| `DISCORD_CLIENT_ID` | sim | Application ID. |
+| `DISCORD_CLIENT_SECRET` | sim | Client Secret do OAuth2. |
+| `SESSION_SECRET` | sim | String aleatória com 32+ caracteres. Também deriva a chave que criptografa os tokens OAuth guardados na sessão. |
+| `BASE_URL` | sim | URL pública do painel, sem barra final. |
+| `PORT` | não | Porta HTTP (padrão `3000`). |
+| `DEV_GUILD_ID` | não | Se definido, os comandos slash são registrados só nesse servidor (aparecem na hora). Vazio = registro global (pode levar alguns minutos). |
+| `AUTO_DEPLOY_COMMANDS` | não | Registrar os comandos ao iniciar (padrão `true`). |
+| `OWNER_IDS` | não | IDs de usuário (separados por vírgula) com acesso à página de segurança do sistema. |
+| `SESSION_TTL_HOURS` | não | Duração da sessão (padrão 168 h). |
+| `TRUST_PROXY` | não | `true` atrás de Nginx/Cloudflare/etc., para IP real e cookies seguros. |
+| `DATABASE_PATH` | não | Arquivo SQLite (padrão `./data/bot.sqlite`). |
+| `TRANSCRIPTS_DIR` | não | Pasta dos transcripts HTML. |
+| `LOG_RETENTION_DAYS` | não | Dias para manter os logs de eventos (0 = sempre). |
+| `LOG_LEVEL` | não | `error`, `warn`, `info` ou `debug`. |
+| `BRAND_NAME` | não | Nome exibido no site e no painel. |
+
+---
+
+## Executando
+
+```bash
+npm start
+```
+
+Desenvolvimento, reiniciando ao salvar arquivos:
+
+```bash
+npm run dev
+```
+
+Registrar os comandos slash manualmente (só necessário com `AUTO_DEPLOY_COMMANDS=false`):
+
+```bash
+npm run deploy
+```
+
+Depois abra `BASE_URL` (por exemplo <http://localhost:3000>) e clique em **Entrar com Discord**.
+
+O banco SQLite e as migrações são criados automaticamente na primeira execução.
+
+---
+
+## Primeiros passos no painel
+
+1. **Configurações → Geral**: idioma, fuso horário, cargos de administração e de moderação.
+2. **Configurações → Módulos**: ative os módulos que vai usar (tickets, registro, sugestões, boas-vindas etc.).
+3. **Logs → Configuração**: escolha um canal por tipo de evento (ou use "Aplicar a todos").
+4. **Tickets → Painéis**: crie um painel, adicione categorias e clique em **Publicar**.
+5. **Registro**: cadastre as perguntas, defina canal de análise e cargos, e publique o painel.
+6. **Cargos**: cargos automáticos, painéis de cargos e cargos temporários.
+7. **Permissões do painel**: libere módulos específicos para cargos da equipe.
+
+Placeholders aceitos nas mensagens: `{user}`, `{user.name}`, `{user.tag}`, `{user.id}`, `{user.avatar}`, `{server}`, `{server.icon}`, `{memberCount}`. No apelido do registro: `{q1}` a `{q10}` e `{user.name}`.
+
+---
+
+## Comandos
+
+Todos os comandos são slash (`/`). Com o módulo **Comandos por prefixo** ativo, também funcionam com o prefixo configurado (padrão `!`), por exemplo `!ban @usuário motivo`.
+
+| Comando | Descrição | Permissão |
+| --- | --- | --- |
+| `/ban` `/unban` | Banir/desbanir (com apagar mensagens de até 7 dias) | Banir membros |
+| `/kick` | Expulsar | Expulsar membros |
+| `/timeout` `/untimeout` | Castigo temporário (`10m`, `2h`, `1d`…) | Moderar membros |
+| `/warn` `/warnings` `/unwarn` | Advertências e histórico | Moderar membros |
+| `/clear` | Apagar até 100 mensagens (filtro por usuário) | Gerenciar mensagens |
+| `/lock` `/unlock` | Trancar/destrancar canal | Gerenciar canais |
+| `/slowmode` | Modo lento | Gerenciar canais |
+| `/nick` | Alterar apelido | Gerenciar apelidos |
+| `/userinfo` `/serverinfo` | Informações | todos |
+| `/ticket fechar/reivindicar/adicionar/remover/renomear` | Gerenciar o ticket atual | equipe do ticket |
+| `/sugerir` | Enviar sugestão | todos |
+| `/cargotemp adicionar/remover/listar` | Cargos temporários | Gerenciar cargos |
+| `/ping` `/ajuda` | Latência e ajuda | todos |
+
+Os cargos definidos como **moderação** ou **administração** nas configurações também podem usar os comandos de moderação. As permissões são verificadas no momento da execução, e a hierarquia de cargos sempre é respeitada.
+
+---
+
+## Permissões e segurança
+
+**Quem acessa o painel de um servidor**
+- **Acesso total:** dono do servidor, membros com *Administrador* ou *Gerenciar servidor* e membros com um dos *cargos de administração* configurados.
+- **Acesso parcial:** membros com um cargo liberado em *Permissões do painel*, apenas nos módulos marcados. Quem tem acesso parcial não pode alterar cargos de administração/moderação nem as permissões do painel.
+- O acesso é conferido **no servidor, a cada requisição e a cada conexão em tempo real**, com os cargos atuais do membro no Discord. Tirar o cargo de alguém tira o acesso na hora.
+
+**Proteções implementadas**
+- Login OAuth2 com parâmetro `state`, regeneração da sessão no login e escopos mínimos (`identify guilds`).
+- Tokens OAuth guardados na sessão criptografados com AES-256-GCM; o token do bot nunca sai do servidor.
+- Sessões em SQLite com cookie `httpOnly`, `SameSite=Lax` e `Secure` quando o `BASE_URL` é https.
+- Proteção CSRF (token sincronizado no cabeçalho `X-CSRF-Token` + verificação de `Origin`).
+- Validação de toda entrada com zod; limites do Discord (tamanho de embeds, campos, botões) checados antes do envio.
+- Limite de requisições: API geral, login e ações sensíveis (envios, punições).
+- Helmet com Content Security Policy sem scripts inline; transcripts servidos em sandbox com CSP própria.
+- Registro de segurança (logins, falhas, acessos negados, CSRF inválido), visível aos donos em *Segurança*.
+- Auditoria de todas as alterações feitas pelo painel.
+- @everyone/@here em anúncios apenas para administradores; mensagens privadas desativadas por padrão e sempre identificadas com o nome do servidor.
+
+---
+
+## Estrutura do projeto
+
+```
+discord-bot/
+├── scripts/
+│   ├── check.js              # verificação offline (npm run check)
+│   └── deploy-commands.js    # registro manual dos comandos slash
+└── src/
+    ├── index.js              # inicialização: banco → bot → painel
+    ├── config/               # variáveis de ambiente e constantes (módulos, tipos de log, padrões)
+    ├── database/             # conexão SQLite, migrações e repositórios por entidade
+    ├── bot/client.js         # cliente discord.js (intents, partials)
+    ├── commands/             # comandos (moderation/, info/, utility/)
+    ├── events/               # eventos do Discord
+    ├── handlers/             # carregamento e execução de comandos, interações e eventos
+    ├── systems/              # regras de negócio: tickets, registro, moderação, logs, cargos, sugestões, mensagens, agendador
+    ├── services/             # configurações, auditoria, estatísticas, OAuth2, acesso, criptografia, barramento de eventos
+    ├── validators/           # schemas zod
+    ├── locales/              # pt-BR e en-US
+    ├── utils/                # logger, tempo, placeholders, construtor de mensagens, transcript, permissões
+    ├── routes/               # rotas HTTP (/auth, /api, /api/guilds/:id/…)
+    ├── controllers/          # controladores da API
+    └── dashboard/
+        ├── server.js         # Express + segurança + arquivos estáticos
+        ├── socket.js         # Socket.IO com sessão e salas por servidor/módulo
+        ├── sessionStore.js   # sessões em SQLite
+        ├── middleware/       # autenticação, CSRF, acesso ao servidor, rate limit, erros
+        └── public/           # site e SPA do painel (HTML, CSS, JS em módulos)
+```
+
+**Como as partes conversam:** o painel chama a API REST (`/api/guilds/:id/...`), que valida a entrada, confere a permissão e chama os mesmos `systems/` usados pelos comandos. Os sistemas gravam no banco e publicam eventos no barramento interno (`services/eventBus.js`); o Socket.IO repassa esses eventos só para quem tem acesso ao módulo daquele servidor. As configurações ficam em cache e são invalidadas a cada alteração, então o bot usa os valores novos imediatamente.
+
+---
+
+## Produção
+
+- Use HTTPS com um proxy reverso (Nginx, Caddy, Cloudflare Tunnel) apontando para a `PORT`. Defina `BASE_URL=https://...` e `TRUST_PROXY=true`; o proxy precisa repassar WebSockets (cabeçalhos `Upgrade`/`Connection`) para o tempo real funcionar.
+- Cadastre o redirect `https://seu-dominio/auth/callback` no Developer Portal.
+- Mantenha o processo ativo com pm2, systemd ou Docker. Exemplo com pm2:
+
+```bash
+pm2 start src/index.js --name discord-bot
+```
+
+- Faça backup da pasta `data/` (banco e transcripts).
+- O projeto roda em **um único processo**. Para muitos servidores (2.500+), o Discord exige *sharding*; nesse caso será preciso separar bot e painel e trocar o barramento interno por Redis.
+
+---
+
+## Solução de problemas
+
+| Problema | Solução |
+| --- | --- |
+| `Used disallowed intents` | Ative *Server Members* e *Message Content* no Developer Portal (aba Bot). |
+| `invalid redirect_uri` no login | O redirect cadastrado precisa ser idêntico a `{BASE_URL}/auth/callback`. |
+| Comandos slash não aparecem | Registro global pode levar alguns minutos. Use `DEV_GUILD_ID` para testes ou rode `npm run deploy`. |
+| "Missing Permissions" ao dar cargos | Suba o cargo do bot acima dos cargos que ele gerencia. |
+| Servidor não aparece no painel | É preciso ter *Gerenciar servidor*, ser administrador ou ter um cargo liberado. Use **Atualizar lista**. |
+| Tempo real não conecta em produção | Confira se o proxy repassa WebSockets e se o `BASE_URL` corresponde ao domínio acessado. |
+| Erro ao instalar `better-sqlite3` | Instale as ferramentas de compilação (veja Requisitos) ou use uma versão LTS do Node. |

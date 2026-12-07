@@ -1,0 +1,111 @@
+import { html, ic, $, $$, notify, withLoading, toggleRow } from '../ui.js';
+import { pageHead, tabs, channelPicker, rolePicker, mount, editorFor } from '../components/common.js';
+
+const FEATURE_DESC = {
+  tickets: 'Painéis de atendimento com canais privados, transcript e avaliação.',
+  registration: 'Formulário de registro com aprovação pela equipe.',
+  suggestions: 'Envio e votação de sugestões.',
+  moderation: 'Comandos de moderação, advertências e punições automáticas.',
+  logs: 'Envio de eventos do servidor para canais de log.',
+  welcome: 'Mensagens de entrada, saída e boas-vindas por DM.',
+  autoroles: 'Cargos atribuídos automaticamente na entrada.',
+  rolePanels: 'Cargos por botão, menu de seleção ou reação.',
+  tempRoles: 'Cargos com prazo de expiração.',
+  prefixCommands: 'Permite usar os comandos também com prefixo (ex: !ban). Requer a intent Message Content.',
+};
+
+export async function render(root, ctx) {
+  const all = await ctx.api.get(`${ctx.base}/settings`);
+  const meta = ctx.guild.meta;
+  root.innerHTML = String(html`${pageHead('Configurações do servidor', 'Cada servidor possui configurações independentes. As alterações são aplicadas ao bot imediatamente.')}<div id="tabs"></div><div id="tab-body"></div>`);
+  const body = $('#tab-body', root);
+
+  const views = {
+    async general() {
+      const s = all.general;
+      const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [s.timezone]);
+      body.innerHTML = String(html`<div class="card"><div class="card-head"><div><h3>Geral</h3><p>Idioma das respostas do bot, fuso horário usado em logs e agendamentos, e cargos administrativos.</p></div></div>
+        <div class="card-body"><div class="form-grid">
+          <div class="field"><label>Prefixo</label><input class="input" id="prefix" maxlength="5" value="${s.prefix}"><span class="help">Usado quando "Comandos por prefixo" está ativo.</span></div>
+          <div class="field"><label>Idioma do bot</label><select class="select" id="language">${Object.entries(meta.languages).map(([k, v]) => html`<option value="${k}" ${k === s.language ? 'selected' : ''}>${v}</option>`)}</select></div>
+          <div class="field"><label>Fuso horário</label><select class="select" id="timezone">${zones.map((z) => html`<option ${z === s.timezone ? 'selected' : ''}>${z}</option>`)}</select></div>
+          <div class="field"><label>Cor padrão</label><div class="input-color"><input type="color" id="color-picker" value="${s.color}"><input class="input" id="color" value="${s.color}" maxlength="7"></div></div>
+          <div class="field"><label>Canal principal</label><div id="mainChannel"></div></div>
+          <div class="field"><label>Canal de regras</label><div id="rulesChannel"></div></div>
+          <div class="field full"><label>Cargos administrativos</label><div id="adminRoles"></div><span class="help">Acesso total ao painel e a todos os comandos. ${ctx.guild.access.full ? '' : 'Somente administradores podem alterar.'}</span></div>
+          <div class="field full"><label>Cargos de moderação</label><div id="modRoles"></div><span class="help">Podem usar comandos de moderação mesmo sem a permissão do Discord correspondente.</span></div>
+        </div></div>
+        <div class="modal-foot"><button class="btn btn-primary" id="save">${ic('save')} Salvar alterações</button></div></div>`);
+      const p = {
+        mainChannel: mount(body, '#mainChannel', await channelPicker(ctx, s.mainChannel)),
+        rulesChannel: mount(body, '#rulesChannel', await channelPicker(ctx, s.rulesChannel)),
+        adminRoles: mount(body, '#adminRoles', await rolePicker(ctx, s.adminRoles)),
+        modRoles: mount(body, '#modRoles', await rolePicker(ctx, s.modRoles)),
+      };
+      $('#color-picker', body).addEventListener('input', (e) => { $('#color', body).value = e.target.value; });
+      $('#color', body).addEventListener('input', (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) $('#color-picker', body).value = e.target.value; });
+      $('#save', body).addEventListener('click', (e) => withLoading(e.currentTarget, async () => {
+        const { data } = await ctx.saveSettings('general', {
+          prefix: $('#prefix', body).value.trim(), language: $('#language', body).value, timezone: $('#timezone', body).value, color: $('#color', body).value.trim(),
+          mainChannel: p.mainChannel.getValue(), rulesChannel: p.rulesChannel.getValue(), adminRoles: p.adminRoles.getValue(), modRoles: p.modRoles.getValue(),
+        });
+        all.general = data;
+      }, { success: 'Configurações salvas' }));
+    },
+
+    async modules() {
+      const s = all.modules;
+      body.innerHTML = String(html`<div class="card"><div class="card-head"><div><h3>Módulos</h3><p>Ative ou desative cada funcionalidade do bot neste servidor.</p></div></div>
+        <div class="card-body">${Object.entries(meta.featureModules).map(([k, label]) => toggleRow(k, s[k], label, FEATURE_DESC[k]))}</div>
+        <div class="modal-foot"><button class="btn btn-primary" id="save">${ic('save')} Salvar módulos</button></div></div>`);
+      $('#save', body).addEventListener('click', (e) => withLoading(e.currentTarget, async () => {
+        const payload = Object.fromEntries($$('input[type=checkbox]', body).map((i) => [i.name, i.checked]));
+        const { data } = await ctx.saveSettings('modules', payload);
+        all.modules = data;
+        ctx.guild.features = data;
+      }, { success: 'Módulos atualizados' }));
+    },
+
+    async welcome() {
+      const s = all.welcome;
+      body.innerHTML = String(html`<div class="callout" style="margin-bottom:16px">Variáveis disponíveis: <span class="kbd">{user}</span> <span class="kbd">{user.name}</span> <span class="kbd">{user.tag}</span> <span class="kbd">{user.avatar}</span> <span class="kbd">{server}</span> <span class="kbd">{memberCount}</span>. O módulo "Boas-vindas e saída" precisa estar ativo.</div>
+        <div class="card"><div class="card-head"><div><h3>Mensagem de entrada</h3><p>Enviada quando alguém entra no servidor.</p></div><div style="min-width:260px" id="joinChannel"></div></div><div class="card-body" id="join-editor"></div></div>
+        <div class="card"><div class="card-head"><div><h3>Mensagem de saída</h3><p>Enviada quando alguém sai do servidor.</p></div><div style="min-width:260px" id="leaveChannel"></div></div><div class="card-body" id="leave-editor"></div></div>
+        <div class="card"><div class="card-head"><div><h3>Mensagem privada de boas-vindas</h3><p>Enviada por DM ao novo membro (apenas se ele permitir mensagens diretas).</p></div>${toggleRow('dmEnabled', s.dmEnabled, 'Ativar DM')}</div><div class="card-body" id="dm-editor"></div></div>
+        <div class="card"><div class="modal-foot"><button class="btn btn-primary" id="save">${ic('save')} Salvar boas-vindas</button></div></div>`);
+      const joinChannel = mount(body, '#joinChannel', await channelPicker(ctx, s.joinChannel, { placeholder: 'Canal de entrada' }));
+      const leaveChannel = mount(body, '#leaveChannel', await channelPicker(ctx, s.leaveChannel, { placeholder: 'Canal de saída' }));
+      const join = await editorFor(ctx, s.joinMessage);
+      const leave = await editorFor(ctx, s.leaveMessage);
+      const dm = await editorFor(ctx, s.dmMessage);
+      $('#join-editor', body).appendChild(join.el);
+      $('#leave-editor', body).appendChild(leave.el);
+      $('#dm-editor', body).appendChild(dm.el);
+      $('#save', body).addEventListener('click', (e) => withLoading(e.currentTarget, async () => {
+        const { data } = await ctx.saveSettings('welcome', {
+          joinChannel: joinChannel.getValue(), leaveChannel: leaveChannel.getValue(), dmEnabled: $('input[name=dmEnabled]', body).checked,
+          joinMessage: join.getValue(), leaveMessage: leave.getValue(), dmMessage: dm.getValue(),
+        });
+        all.welcome = data;
+      }, { success: 'Boas-vindas salvas' }));
+    },
+
+    async privacy() {
+      const s = all.messages;
+      body.innerHTML = String(html`<div class="card"><div class="card-head"><div><h3>Mensagens privadas</h3><p>Controle sobre o envio de DMs pelo painel.</p></div></div>
+        <div class="card-body">${toggleRow('allowDirectMessages', s.allowDirectMessages, 'Permitir mensagens privadas pelo painel', 'Quando ativo, membros da equipe com acesso à Central de mensagens podem enviar DMs para membros deste servidor. Toda mensagem é identificada com o nome do servidor e registrada na auditoria. Use apenas para comunicações apropriadas.')}</div>
+        <div class="modal-foot"><button class="btn btn-primary" id="save">${ic('save')} Salvar</button></div></div>`);
+      $('#save', body).addEventListener('click', (e) => withLoading(e.currentTarget, async () => {
+        const { data } = await ctx.saveSettings('messages', { allowDirectMessages: $('input[name=allowDirectMessages]', body).checked });
+        all.messages = data;
+      }, { success: 'Configuração salva' }));
+    },
+  };
+
+  const list = [{ id: 'general', label: 'Geral' }, { id: 'modules', label: 'Módulos' }, { id: 'welcome', label: 'Boas-vindas e saída' }, { id: 'privacy', label: 'Mensagens privadas' }];
+  const show = async (id) => {
+    try { await views[id](); } catch (err) { notify.error('Erro', err.message); }
+  };
+  $('#tabs', root).replaceWith(tabs(list, 'general', show));
+  await show('general');
+}

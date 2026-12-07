@@ -1,0 +1,278 @@
+'use strict';
+
+const { z } = require('zod');
+const { MAX, DASHBOARD_MODULES, LOG_TYPES, FEATURE_MODULES, LANGUAGES } = require('../config/constants');
+const { isValidTimezone } = require('../utils/time');
+
+const blankToUndef = (v) => (v === '' || v === null ? undefined : v);
+const opt = (schema) => z.preprocess(blankToUndef, schema.optional());
+
+const snowflake = z.string().regex(/^\d{15,25}$/, 'ID do Discord inválido');
+const nullableSnowflake = z.preprocess((v) => (v === '' || v === undefined ? null : v), snowflake.nullable());
+const snowflakeList = (max = 50) => z.array(snowflake).max(max).default([]);
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Cor inválida (use #RRGGBB)');
+
+// http(s) URL or a single placeholder such as {user.avatar}
+const urlOrPlaceholder = z.string().max(2048).refine(
+  (v) => /^\{[\w.]+\}$/.test(v) || /^https?:\/\/[^\s]+$/i.test(v),
+  'URL inválida (use http:// ou https://)',
+);
+const httpUrl = z.string().max(2048).regex(/^https?:\/\/[^\s]+$/i, 'URL inválida (use http:// ou https://)');
+const emoji = z.string().max(64);
+
+const embedSchema = z.object({
+  title: opt(z.string().max(256)),
+  url: opt(httpUrl),
+  description: opt(z.string().max(4096)),
+  color: opt(hexColor),
+  author: opt(z.object({ name: opt(z.string().max(256)), icon_url: opt(urlOrPlaceholder), url: opt(httpUrl) })),
+  thumbnail: opt(urlOrPlaceholder),
+  image: opt(urlOrPlaceholder),
+  footer: opt(z.object({ text: opt(z.string().max(2048)), icon_url: opt(urlOrPlaceholder) })),
+  timestamp: z.boolean().optional().default(false),
+  fields: z.array(z.object({
+    name: z.string().min(1, 'Nome do campo obrigatório').max(256),
+    value: z.string().min(1, 'Valor do campo obrigatório').max(1024),
+    inline: z.boolean().optional().default(false),
+  })).max(MAX.fields).optional().default([]),
+});
+
+const linkButton = z.object({
+  label: z.string().min(1).max(80),
+  url: httpUrl,
+  emoji: opt(emoji),
+});
+
+function embedLength(e) {
+  return (e.title || '').length + (e.description || '').length + (e.author?.name || '').length + (e.footer?.text || '').length
+    + (e.fields || []).reduce((n, f) => n + f.name.length + f.value.length, 0);
+}
+
+const messagePayload = z.object({
+  content: z.preprocess((v) => v ?? '', z.string().max(2000)),
+  embeds: z.array(embedSchema).max(MAX.embeds).default([]),
+  buttons: z.array(linkButton).max(MAX.buttons).default([]),
+}).superRefine((p, ctx) => {
+  const hasEmbedContent = p.embeds.some((e) => e.title || e.description || e.image || e.thumbnail || e.author?.name || e.footer?.text || e.fields.length);
+  if (!p.content.trim() && !hasEmbedContent) {
+    ctx.addIssue({ code: 'custom', message: 'A mensagem precisa ter conteúdo ou pelo menos um embed preenchido.' });
+  }
+  const total = p.embeds.reduce((n, e) => n + embedLength(e), 0);
+  if (total > 6000) ctx.addIssue({ code: 'custom', message: `Os embeds excedem 6000 caracteres no total (${total}).` });
+});
+
+// ───────────────────────── Settings per module ─────────────────────────
+const settings = {
+  general: z.object({
+    prefix: z.string().min(1).max(5).regex(/^\S+$/, 'O prefixo não pode conter espaços'),
+    language: z.enum(Object.keys(LANGUAGES)),
+    timezone: z.string().refine(isValidTimezone, 'Fuso horário inválido'),
+    color: hexColor,
+    adminRoles: snowflakeList(),
+    modRoles: snowflakeList(),
+    mainChannel: nullableSnowflake,
+    rulesChannel: nullableSnowflake,
+  }),
+  modules: z.object(Object.fromEntries(Object.keys(FEATURE_MODULES).map((k) => [k, z.boolean()]))),
+  welcome: z.object({
+    joinChannel: nullableSnowflake,
+    joinMessage: messagePayload,
+    leaveChannel: nullableSnowflake,
+    leaveMessage: messagePayload,
+    dmEnabled: z.boolean(),
+    dmMessage: messagePayload,
+  }),
+  logs: z.object({
+    channels: z.object(Object.fromEntries(Object.keys(LOG_TYPES).map((k) => [k, nullableSnowflake.optional()]))).default({}),
+    enabled: z.object(Object.fromEntries(Object.keys(LOG_TYPES).map((k) => [k, z.boolean().optional()]))).default({}),
+    ignoredChannels: snowflakeList(100),
+    ignoreBots: z.boolean(),
+  }),
+  moderation: z.object({
+    dmOnAction: z.boolean(),
+    requireReason: z.boolean(),
+    warnThresholds: z.array(z.object({
+      count: z.number().int().min(1).max(100),
+      action: z.enum(['timeout', 'kick', 'ban']),
+      duration: opt(z.string().max(20)),
+    })).max(10).default([]),
+    appealMessage: z.preprocess((v) => v ?? '', z.string().max(500)),
+  }),
+  tickets: z.object({
+    maxOpenPerUser: z.number().int().min(1).max(20),
+    transcriptChannel: nullableSnowflake,
+    ratingEnabled: z.boolean(),
+    ratingChannel: nullableSnowflake,
+    requireCloseReason: z.boolean(),
+    allowMemberClose: z.boolean(),
+    closeDelaySeconds: z.number().int().min(0).max(300),
+    dmTranscript: z.boolean(),
+    pingSupport: z.boolean(),
+    pingOpener: z.boolean(),
+    blacklistRoles: snowflakeList(),
+  }),
+  registration: z.object({
+    panelChannel: nullableSnowflake,
+    panelMessageId: nullableSnowflake,
+    panel: messagePayload,
+    buttonLabel: z.string().min(1).max(80),
+    buttonEmoji: z.preprocess((v) => v ?? '', z.string().max(64)),
+    reviewChannel: nullableSnowflake,
+    requireApproval: z.boolean(),
+    requiredApprovals: z.number().int().min(1).max(10),
+    reviewerRoles: snowflakeList(),
+    approvedRoles: snowflakeList(),
+    removeRolesOnApprove: snowflakeList(),
+    visitorRoles: snowflakeList(),
+    rejectAction: z.enum(['none', 'kick']),
+    dmResult: z.boolean(),
+    allowReapply: z.boolean(),
+    reapplyCooldownMinutes: z.number().int().min(0).max(100000),
+    nicknameFormat: z.preprocess((v) => v ?? '', z.string().max(64)),
+  }),
+  suggestions: z.object({
+    channel: nullableSnowflake,
+    panelChannel: nullableSnowflake,
+    panelMessageId: nullableSnowflake,
+    panel: messagePayload,
+    buttonLabel: z.string().min(1).max(80),
+    buttonEmoji: z.preprocess((v) => v ?? '', z.string().max(64)),
+    reviewerRoles: snowflakeList(),
+    createThread: z.boolean(),
+    allowAnonymous: z.boolean(),
+    dmOnDecision: z.boolean(),
+  }),
+  autoroles: z.object({
+    humanRoles: snowflakeList(20),
+    botRoles: snowflakeList(20),
+  }),
+  messages: z.object({
+    allowDirectMessages: z.boolean(),
+  }),
+};
+
+// ───────────────────────── Entities ─────────────────────────
+const ticketQuestion = z.object({
+  label: z.string().min(1).max(45),
+  placeholder: opt(z.string().max(100)),
+  style: z.enum(['short', 'paragraph']).default('short'),
+  required: z.boolean().default(true),
+  min_length: z.number().int().min(0).max(4000).default(0),
+  max_length: z.number().int().min(1).max(4000).default(400),
+});
+
+const ticketPanel = z.object({
+  name: z.string().min(1).max(60),
+  channel_id: nullableSnowflake,
+  style: z.enum(['buttons', 'select']),
+  placeholder: opt(z.string().max(150)),
+  message: messagePayload,
+});
+
+const ticketCategory = z.object({
+  name: z.string().min(1).max(80),
+  description: opt(z.string().max(100)),
+  emoji: opt(emoji),
+  button_style: z.enum(['Primary', 'Secondary', 'Success', 'Danger']),
+  parent_id: nullableSnowflake,
+  support_roles: snowflakeList(25),
+  welcome: messagePayload,
+  questions: z.array(ticketQuestion).max(MAX.ticketQuestions).default([]),
+  naming: z.string().min(1).max(90).regex(/^[\w\-{}.]+$/, 'Use apenas letras, números, - _ e variáveis {number} {user} {category}'),
+  position: z.number().int().min(0).max(100).default(0),
+});
+
+const registrationQuestions = z.array(ticketQuestion).max(MAX.registrationQuestions);
+
+const rolePanel = z.object({
+  id: z.number().int().optional(),
+  name: z.string().min(1).max(60),
+  channel_id: nullableSnowflake,
+  type: z.enum(['buttons', 'select', 'reactions']),
+  mode: z.enum(['toggle', 'unique', 'add', 'remove']),
+  message: messagePayload,
+  roles: z.array(z.object({
+    role_id: snowflake,
+    label: opt(z.string().max(80)),
+    emoji: opt(emoji),
+    description: opt(z.string().max(100)),
+    style: z.enum(['Primary', 'Secondary', 'Success', 'Danger']).default('Secondary'),
+  })).min(1, 'Adicione pelo menos um cargo').max(MAX.rolePanelRoles),
+});
+
+const sendMessage = z.object({
+  channel_id: snowflake,
+  payload: messagePayload,
+});
+
+const scheduleMessage = z.object({
+  channel_ids: z.array(snowflake).min(1).max(25),
+  payload: messagePayload,
+  mention: opt(z.string().regex(/^(everyone|here|\d{15,25})$/)),
+  run_at: z.string().min(10, 'Data inválida'),
+  repeat_minutes: z.number().int().min(0).max(525600).default(0),
+});
+
+const announcement = z.object({
+  title: z.string().min(1).max(100),
+  channel_ids: z.array(snowflake).min(1, 'Selecione pelo menos um canal').max(25),
+  payload: messagePayload,
+  mention: opt(z.string().regex(/^(everyone|here|\d{15,25})$/)),
+  schedule_at: opt(z.string()),
+  repeat_minutes: z.number().int().min(0).max(525600).default(0),
+});
+
+const template = z.object({
+  id: z.number().int().optional(),
+  name: z.string().min(1).max(60),
+  payload: messagePayload,
+});
+
+const directMessage = z.object({
+  user_id: snowflake,
+  payload: messagePayload,
+});
+
+const permissionEntry = z.object({
+  role_id: snowflake,
+  modules: z.array(z.enum(Object.keys(DASHBOARD_MODULES).filter((m) => m !== 'permissions'))).min(1, 'Selecione pelo menos um módulo'),
+});
+
+const moderationAction = z.object({
+  action: z.enum(['ban', 'unban', 'kick', 'timeout', 'untimeout', 'warn']),
+  user_id: snowflake,
+  reason: opt(z.string().max(500)),
+  duration: opt(z.string().max(20)),
+  delete_days: z.number().int().min(0).max(7).optional(),
+});
+
+const tempRole = z.object({
+  user_id: snowflake,
+  role_id: snowflake,
+  duration: z.string().min(1).max(20),
+});
+
+const decision = z.object({
+  status: z.enum(['approved', 'rejected']),
+  reason: opt(z.string().max(500)),
+});
+
+module.exports = {
+  z,
+  snowflake,
+  messagePayload,
+  settings,
+  ticketPanel,
+  ticketCategory,
+  registrationQuestions,
+  rolePanel,
+  sendMessage,
+  scheduleMessage,
+  announcement,
+  template,
+  directMessage,
+  permissionEntry,
+  moderationAction,
+  tempRole,
+  decision,
+};

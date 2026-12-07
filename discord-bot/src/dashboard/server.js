@@ -1,0 +1,96 @@
+'use strict';
+
+const http = require('node:http');
+const path = require('node:path');
+const express = require('express');
+const session = require('express-session');
+const helmet = require('helmet');
+const config = require('../config');
+const SQLiteStore = require('./sessionStore');
+const { setupSocket } = require('./socket');
+const { errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('../routes/auth');
+const { createApiRouter } = require('../routes/api');
+const logger = require('../utils/logger')('web');
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+function createServer(client) {
+  const app = express();
+  app.set('client', client);
+  app.set('trust proxy', config.web.trustProxy ? 1 : false);
+  app.disable('x-powered-by');
+
+  app.use(helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'"],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        'img-src': ["'self'", 'data:', 'https:'],
+        'connect-src': ["'self'", 'ws:', 'wss:'],
+        'frame-src': ["'self'"],
+        'frame-ancestors': ["'self'"],
+        'form-action': ["'self'", 'https://discord.com'],
+        'upgrade-insecure-requests': config.web.secureCookies ? [] : null,
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: 'same-origin' },
+  }));
+
+  const sessionMiddleware = session({
+    name: 'sid',
+    secret: config.web.sessionSecret,
+    store: new SQLiteStore({ ttlMs: config.web.sessionTtlMs }),
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: config.web.secureCookies,
+      maxAge: config.web.sessionTtlMs,
+    },
+  });
+
+  app.use(express.json({ limit: '300kb' }));
+  app.use(sessionMiddleware);
+
+  app.use('/auth', authRoutes);
+  app.use('/api', createApiRouter(client));
+
+  // Static assets
+  const chartJsPath = path.join(path.dirname(require.resolve('chart.js')), 'chart.umd.min.js');
+  app.get('/vendor/chart.js', (req, res) => res.sendFile(chartJsPath, { maxAge: config.isProduction ? '7d' : 0 }));
+  app.use(express.static(PUBLIC_DIR, { index: false, maxAge: config.isProduction ? '1h' : 0 }));
+
+  // Pages
+  app.get('/', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
+  app.get(['/dashboard', '/dashboard/*'], (req, res) => {
+    if (!req.session?.user) return res.redirect('/auth/login');
+    return res.sendFile(path.join(PUBLIC_DIR, 'app.html'));
+  });
+  app.get('/health', (req, res) => res.json({ ok: true, bot: client.isReady() }));
+
+  app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC_DIR, '404.html')));
+  app.use(errorHandler);
+
+  const server = http.createServer(app);
+  const io = setupSocket(server, sessionMiddleware, client);
+
+  function listen() {
+    return new Promise((resolve) => {
+      server.listen(config.web.port, () => {
+        logger.info(`Painel disponível em ${config.web.baseUrl} (porta ${config.web.port}).`);
+        resolve();
+      });
+    });
+  }
+
+  return { app, server, io, listen };
+}
+
+module.exports = { createServer };

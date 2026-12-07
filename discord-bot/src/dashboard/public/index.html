@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bot para Discord — Tickets, registro, moderação e painel web</title>
+  <meta name="description" content="Bot completo para Discord com painel web: tickets, registro, moderação, logs, cargos, sugestões, anúncios e mensagens personalizadas.">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/"><img id="brand-avatar" src="/img/logo.svg" alt="" width="34" height="34"><span id="brand-name">Bot</span></a>
+      <nav class="links"><a href="#recursos">Recursos</a><a href="#painel">Painel</a><a href="#seguranca">Segurança</a></nav>
+      <div class="nav-cta"><a class="btn btn-ghost" id="invite" href="/auth/invite">Adicionar ao servidor</a><a class="btn btn-primary" href="/auth/login">Entrar com Discord</a></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="status-dot" id="status-dot"></span><span id="status-text">Verificando status…</span></span>
+        <h1>Gerencie seu servidor do Discord <span class="grad">em um só lugar</span></h1>
+        <p>Tickets com transcript, registro com aprovação da equipe, moderação com histórico, logs detalhados, cargos por botão, sugestões e anúncios — tudo configurável por um painel web em tempo real.</p>
+        <div class="cta"><a class="btn btn-primary btn-lg" href="/auth/login">Acessar o painel</a><a class="btn btn-ghost btn-lg" href="#recursos">Ver recursos</a></div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="value" data-stat="guilds">—</span><span class="label">Servidores</span></div>
+        <div class="stat"><span class="value" data-stat="users">—</span><span class="label">Usuários alcançados</span></div>
+        <div class="stat"><span class="value" data-stat="tickets">—</span><span class="label">Tickets atendidos</span></div>
+        <div class="stat"><span class="value" data-stat="commands">—</span><span class="label">Comandos</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="recursos">
+    <div class="wrap">
+      <h2>Tudo o que sua comunidade precisa</h2>
+      <p class="lead">Cada módulo pode ser ativado, desativado e personalizado individualmente por servidor.</p>
+      <div class="features">
+        <article><div class="ico">🎫</div><h3>Tickets</h3><p>Painéis com botões ou menu, várias categorias, perguntas iniciais, cargos responsáveis, reivindicação, transcript HTML e avaliação do atendimento.</p></article>
+        <article><div class="ico">📝</div><h3>Registro</h3><p>Formulário com até 10 perguntas, aprovação por um ou mais membros da equipe, cargos automáticos, cargo de visitante e histórico completo.</p></article>
+        <article><div class="ico">🛡️</div><h3>Moderação</h3><p>/ban, /kick, /timeout, /warn, /clear, /lock e mais, com casos numerados, punições automáticas por advertências e aviso por DM.</p></article>
+        <article><div class="ico">📜</div><h3>Logs</h3><p>Entradas, saídas, mensagens apagadas e editadas, cargos, apelidos, canais, punições e alterações do painel — cada tipo no canal que você escolher.</p></article>
+        <article><div class="ico">🏷️</div><h3>Cargos</h3><p>Cargos automáticos ao entrar, painéis de cargos por botão, menu ou reação, e cargos temporários com remoção automática.</p></article>
+        <article><div class="ico">💡</div><h3>Sugestões</h3><p>Formulário, votação positiva e negativa, tópicos de discussão, sugestões anônimas e decisões registradas.</p></article>
+        <article><div class="ico">📢</div><h3>Anúncios e mensagens</h3><p>Editor visual de embeds com prévia ao vivo, botões de link, modelos salvos, envio para vários canais e agendamento com repetição.</p></article>
+        <article><div class="ico">⚙️</div><h3>Configuração por servidor</h3><p>Prefixo, idioma (português/inglês), fuso horário, canais principais, cargos de administração e mensagens de boas-vindas.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="painel">
+    <div class="wrap split">
+      <div>
+        <h2>Um painel que conversa com o bot</h2>
+        <p class="lead">O painel e o bot rodam juntos. Alterações valem na hora, sem reiniciar nada.</p>
+        <ul class="checks">
+          <li>Login seguro com sua conta do Discord</li>
+          <li>Somente servidores que você administra</li>
+          <li>Estatísticas e gráficos de atividade atualizados em tempo real</li>
+          <li>Acesso parcial para cargos da equipe, módulo por módulo</li>
+          <li>Auditoria completa: quem alterou o quê, com valor anterior e novo</li>
+        </ul>
+      </div>
+      <div class="mock" aria-hidden="true">
+        <div class="mock-side"><span></span><span class="on"></span><span></span><span></span><span></span></div>
+        <div class="mock-main"><div class="mock-cards"><i></i><i></i><i></i></div><div class="mock-chart"><b style="height:40%"></b><b style="height:65%"></b><b style="height:50%"></b><b style="height:80%"></b><b style="height:60%"></b><b style="height:90%"></b><b style="height:70%"></b></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="seguranca">
+    <div class="wrap">
+      <h2>Segurança em primeiro lugar</h2>
+      <div class="features three">
+        <article><h3>Permissões verificadas no servidor</h3><p>Cada requisição confere, direto no Discord, se você ainda tem permissão naquele servidor.</p></article>
+        <article><h3>Proteções web</h3><p>Sessões protegidas, tokens criptografados, proteção CSRF, limite de requisições e cabeçalhos de segurança.</p></article>
+        <article><h3>Registro de eventos</h3><p>Logins, acessos negados e ações sensíveis ficam registrados para consulta.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta-band">
+    <div class="wrap"><h2>Pronto para começar?</h2><p class="lead">Adicione o bot ao seu servidor e configure tudo pelo painel em poucos minutos.</p>
+      <div class="cta center"><a class="btn btn-primary btn-lg" href="/auth/login">Entrar com Discord</a></div></div>
+  </section>
+
+  <footer class="footer"><div class="wrap"><span>© <span id="year"></span> <span class="brand-text">Bot</span>. Não afiliado ao Discord Inc.</span><a href="/dashboard">Painel</a></div></footer>
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

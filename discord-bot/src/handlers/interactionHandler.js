@@ -1,0 +1,78 @@
+'use strict';
+
+const { MessageFlags } = require('discord.js');
+const tickets = require('../systems/tickets');
+const registration = require('../systems/registration');
+const suggestions = require('../systems/suggestions');
+const roles = require('../systems/roles');
+const commandHandler = require('./commandHandler');
+const { quick } = require('../utils/messageBuilder');
+const { t } = require('../utils/i18n');
+const logger = require('../utils/logger')('interactions');
+
+/**
+ * Component / modal routes. Key = "<prefix>:<action>", handler receives (interaction, ...args).
+ * Custom IDs follow the format prefix:action:arg1:arg2.
+ */
+const routes = {
+  // Tickets
+  'tk:open': (i, categoryId) => tickets.handleOpenRequest(i, categoryId),
+  'tk:select': (i) => tickets.handleOpenRequest(i, i.values[0]),
+  'tk:form': (i, categoryId) => tickets.handleFormSubmit(i, categoryId),
+  'tk:close': (i) => tickets.handleCloseButton(i),
+  'tk:closeform': (i) => tickets.handleCloseSubmit(i),
+  'tk:claim': (i) => tickets.handleClaim(i),
+  'tk:add': (i) => tickets.handleMemberPrompt(i, 'add'),
+  'tk:remove': (i) => tickets.handleMemberPrompt(i, 'remove'),
+  'tk:addsel': (i) => tickets.handleMemberSelect(i, 'add'),
+  'tk:removesel': (i) => tickets.handleMemberSelect(i, 'remove'),
+  'tk:rate': (i, id, stars) => tickets.handleRateButton(i, id, stars),
+  'tk:ratec': (i, id, stars) => tickets.handleRateSubmit(i, id, stars),
+  // Registration
+  'rg:start': (i) => registration.handleStart(i),
+  'rg:next': (i, page) => registration.handleNext(i, page),
+  'rg:form': (i, page) => registration.handleFormSubmit(i, page),
+  'rg:approve': (i, id) => registration.handleApprove(i, id),
+  'rg:reject': (i, id) => registration.handleRejectButton(i, id),
+  'rg:rejectform': (i, id) => registration.handleRejectSubmit(i, id),
+  // Suggestions
+  'sg:new': (i, anon) => suggestions.handleNew(i, anon),
+  'sg:form': (i, anon) => suggestions.handleFormSubmit(i, anon),
+  'sg:up': (i, id) => suggestions.handleVote(i, id, 'up'),
+  'sg:down': (i, id) => suggestions.handleVote(i, id, 'down'),
+  'sg:decide': (i, id, status) => suggestions.handleDecideButton(i, id, status),
+  'sg:decideform': (i, id, status) => suggestions.handleDecideSubmit(i, id, status),
+  // Role panels
+  'rp:sel': (i, panelId) => roles.handleSelect(i, panelId),
+};
+
+// Interactions that are valid outside a guild (DMs).
+const DM_ALLOWED = new Set(['tk:rate', 'tk:ratec']);
+
+async function handle(interaction) {
+  if (interaction.isChatInputCommand()) return commandHandler.handleSlash(interaction);
+  if (!interaction.isButton() && !interaction.isAnySelectMenu() && !interaction.isModalSubmit()) return;
+
+  const [prefix, action, ...args] = interaction.customId.split(':');
+  let key = `${prefix}:${action}`;
+  let handler = routes[key];
+  let handlerArgs = args;
+  if (!handler && prefix === 'rp' && interaction.isButton()) {
+    key = 'rp:button';
+    handler = (i, panelId, roleId) => roles.handleButton(i, panelId, roleId);
+    handlerArgs = [action, ...args];
+  }
+  if (!handler) return; // not ours (e.g. collectors)
+  if (!interaction.inGuild() && !DM_ALLOWED.has(key)) return;
+
+  try {
+    await handler(interaction, ...handlerArgs);
+  } catch (err) {
+    logger.error(`Erro na interação ${interaction.customId}`, err);
+    const payload = { embeds: [quick.error(t(interaction.guildId, 'cmd.error', { error: err.message }))], flags: MessageFlags.Ephemeral };
+    if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => null);
+    else await interaction.reply(payload).catch(() => null);
+  }
+}
+
+module.exports = { handle, routes };

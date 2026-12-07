@@ -1,0 +1,48 @@
+'use strict';
+
+const messages = require('./messages');
+const roles = require('./roles');
+const config = require('../config');
+const { eventLogs, security } = require('../database/repositories/logs');
+const { get } = require('../database');
+const logger = require('../utils/logger')('scheduler');
+
+const timers = [];
+
+function every(ms, name, fn) {
+  let running = false;
+  const timer = setInterval(async () => {
+    if (running) return;
+    running = true;
+    try {
+      await fn();
+    } catch (err) {
+      logger.error(`Tarefa "${name}" falhou`, err);
+    } finally {
+      running = false;
+    }
+  }, ms);
+  timer.unref();
+  timers.push(timer);
+}
+
+function start(client) {
+  every(15_000, 'mensagens agendadas', () => messages.processScheduled(client));
+  every(30_000, 'cargos temporários', () => roles.processExpired(client));
+  every(6 * 3600_000, 'limpeza', () => {
+    const days = config.storage.logRetentionDays;
+    if (days > 0) {
+      const removed = eventLogs.purgeOlderThan(Date.now() - days * 86_400_000);
+      if (removed) logger.info(`${removed} logs antigos removidos.`);
+    }
+    security.purgeOlderThan(Date.now() - 180 * 86_400_000);
+    get().prepare('DELETE FROM sessions WHERE expires < ?').run(Date.now());
+  });
+  logger.info('Agendador iniciado.');
+}
+
+function stop() {
+  for (const t of timers.splice(0)) clearInterval(t);
+}
+
+module.exports = { start, stop };

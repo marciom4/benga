@@ -1,0 +1,38 @@
+'use strict';
+
+const { PermissionFlagsBits } = require('discord.js');
+const { DASHBOARD_MODULES } = require('../config/constants');
+const { dashboardPermissions } = require('../database/repositories/guilds');
+const settings = require('./settingsService');
+
+const ALL_MODULES = Object.keys(DASHBOARD_MODULES);
+
+/**
+ * Computes what a user can do in a guild's dashboard. The check is always done
+ * live against Discord through the bot — the OAuth guild list is never trusted for authorization.
+ * @returns {Promise<null | { full: boolean, modules: string[], member }>}
+ */
+async function getAccess(client, guildId, userId) {
+  const guild = client.guilds.cache.get(guildId);
+  if (!guild) return null;
+  const member = await guild.members.fetch(userId).catch(() => null);
+  if (!member) return null;
+
+  const { adminRoles } = settings.get(guildId, 'general');
+  const full = guild.ownerId === userId
+    || member.permissions.has(PermissionFlagsBits.Administrator)
+    || member.permissions.has(PermissionFlagsBits.ManageGuild)
+    || adminRoles.some((r) => member.roles.cache.has(r));
+  if (full) return { full: true, modules: ALL_MODULES, member };
+
+  const granted = new Set();
+  for (const entry of dashboardPermissions.list(guildId)) {
+    if (member.roles.cache.has(entry.role_id)) entry.modules.forEach((m) => granted.add(m));
+  }
+  granted.delete('permissions'); // only full administrators manage panel permissions
+  if (!granted.size) return null;
+  granted.add('overview');
+  return { full: false, modules: ALL_MODULES.filter((m) => granted.has(m)), member };
+}
+
+module.exports = { getAccess, ALL_MODULES };

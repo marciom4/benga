@@ -1,0 +1,109 @@
+'use strict';
+
+const express = require('express');
+const { asyncHandler: h } = require('../utils/httpError');
+const { requireModule: mod, requireFull } = require('../dashboard/middleware/guildAccess');
+const { actionLimiter } = require('../dashboard/middleware/rateLimits');
+const guilds = require('../controllers/guildsController');
+const settings = require('../controllers/settingsController');
+const tickets = require('../controllers/ticketsController');
+const messages = require('../controllers/messagesController');
+const announcements = require('../controllers/announcementsController');
+const registration = require('../controllers/registrationController');
+const moderation = require('../controllers/moderationController');
+const logs = require('../controllers/logsController');
+const roles = require('../controllers/rolesController');
+const suggestions = require('../controllers/suggestionsController');
+const permissions = require('../controllers/permissionsController');
+
+// Mounted at /api/guilds/:guildId (after loadGuild).
+const router = express.Router({ mergeParams: true });
+
+// Guild data
+router.get('/', h(guilds.info));
+router.get('/channels', h(guilds.channels));
+router.get('/roles', h(guilds.roles));
+router.get('/emojis', h(guilds.emojis));
+router.get('/members', h(guilds.members));
+router.get('/overview', mod('overview'), h(guilds.overview));
+
+// Settings (per-module access is checked inside the controller)
+router.get('/settings', h(settings.getAll));
+router.get('/settings/:module', h(settings.getOne));
+router.put('/settings/:module', h(settings.update));
+
+// Tickets
+router.get('/tickets', mod('tickets'), h(tickets.list));
+router.get('/tickets/stats', mod('tickets'), h(tickets.stats));
+router.get('/tickets/:ticketId', mod('tickets'), h(tickets.get));
+router.get('/tickets/:ticketId/transcript', mod('tickets'), h(tickets.transcript));
+router.post('/tickets/:ticketId/close', mod('tickets'), actionLimiter, h(tickets.close));
+router.get('/ticket-panels', mod('tickets'), h(tickets.panels));
+router.post('/ticket-panels', mod('tickets'), h(tickets.createPanel));
+router.put('/ticket-panels/:panelId', mod('tickets'), h(tickets.updatePanel));
+router.delete('/ticket-panels/:panelId', mod('tickets'), h(tickets.deletePanel));
+router.post('/ticket-panels/:panelId/publish', mod('tickets'), actionLimiter, h(tickets.publishPanel));
+router.post('/ticket-panels/:panelId/categories', mod('tickets'), h(tickets.createCategory));
+router.put('/ticket-categories/:categoryId', mod('tickets'), h(tickets.updateCategory));
+router.delete('/ticket-categories/:categoryId', mod('tickets'), h(tickets.deleteCategory));
+
+// Message center
+router.post('/messages/send', mod('messages'), actionLimiter, h(messages.send));
+router.get('/messages/sent', mod('messages'), h(messages.listSent));
+router.post('/messages/load', mod('messages'), h(messages.load));
+router.put('/messages/:messageId', mod('messages'), actionLimiter, h(messages.edit));
+router.delete('/messages/sent/:sentId', mod('messages'), actionLimiter, h(messages.deleteSent));
+router.post('/messages/dm', mod('messages'), actionLimiter, h(messages.directMessage));
+router.get('/templates', h((req, res) => {
+  if (!req.access.modules.some((m) => ['messages', 'announcements'].includes(m))) return res.status(403).json({ error: 'Sem acesso.' });
+  return messages.listTemplates(req, res);
+}));
+router.post('/templates', mod('messages'), h(messages.saveTemplate));
+router.delete('/templates/:templateId', mod('messages'), h(messages.deleteTemplate));
+router.get('/scheduled', mod('messages'), h(messages.listScheduled));
+router.post('/scheduled', mod('messages'), h(messages.createScheduled));
+router.delete('/scheduled/:jobId', mod('messages'), h(messages.cancelScheduled));
+
+// Announcements
+router.get('/announcements', mod('announcements'), h(announcements.list));
+router.get('/announcements/:announcementId', mod('announcements'), h(announcements.get));
+router.post('/announcements', mod('announcements'), actionLimiter, h(announcements.create));
+
+// Registration
+router.get('/registration/questions', mod('registration'), h(registration.getQuestions));
+router.put('/registration/questions', mod('registration'), h(registration.saveQuestions));
+router.post('/registration/publish', mod('registration'), actionLimiter, h(registration.publish));
+router.get('/registrations', mod('registration'), h(registration.list));
+router.post('/registrations/:registrationId/decision', mod('registration'), actionLimiter, h(registration.decide));
+
+// Moderation
+router.get('/moderation/cases', mod('moderation'), h(moderation.listCases));
+router.get('/moderation/warnings', mod('moderation'), h(moderation.listWarnings));
+router.delete('/moderation/warnings/:warningId', mod('moderation'), h(moderation.removeWarning));
+router.get('/moderation/users/:userId', mod('moderation'), h(moderation.userHistory));
+router.post('/moderation/action', mod('moderation'), actionLimiter, h(moderation.action));
+
+// Logs & audit
+router.get('/logs', mod('logs'), h(logs.list));
+router.get('/audit', mod('audit'), h(logs.auditList));
+
+// Roles
+router.get('/role-panels', mod('roles'), h(roles.listPanels));
+router.post('/role-panels', mod('roles'), h(roles.savePanel));
+router.delete('/role-panels/:panelId', mod('roles'), h(roles.deletePanel));
+router.post('/role-panels/:panelId/publish', mod('roles'), actionLimiter, h(roles.publishPanel));
+router.get('/temp-roles', mod('roles'), h(roles.listTemp));
+router.post('/temp-roles', mod('roles'), actionLimiter, h(roles.giveTemp));
+router.delete('/temp-roles/:recordId', mod('roles'), h(roles.removeTemp));
+
+// Suggestions
+router.get('/suggestions', mod('suggestions'), h(suggestions.list));
+router.post('/suggestions/publish', mod('suggestions'), actionLimiter, h(suggestions.publish));
+router.post('/suggestions/:suggestionId/decision', mod('suggestions'), actionLimiter, h(suggestions.decide));
+
+// Panel permissions (full administrators only)
+router.get('/permissions', requireFull, h(permissions.list));
+router.put('/permissions', requireFull, h(permissions.save));
+router.delete('/permissions/:roleId', requireFull, h(permissions.remove));
+
+module.exports = router;
