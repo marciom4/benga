@@ -36,7 +36,18 @@ const withData = !panelUrl || process.argv.includes('--with-data');
 const dbRel = (envGet('DATABASE_PATH') || './data/bot.sqlite').replace(/^\.\//, '');
 const wal = path.join(ROOT, `${dbRel}-wal`);
 if (fs.existsSync(wal) && fs.statSync(wal).size > 0) {
-  die('O banco de dados está em uso. Pare o bot/painel local (Ctrl+C) e rode este comando de novo.');
+  // Pending changes left by a bot that was closed without Ctrl+C: write them into the database file.
+  // If the bot is still running, SQLite reports the database as busy and we stop.
+  let busy = true;
+  try {
+    const Database = require('better-sqlite3');
+    const db = new Database(path.join(ROOT, dbRel), { timeout: 2000 });
+    busy = db.pragma('wal_checkpoint(TRUNCATE)')[0].busy !== 0;
+    db.close();
+  } catch { busy = true; }
+  if (busy || (fs.existsSync(wal) && fs.statSync(wal).size > 0)) {
+    die('O banco de dados está em uso. Feche o bot/painel que está rodando no PC (Ctrl+C na janela dele) e rode este comando de novo.');
+  }
 }
 
 // The uploaded .env runs the bot only (the free plan does not host websites).
