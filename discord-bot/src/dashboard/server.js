@@ -56,6 +56,15 @@ function createServer(client) {
     },
   });
 
+  // Behind a local HTTPS tunnel (e.g. Tailscale Funnel) that does not send X-Forwarded-Proto, every request
+  // reaching a loopback-only server came through the tunnel, so it is safe to mark it as HTTPS.
+  if (config.web.trustProxy && config.web.secureCookies && ['127.0.0.1', '::1', 'localhost'].includes(config.web.host)) {
+    app.use((req, res, next) => {
+      if (!req.headers['x-forwarded-proto']) req.headers['x-forwarded-proto'] = 'https';
+      next();
+    });
+  }
+
   app.use(express.json({ limit: '300kb' }));
   app.use(sessionMiddleware);
 
@@ -83,7 +92,7 @@ function createServer(client) {
 
   function listen() {
     return new Promise((resolve) => {
-      server.listen(config.web.port, () => {
+      server.listen(config.web.port, config.web.host, () => {
         logger.info(`Painel disponível em ${config.web.baseUrl} (porta ${config.web.port}).`);
         resolve();
       });

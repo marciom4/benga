@@ -31,6 +31,8 @@ const config = {
   web: {
     baseUrl: (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, ''),
     port: Number(process.env.PORT) || 3000,
+    // Interface de rede do painel. Use 127.0.0.1 quando o acesso externo vier por um túnel (Tailscale/Cloudflare).
+    host: process.env.HOST || undefined,
     sessionSecret: process.env.SESSION_SECRET || '',
     sessionTtlMs: (Number(process.env.SESSION_TTL_HOURS) || 168) * 3600 * 1000,
     trustProxy: bool(process.env.TRUST_PROXY, false),

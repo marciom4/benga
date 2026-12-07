@@ -18,8 +18,9 @@ Bot completo para Discord com site e painel de administração web. O bot e o pa
 8. [Comandos](#comandos)
 9. [Permissões e segurança](#permissões-e-segurança)
 10. [Estrutura do projeto](#estrutura-do-projeto)
-11. [Produção](#produção)
-12. [Solução de problemas](#solução-de-problemas)
+11. [Raspberry Pi (instalação automática)](#raspberry-pi-instalação-automática)
+12. [Produção](#produção)
+13. [Solução de problemas](#solução-de-problemas)
 
 ---
 
@@ -121,6 +122,7 @@ npm run check
 | `SESSION_SECRET` | sim | String aleatória com 32+ caracteres. Também deriva a chave que criptografa os tokens OAuth guardados na sessão. |
 | `BASE_URL` | sim | URL pública do painel, sem barra final. |
 | `PORT` | não | Porta HTTP (padrão `3000`). |
+| `HOST` | não | Interface do painel. Use `127.0.0.1` quando o acesso externo for por túnel (o script do Raspberry Pi já faz isso). |
 | `DEV_GUILD_ID` | não | Se definido, os comandos slash são registrados só nesse servidor (aparecem na hora). Vazio = registro global (pode levar alguns minutos). |
 | `AUTO_DEPLOY_COMMANDS` | não | Registrar os comandos ao iniciar (padrão `true`). |
 | `OWNER_IDS` | não | IDs de usuário (separados por vírgula) com acesso à página de segurança do sistema. |
@@ -250,6 +252,16 @@ discord-bot/
 **Como as partes conversam:** o painel chama a API REST (`/api/guilds/:id/...`), que valida a entrada, confere a permissão e chama os mesmos `systems/` usados pelos comandos. Os sistemas gravam no banco e publicam eventos no barramento interno (`services/eventBus.js`); o Socket.IO repassa esses eventos só para quem tem acesso ao módulo daquele servidor. As configurações ficam em cache e são invalidadas a cada alteração, então o bot usa os valores novos imediatamente.
 
 ---
+
+## Raspberry Pi (instalação automática)
+
+Com o Raspberry Pi OS **64-bit**, copie o projeto para o Pi, entre na pasta e rode:
+
+```bash
+bash scripts/install-raspberry.sh
+```
+
+O script instala o Node.js e as dependências, pede os dados do Discord e cria o `.env`. Se você quiser, ele também configura o **Tailscale Funnel**, que dá um endereço HTTPS fixo e grátis para o painel, sem domínio e sem abrir portas. Depois ele cria um serviço que inicia o bot junto com o Pi e o reinicia se cair, e agenda um backup diário do banco em `~/backups`. No final, mostra o endereço que você deve cadastrar em OAuth2 → Redirects. Pode rodar o script de novo depois de atualizar os arquivos.
 
 ## Produção
 
