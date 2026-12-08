@@ -16,7 +16,8 @@ const config = require('../config');
 const bus = require('../services/eventBus');
 const { getAccess } = require('../services/accessService');
 const { asyncHandler: h } = require('../utils/httpError');
-const { requireAuth } = require('../dashboard/middleware/auth');
+const { requireAuth, requireOwner } = require('../dashboard/middleware/auth');
+const { isOwner } = require('../services/ownerService');
 const { loadGuild } = require('../dashboard/middleware/guildAccess');
 const { errorHandler } = require('../dashboard/middleware/errorHandler');
 const bot = require('../controllers/botController');
@@ -50,6 +51,7 @@ function createInternalApp(client, contexts, internalToken) {
   api.get('/bot/status', h(bot.status));
   api.get('/guilds', h(guilds.list));
   api.use('/guilds/:guildId', loadGuild(client), guildRoutes);
+  api.get('/system/guilds', requireOwner, h(bot.allGuilds));
   api.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
   app.use(api);
   app.use(errorHandler);
@@ -126,6 +128,11 @@ function startBotBridge(client) {
     } catch (err) {
       ack({ status: 400, headers: { 'content-type': 'application/json' }, body: Buffer.from(JSON.stringify({ error: err.message })) });
     }
+  });
+
+  socket.on('owner', async ({ userId } = {}, ack) => {
+    if (typeof ack !== 'function') return;
+    ack(/^\d{15,25}$/.test(userId) ? await isOwner(client, userId).catch(() => false) : false);
   });
 
   socket.on('access', async ({ guildId, userId } = {}, ack) => {

@@ -18,6 +18,7 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 function createServer(client, { bridge = null } = {}) {
   const app = express();
   app.set('client', client);
+  app.set('bridge', bridge);
   app.set('trust proxy', config.web.trustProxy ? 1 : false);
   app.disable('x-powered-by');
 

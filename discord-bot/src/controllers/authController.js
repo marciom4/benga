@@ -80,7 +80,7 @@ async function accessToken(req) {
   return fresh.access_token;
 }
 
-function me(req, res) {
+async function me(req, res) {
   const { user } = req.session;
   res.json({
     user: {
@@ -88,7 +88,7 @@ function me(req, res) {
       avatarUrl: user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128` : `https://cdn.discordapp.com/embed/avatars/${(BigInt(user.id) >> 22n) % 6n}.png`,
     },
     csrfToken: ensureCsrfToken(req),
-    isOwner: config.discord.ownerIds.includes(user.id),
+    isOwner: await require('../dashboard/middleware/auth').isOwnerRequest(req).catch(() => false),
     brandName: config.brandName,
     inviteUrl: oauth.botInviteUrl(),
   });

@@ -73,7 +73,16 @@ function createPanelBridge() {
     }
   }
 
-  return { attach, request, access, connected, status: () => lastStatus };
+  async function isOwner(userId) {
+    if (!connected()) return false;
+    try {
+      return (await botSocket.timeout(10_000).emitWithAck('owner', { userId })) === true;
+    } catch {
+      return false;
+    }
+  }
+
+  return { attach, request, access, isOwner, connected, status: () => lastStatus };
 }
 
 module.exports = { createPanelBridge, OFFLINE_STATUS };

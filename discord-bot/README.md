@@ -134,7 +134,7 @@ npm run check
 | `HOST` | não | Interface do painel. Use `127.0.0.1` quando o acesso externo for por túnel (o script do Raspberry Pi já faz isso). |
 | `DEV_GUILD_ID` | não | Se definido, os comandos slash são registrados só nesse servidor (aparecem na hora). Vazio = registro global (pode levar alguns minutos). |
 | `AUTO_DEPLOY_COMMANDS` | não | Registrar os comandos ao iniciar (padrão `true`). |
-| `OWNER_IDS` | não | IDs de usuário (separados por vírgula) com acesso à página de segurança do sistema. |
+| `OWNER_IDS` | não | IDs de usuário (separados por vírgula) que também são donos do bot. O dono da aplicação no Developer Portal (ou os membros do time dono dela) já é reconhecido automaticamente. Os donos veem as páginas **Servidores do bot** (todos os servidores em que o bot está) e **Segurança**. |
 | `SESSION_TTL_HOURS` | não | Duração da sessão (padrão 168 h). |
 | `TRUST_PROXY` | não | `true` atrás de Nginx/Cloudflare/etc., para IP real e cookies seguros. |
 | `DATABASE_PATH` | não | Arquivo SQLite (padrão `./data/bot.sqlite`). |

@@ -31,6 +31,7 @@ function createApiRouter(client, bridge = null) {
 
   // Bot owners
   router.get('/system/security', requireOwner, h(logs.securityList));
+  router.get('/system/guilds', requireOwner, h(bot.allGuilds));
 
   router.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
   return router;
@@ -83,6 +84,10 @@ function createPanelRouter(bridge) {
     return forward(req, res, { method: 'GET', url: '/guilds' });
   }));
   router.get('/system/security', requireOwner, h(logs.securityList));
+  router.get('/system/guilds', requireOwner, h(async (req, res) => {
+    if (!bridge.connected()) throw new HttpError(503, 'O bot não está conectado ao painel no momento.');
+    return forward(req, res);
+  }));
   router.use(h((req, res) => forward(req, res)));
   return router;
 }

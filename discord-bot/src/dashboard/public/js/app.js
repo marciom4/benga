@@ -5,6 +5,7 @@ const PAGES = {
   servers: { title: 'Servidores', load: () => import('./pages/servers.js') },
   status: { title: 'Status do bot', load: () => import('./pages/status.js') },
   system: { title: 'Segurança do sistema', load: () => import('./pages/system.js') },
+  'bot-servers': { title: 'Servidores do bot', load: () => import('./pages/botServers.js') },
   overview: { title: 'Visão geral', module: 'overview', icon: 'grid', load: () => import('./pages/overview.js') },
   settings: { title: 'Configurações', module: 'settings', icon: 'settings', load: () => import('./pages/settings.js') },
   tickets: { title: 'Tickets', module: 'tickets', icon: 'ticket', load: () => import('./pages/tickets.js') },
@@ -88,7 +89,8 @@ function renderNav(pageKey) {
     nav.innerHTML = String(html`<div class="nav-section"><div class="nav-title">Início</div>
       <a href="/dashboard" data-link class="${pageKey === 'servers' ? 'active' : ''}">${ic('server')}<span>Servidores</span></a>
       <a href="/dashboard/status" data-link class="${pageKey === 'status' ? 'active' : ''}">${ic('activity')}<span>Status do bot</span></a>
-      ${state.me.isOwner ? html`<a href="/dashboard/system" data-link class="${pageKey === 'system' ? 'active' : ''}">${ic('lock')}<span>Segurança</span></a>` : ''}
+      ${state.me.isOwner ? html`<a href="/dashboard/bot-servers" data-link class="${pageKey === 'bot-servers' ? 'active' : ''}">${ic('layers')}<span>Servidores do bot</span></a>
+        <a href="/dashboard/system" data-link class="${pageKey === 'system' ? 'active' : ''}">${ic('lock')}<span>Segurança</span></a>` : ''}
     </div>`);
     return;
   }
@@ -163,6 +165,7 @@ function parsePath() {
   if (!parts.length) return { page: 'servers' };
   if (parts[0] === 'status') return { page: 'status' };
   if (parts[0] === 'system') return { page: 'system' };
+  if (parts[0] === 'bot-servers') return { page: 'bot-servers' };
   return { guildId: parts[0], page: parts[1] || 'overview' };
 }
 
@@ -196,7 +199,7 @@ async function route() {
       content.innerHTML = String(html`<div class="card card-body empty">${ic('lock')}<div>Você não tem acesso a este módulo.</div></div>`);
       return null;
     }
-    if (page === 'system' && !state.me.isOwner) return navigate('/dashboard', true);
+    if ((page === 'system' || page === 'bot-servers') && !state.me.isOwner) return navigate('/dashboard', true);
     renderNav(page);
     setTitle(def.title);
     const mod = await def.load();
