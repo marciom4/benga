@@ -65,6 +65,31 @@ function dayKey(ms = Date.now(), timezone = 'UTC') {
 }
 
 /** Discord relative / absolute timestamp markdown. */
+/**
+ * Reads a calendar day typed by a person: "15/12/2026", "15/12/26", "15/12", "15-12-2026", "hoje", "amanhã".
+ * Without a year, the next occurrence on or after `notBefore` (a DateTime) is used.
+ * @returns {import('luxon').DateTime|null} midnight of that day in `timezone`, or null if it is not a valid date.
+ */
+function parseDay(input, timezone = 'UTC', notBefore = null) {
+  const text = String(input || '').trim().toLowerCase();
+  const today = DateTime.now().setZone(timezone).startOf('day');
+  if (['hoje', 'today'].includes(text)) return today;
+  if (['amanha', 'amanhã', 'tomorrow'].includes(text)) return today.plus({ days: 1 });
+  const m = text.match(/^(\d{1,2})\s*[/.\-]\s*(\d{1,2})(?:\s*[/.\-]\s*(\d{2}|\d{4}))?$/);
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const make = (year) => DateTime.fromObject({ year, month, day }, { zone: timezone });
+  if (m[3]) {
+    const dt = make(m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]));
+    return dt.isValid ? dt.startOf('day') : null;
+  }
+  const floor = notBefore || today;
+  let dt = make(floor.year);
+  if (dt.isValid && dt < floor) dt = make(floor.year + 1);
+  return dt.isValid ? dt.startOf('day') : null;
+}
+
 const discordTs = (ms, style = 'f') => `<t:${Math.floor(Number(ms) / 1000)}:${style}>`;
 
-module.exports = { parseDuration, formatDuration, formatDate, localToEpoch, isValidTimezone, dayKey, discordTs, UNITS };
+module.exports = { parseDuration, formatDuration, formatDate, localToEpoch, isValidTimezone, dayKey, discordTs, parseDay, UNITS };

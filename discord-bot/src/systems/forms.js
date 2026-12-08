@@ -7,6 +7,8 @@ const { forms: formRepo, responses: repo } = require('../database/repositories/f
 const settings = require('../services/settingsService');
 const bus = require('../services/eventBus');
 const logs = require('./logs');
+const absences = require('./absences');
+const { absences: absenceRepo } = require('../database/repositories/absences');
 const { buildMessage, quick } = require('../utils/messageBuilder');
 const { buildContext } = require('../utils/placeholders');
 const { t } = require('../utils/i18n');
@@ -79,6 +81,10 @@ function checkCanSubmit(form, member) {
     const until = last.created_at + form.cooldown_minutes * 60_000;
     if (Date.now() < until) return ['form.error.cooldown', { time: discordTs(until, 'R') }];
   }
+  if (form.absence?.enabled) {
+    const current = absenceRepo.current(member.guild.id, member.id);
+    if (current) return ['absence.error.already', { end: absences.describe(member.guild.id, current).end }];
+  }
   return null;
 }
 
@@ -116,8 +122,29 @@ async function handleSubmit(interaction, formId) {
     try { value = interaction.fields.getTextInputValue(`q${i}`)?.trim() || ''; } catch { /* question changed meanwhile */ }
     return { question: q.label, answer: value || '—' };
   });
+  let meta = {};
+  if (form.absence?.enabled) {
+    const dates = absences.readDates(guildId, form, answers);
+    if (!dates.ok) {
+      // Show what was typed, so the member can copy it and try again.
+      const typed = answers.map((a) => `**${a.question}**\n${a.answer}`).join('\n\n').slice(0, 3000);
+      return interaction.editReply({ embeds: [quick.error(`${t(guildId, dates.key, dates.vars)}\n\n${t(guildId, 'absence.error.yourAnswers')}\n${typed}`)] });
+    }
+    meta = {
+      absence: {
+        starts_at: dates.starts_at, ends_at: dates.ends_at, role_id: form.absence.role_id, return_message: form.absence.return_message || null,
+        start_index: form.absence.start_question, end_index: form.absence.end_question,
+      },
+    };
+  }
   try {
-    await submit(interaction.guild, interaction.member, form, answers);
+    const response = await submit(interaction.guild, interaction.member, form, answers, meta);
+    if (meta.absence) {
+      const days = absences.describe(guildId, meta.absence);
+      const key = form.mode === 'approval' ? 'absence.submittedApproval' : (response.absenceWarning ? null : 'absence.submitted');
+      if (key) return interaction.editReply({ embeds: [quick.success(t(guildId, key, days))] });
+      return interaction.editReply({ embeds: [quick.warning(response.absenceWarning)] });
+    }
     return interaction.editReply({ embeds: [quick.success(t(guildId, form.mode === 'approval' ? 'form.submittedApproval' : 'form.submitted'))] });
   } catch (err) {
     logger.error('Erro ao enviar formulário', err);
@@ -134,6 +161,7 @@ function reviewEmbed(guild, response, form, member) {
     .setDescription(`<@${response.user_id}> • \`${response.user_id}\``)
     .addFields(response.answers.slice(0, 5).map((a) => ({ name: a.question.slice(0, 256), value: a.answer.slice(0, 1024) })))
     .addFields({ name: t(guild.id, 'form.review.status'), value: t(guild.id, `form.status.${response.status}`), inline: true })
+    .addFields(response.meta?.absence ? [{ name: t(guild.id, 'absence.review.field'), value: t(guild.id, 'absence.review.value', absences.describe(guild.id, response.meta.absence)), inline: true }] : [])
     .setTimestamp(new Date(response.created_at));
   if (member?.user) embed.setThumbnail(member.user.displayAvatarURL());
   if (response.status === 'approved' || response.status === 'rejected') {
@@ -151,10 +179,10 @@ function reviewButtons(guildId, response) {
   );
 }
 
-async function submit(guild, member, form, answers) {
+async function submit(guild, member, form, answers, meta = {}) {
   const response = repo.create({
     form_id: form.id, form_name: form.name, guild_id: guild.id, user_id: member.id, user_tag: member.user.username,
-    answers, status: form.mode === 'approval' ? 'pending' : 'received',
+    answers, meta, status: form.mode === 'approval' ? 'pending' : 'received',
   });
   bus.realtime(guild.id, 'form:new', { id: response.id, form: form.name, user: member.user.username });
 
@@ -183,7 +211,22 @@ async function submit(guild, member, form, answers) {
     summary: t(guild.id, 'form.log.submittedSummary', { user: member.user.username, form: form.name }),
     data: { formId: form.id, responseId: response.id },
   });
+
+  // "Notify only" absence forms are registered right away; with approval, only once approved.
+  if (meta.absence && response.status === 'received') {
+    const { warning } = await absences.schedule(guild, absenceData(response, member.user.username));
+    if (warning) return { ...response, absenceWarning: warning };
+  }
   return response;
+}
+
+function absenceData(response, userTag) {
+  const reasonAnswer = response.answers.find((a, i) => ![response.meta.absence.start_index, response.meta.absence.end_index].includes(i) && a.answer !== '—');
+  return {
+    user_id: response.user_id, user_tag: userTag || response.user_tag, form_id: response.form_id, form_name: response.form_name, response_id: response.id,
+    role_id: response.meta.absence.role_id, starts_at: response.meta.absence.starts_at, ends_at: response.meta.absence.ends_at,
+    return_message: response.meta.absence.return_message, reason: reasonAnswer?.answer ?? null,
+  };
 }
 
 function canReview(member, form) {
@@ -258,6 +301,11 @@ async function finalize(guild, id, status, reviewer, reason = null) {
     const why = `Formulário "${form.name}" #${response.id} aprovado`;
     if (add.length) await member.roles.add(add, why).catch((e) => warnings.push(`Cargos: ${e.message}`));
     if (remove.length) await member.roles.remove(remove, why).catch((e) => warnings.push(`Remover cargos: ${e.message}`));
+  }
+
+  if (status === 'approved' && response.meta?.absence) {
+    const { warning } = await absences.schedule(guild, absenceData(response, member?.user.username));
+    if (warning) warnings.push(`Ausência: ${warning}`);
   }
 
   if (member && form?.dm_result) {

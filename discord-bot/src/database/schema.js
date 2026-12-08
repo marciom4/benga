@@ -396,4 +396,35 @@ module.exports = [
       CREATE INDEX idx_form_responses_user ON form_responses(form_id, user_id);
     `,
   },
+  {
+    version: 3,
+    name: 'absences',
+    sql: `
+      ALTER TABLE forms ADD COLUMN absence TEXT NOT NULL DEFAULT '{}';
+      ALTER TABLE form_responses ADD COLUMN meta TEXT NOT NULL DEFAULT '{}';
+
+      CREATE TABLE absences (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        form_id INTEGER,
+        form_name TEXT,
+        response_id INTEGER,
+        role_id TEXT NOT NULL,
+        starts_at INTEGER NOT NULL,
+        ends_at INTEGER NOT NULL,
+        reason TEXT,
+        return_message TEXT,
+        status TEXT NOT NULL DEFAULT 'scheduled',
+        created_at INTEGER NOT NULL,
+        started_at INTEGER,
+        ended_at INTEGER,
+        ended_by TEXT
+      );
+      CREATE INDEX idx_absences_guild ON absences(guild_id, status);
+      CREATE INDEX idx_absences_due ON absences(status, starts_at, ends_at);
+      CREATE INDEX idx_absences_user ON absences(guild_id, user_id, status);
+    `,
+  },
 ];

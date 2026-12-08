@@ -221,6 +221,13 @@ const form = z.object({
   dm_result: z.boolean().default(true),
   cooldown_minutes: z.number().int().min(0).max(525600).default(0),
   enabled: z.boolean().default(true),
+  absence: z.object({
+    enabled: z.boolean().default(false),
+    role_id: nullableSnowflake,
+    start_question: z.number().int().min(0).max(MAX.formQuestions - 1).default(0),
+    end_question: z.number().int().min(0).max(MAX.formQuestions - 1).default(1),
+    return_message: opt(z.string().max(1500)),
+  }).default({ enabled: false, role_id: null, start_question: 0, end_question: 1 }),
 });
 
 const sendMessage = z.object({

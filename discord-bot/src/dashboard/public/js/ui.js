@@ -305,7 +305,7 @@ export const STATUS_BADGE = {
   open: ['success', 'Aberto'], closed: ['', 'Fechado'],
   pending: ['warning', 'Pendente'], received: ['info', 'Recebido'], approved: ['success', 'Aprovado'], rejected: ['danger', 'Reprovado'],
   sent: ['success', 'Enviado'], partial: ['warning', 'Parcial'], failed: ['danger', 'Falhou'], scheduled: ['info', 'Agendado'],
-  sending: ['info', 'Enviando'], done: ['success', 'Concluído'], cancelled: ['', 'Cancelado'],
+  sending: ['info', 'Enviando'], done: ['success', 'Concluído'], cancelled: ['', 'Cancelado'], active: ['warning', 'Ausente'], ended: ['success', 'Encerrada'],
 };
 export const statusBadge = (s) => { const [c, l] = STATUS_BADGE[s] || ['', s]; return html`<span class="badge ${c}">${l}</span>`; };
 

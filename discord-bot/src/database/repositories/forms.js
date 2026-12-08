@@ -10,11 +10,12 @@ const mapForm = (r) => r && ({
   reviewer_roles: parse(r.reviewer_roles, []),
   approved_roles: parse(r.approved_roles, []),
   removed_roles: parse(r.removed_roles, []),
+  absence: { enabled: false, ...parse(r.absence, {}) },
   mention_reviewers: !!r.mention_reviewers,
   dm_result: !!r.dm_result,
   enabled: !!r.enabled,
 });
-const mapResponse = (r) => r && ({ ...r, answers: parse(r.answers, []) });
+const mapResponse = (r) => r && ({ ...r, answers: parse(r.answers, []), meta: parse(r.meta, {}) });
 
 const forms = {
   list(guildId) {
@@ -31,17 +32,17 @@ const forms = {
     const values = [
       d.name, d.channel_id || null, json(d.message), json(d.button), d.modal_title || null, json(d.questions), d.mode,
       d.review_channel_id || null, json(d.reviewer_roles), d.mention_reviewers ? 1 : 0, json(d.approved_roles), json(d.removed_roles),
-      d.dm_result ? 1 : 0, d.cooldown_minutes || 0, d.enabled ? 1 : 0,
+      d.dm_result ? 1 : 0, d.cooldown_minutes || 0, d.enabled ? 1 : 0, json(d.absence || { enabled: false }),
     ];
     if (d.id) {
       get().prepare(`UPDATE forms SET name=?, channel_id=?, message=?, button=?, modal_title=?, questions=?, mode=?, review_channel_id=?,
-        reviewer_roles=?, mention_reviewers=?, approved_roles=?, removed_roles=?, dm_result=?, cooldown_minutes=?, enabled=?, updated_at=?
+        reviewer_roles=?, mention_reviewers=?, approved_roles=?, removed_roles=?, dm_result=?, cooldown_minutes=?, enabled=?, absence=?, updated_at=?
         WHERE guild_id=? AND id=?`).run(...values, now, guildId, d.id);
       return this.find(guildId, d.id);
     }
     const info = get().prepare(`INSERT INTO forms (name, channel_id, message, button, modal_title, questions, mode, review_channel_id,
-        reviewer_roles, mention_reviewers, approved_roles, removed_roles, dm_result, cooldown_minutes, enabled, created_at, updated_at, guild_id)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(...values, now, now, guildId);
+        reviewer_roles, mention_reviewers, approved_roles, removed_roles, dm_result, cooldown_minutes, enabled, absence, created_at, updated_at, guild_id)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(...values, now, now, guildId);
     return this.find(guildId, info.lastInsertRowid);
   },
   setMessage(id, channelId, messageId) {
@@ -54,8 +55,8 @@ const forms = {
 
 const responses = {
   create(d) {
-    const info = get().prepare(`INSERT INTO form_responses (form_id, form_name, guild_id, user_id, user_tag, answers, status, created_at)
-      VALUES (?,?,?,?,?,?,?,?)`).run(d.form_id, d.form_name, d.guild_id, d.user_id, d.user_tag, json(d.answers), d.status, Date.now());
+    const info = get().prepare(`INSERT INTO form_responses (form_id, form_name, guild_id, user_id, user_tag, answers, status, meta, created_at)
+      VALUES (?,?,?,?,?,?,?,?,?)`).run(d.form_id, d.form_name, d.guild_id, d.user_id, d.user_tag, json(d.answers), d.status, json(d.meta || {}), Date.now());
     return this.find(info.lastInsertRowid);
   },
   find(id) {
