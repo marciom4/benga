@@ -347,4 +347,53 @@ module.exports = [
       );
     `,
   },
+  {
+    version: 2,
+    name: 'forms',
+    sql: `
+      CREATE TABLE forms (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        channel_id TEXT,
+        message_id TEXT,
+        message TEXT NOT NULL,
+        button TEXT NOT NULL,
+        modal_title TEXT,
+        questions TEXT NOT NULL DEFAULT '[]',
+        mode TEXT NOT NULL DEFAULT 'notify',
+        review_channel_id TEXT,
+        reviewer_roles TEXT NOT NULL DEFAULT '[]',
+        mention_reviewers INTEGER NOT NULL DEFAULT 1,
+        approved_roles TEXT NOT NULL DEFAULT '[]',
+        removed_roles TEXT NOT NULL DEFAULT '[]',
+        dm_result INTEGER NOT NULL DEFAULT 1,
+        cooldown_minutes INTEGER NOT NULL DEFAULT 0,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_forms_guild ON forms(guild_id);
+
+      CREATE TABLE form_responses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        form_id INTEGER NOT NULL,
+        form_name TEXT NOT NULL,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        answers TEXT NOT NULL,
+        status TEXT NOT NULL,
+        reviewer_id TEXT,
+        reviewer_tag TEXT,
+        reason TEXT,
+        review_channel_id TEXT,
+        review_message_id TEXT,
+        created_at INTEGER NOT NULL,
+        reviewed_at INTEGER
+      );
+      CREATE INDEX idx_form_responses_guild ON form_responses(guild_id, status);
+      CREATE INDEX idx_form_responses_user ON form_responses(form_id, user_id);
+    `,
+  },
 ];

@@ -303,7 +303,7 @@ export const loadingState = () => html`<div class="center"><div class="spinner">
 
 export const STATUS_BADGE = {
   open: ['success', 'Aberto'], closed: ['', 'Fechado'],
-  pending: ['warning', 'Pendente'], approved: ['success', 'Aprovado'], rejected: ['danger', 'Reprovado'],
+  pending: ['warning', 'Pendente'], received: ['info', 'Recebido'], approved: ['success', 'Aprovado'], rejected: ['danger', 'Reprovado'],
   sent: ['success', 'Enviado'], partial: ['warning', 'Parcial'], failed: ['danger', 'Falhou'], scheduled: ['info', 'Agendado'],
   sending: ['info', 'Enviando'], done: ['success', 'Concluído'], cancelled: ['', 'Cancelado'],
 };

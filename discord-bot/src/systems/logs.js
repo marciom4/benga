@@ -10,7 +10,7 @@ const TYPE_COLORS = {
   memberJoin: 0x22c55e, memberLeave: 0xf97316, messageDelete: 0xef4444, messageUpdate: 0xf59e0b,
   memberRoles: 0x8b5cf6, memberNickname: 0x06b6d4, channelCreate: 0x22c55e, channelDelete: 0xef4444,
   ban: 0xb91c1c, kick: 0xea580c, warn: 0xeab308, moderation: 0x64748b, tickets: 0x6d5cff,
-  registration: 0x0ea5e9, suggestions: 0xec4899, admin: 0x3b82f6,
+  registration: 0x0ea5e9, forms: 0x14b8a6, suggestions: 0xec4899, admin: 0x3b82f6,
 };
 
 function channelFor(guildId, type) {

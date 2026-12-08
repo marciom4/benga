@@ -9,6 +9,7 @@ const PAGES = {
   settings: { title: 'Configurações', module: 'settings', icon: 'settings', load: () => import('./pages/settings.js') },
   tickets: { title: 'Tickets', module: 'tickets', icon: 'ticket', load: () => import('./pages/tickets.js') },
   registration: { title: 'Registro', module: 'registration', icon: 'clipboard', load: () => import('./pages/registration.js') },
+  forms: { title: 'Formulários', module: 'forms', icon: 'file', load: () => import('./pages/forms.js') },
   suggestions: { title: 'Sugestões', module: 'suggestions', icon: 'bulb', load: () => import('./pages/suggestions.js') },
   moderation: { title: 'Moderação', module: 'moderation', icon: 'shield', load: () => import('./pages/moderation.js') },
   roles: { title: 'Cargos', module: 'roles', icon: 'tag', load: () => import('./pages/roles.js') },
@@ -21,7 +22,7 @@ const PAGES = {
 
 const NAV = [
   ['Geral', ['overview', 'settings']],
-  ['Módulos', ['tickets', 'registration', 'suggestions', 'moderation', 'roles']],
+  ['Módulos', ['tickets', 'registration', 'forms', 'suggestions', 'moderation', 'roles']],
   ['Comunicação', ['messages', 'announcements']],
   ['Administração', ['logs', 'audit', 'permissions']],
 ];
@@ -248,6 +249,7 @@ function connectSocket() {
   });
   socket.on('ticket:opened', (p) => notify.info('Novo ticket', `#${p.number} • ${p.opener} (${p.category})`));
   socket.on('registration:new', (p) => notify.info('Novo registro', `${p.user} enviou um registro`));
+  socket.on('form:new', (p) => notify.info('Nova resposta de formulário', `${p.user} respondeu "${p.form}"`));
   socket.on('suggestion:new', (p) => notify.info('Nova sugestão', `#${p.number} • ${p.title}`));
   return socket;
 }

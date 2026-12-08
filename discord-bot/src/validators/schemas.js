@@ -200,6 +200,29 @@ const rolePanel = z.object({
   })).min(1, 'Adicione pelo menos um cargo').max(MAX.rolePanelRoles),
 });
 
+const form = z.object({
+  id: z.number().int().optional(),
+  name: z.string().min(1, 'Informe o nome do formulário').max(60),
+  channel_id: nullableSnowflake,
+  message: messagePayload,
+  button: z.object({
+    label: z.string().min(1).max(80).default('Preencher formulário'),
+    emoji: opt(emoji),
+    style: z.enum(['Primary', 'Secondary', 'Success', 'Danger']).default('Primary'),
+  }),
+  modal_title: opt(z.string().max(45)),
+  questions: z.array(ticketQuestion).min(1, 'Adicione pelo menos uma pergunta').max(MAX.formQuestions, 'Máximo de 5 perguntas por formulário (limite do Discord)'),
+  mode: z.enum(['notify', 'approval']),
+  review_channel_id: nullableSnowflake,
+  reviewer_roles: snowflakeList(25),
+  mention_reviewers: z.boolean().default(true),
+  approved_roles: snowflakeList(25),
+  removed_roles: snowflakeList(25),
+  dm_result: z.boolean().default(true),
+  cooldown_minutes: z.number().int().min(0).max(525600).default(0),
+  enabled: z.boolean().default(true),
+});
+
 const sendMessage = z.object({
   channel_id: snowflake,
   payload: messagePayload,
@@ -266,6 +289,7 @@ module.exports = {
   ticketCategory,
   registrationQuestions,
   rolePanel,
+  form,
   sendMessage,
   scheduleMessage,
   announcement,

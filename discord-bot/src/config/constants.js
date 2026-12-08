@@ -8,6 +8,7 @@ const DASHBOARD_MODULES = {
   messages: 'Central de mensagens',
   announcements: 'Anúncios',
   registration: 'Registro',
+  forms: 'Formulários',
   moderation: 'Moderação',
   logs: 'Logs',
   roles: 'Cargos',
@@ -20,6 +21,7 @@ const DASHBOARD_MODULES = {
 const FEATURE_MODULES = {
   tickets: 'Tickets',
   registration: 'Registro',
+  forms: 'Formulários',
   suggestions: 'Sugestões',
   moderation: 'Moderação',
   logs: 'Logs',
@@ -46,6 +48,7 @@ const LOG_TYPES = {
   moderation: 'Outras ações de moderação',
   tickets: 'Tickets',
   registration: 'Registros',
+  forms: 'Formulários',
   suggestions: 'Sugestões',
   admin: 'Alterações administrativas',
 };
@@ -66,6 +69,7 @@ const MAX = {
   fields: 25,
   buttons: 25,
   registrationQuestions: 10,
+  formQuestions: 5,
   ticketQuestions: 5,
   ticketCategoriesPerPanel: 25,
   rolePanelRoles: 25,
@@ -92,6 +96,7 @@ const DEFAULT_SETTINGS = {
   modules: {
     tickets: true,
     registration: false,
+    forms: true,
     suggestions: false,
     moderation: true,
     logs: true,

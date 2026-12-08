@@ -3,6 +3,7 @@
 const { MessageFlags } = require('discord.js');
 const tickets = require('../systems/tickets');
 const registration = require('../systems/registration');
+const forms = require('../systems/forms');
 const suggestions = require('../systems/suggestions');
 const roles = require('../systems/roles');
 const commandHandler = require('./commandHandler');
@@ -35,6 +36,12 @@ const routes = {
   'rg:approve': (i, id) => registration.handleApprove(i, id),
   'rg:reject': (i, id) => registration.handleRejectButton(i, id),
   'rg:rejectform': (i, id) => registration.handleRejectSubmit(i, id),
+  // Forms
+  'fm:open': (i, formId) => forms.handleOpen(i, formId),
+  'fm:submit': (i, formId) => forms.handleSubmit(i, formId),
+  'fm:approve': (i, id) => forms.handleApprove(i, id),
+  'fm:reject': (i, id) => forms.handleRejectButton(i, id),
+  'fm:rejectform': (i, id) => forms.handleRejectSubmit(i, id),
   // Suggestions
   'sg:new': (i, anon) => suggestions.handleNew(i, anon),
   'sg:form': (i, anon) => suggestions.handleFormSubmit(i, anon),

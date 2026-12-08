@@ -36,8 +36,9 @@ Se quiser hospedar os dois separados (por exemplo, bot na Discloud e painel no R
 | **Painel** | Login com Discord, lista apenas dos servidores que você pode administrar, status do bot, cards de estatísticas, gráficos de atividade de 14 dias, atualização em tempo real, tema escuro e layout responsivo. |
 | **Tickets** | Vários painéis (botões ou menu), várias categorias por painel com nome, emoji, cor, descrição, categoria de canal, cargos responsáveis, mensagem de abertura e até 5 perguntas iniciais. Reivindicar, adicionar/remover membros, fechar com motivo, transcript HTML, avaliação de 1 a 5, limite por usuário, cargos bloqueados e logs. |
 | **Registro** | Painel com botão, até 10 perguntas (o formulário é dividido em etapas automaticamente), aprovação por um ou mais membros da equipe, cargos ao aprovar, cargos removidos, cargo de visitante, apelido automático, DM com o resultado, expulsão opcional ao reprovar, histórico e logs. |
+| **Formulários** | Quantos formulários quiser, cada um com sua mensagem (editor visual), botão e até 5 perguntas. Dois tipos: **só avisar a equipe** (a resposta chega no canal da equipe, mencionando os cargos escolhidos) ou **com aprovação** (botões Aprovar/Reprovar no Discord e no painel, cargos dados ou removidos ao aprovar, DM com o resultado e motivo). Espera entre respostas, abrir/fechar o formulário, histórico com busca e logs. |
 | **Moderação** | `/ban /unban /kick /timeout /untimeout /warn /warnings /unwarn /clear /lock /unlock /slowmode /nick /userinfo /serverinfo`, casos numerados, punições automáticas por quantidade de advertências, DM ao punido, motivo obrigatório opcional e ações também pelo painel. Banimentos feitos manualmente no Discord também são registrados. |
-| **Logs** | Canal e ativação por tipo: entradas, saídas, mensagens apagadas/editadas, cargos, apelidos, canais criados/excluídos, banimentos, expulsões, advertências, outras punições, tickets, registros, sugestões e alterações administrativas. Visualizador com filtro e busca. |
+| **Logs** | Canal e ativação por tipo: entradas, saídas, mensagens apagadas/editadas, cargos, apelidos, canais criados/excluídos, banimentos, expulsões, advertências, outras punições, tickets, registros, formulários, sugestões e alterações administrativas. Visualizador com filtro e busca. |
 | **Cargos** | Cargos automáticos (membros e bots), painéis de cargos por botão, menu ou reação (modos alternar/único/só adicionar/só remover) e cargos temporários com remoção automática. |
 | **Sugestões** | Painel com formulário, sugestões anônimas opcionais, votos positivos/negativos, tópico de discussão, aprovar/recusar com justificativa, DM ao autor e histórico. |
 | **Mensagens** | Editor visual de mensagens e embeds (título, descrição, cor, imagem, miniatura, autor, rodapé, campos, botões de link, emojis) com prévia ao estilo do Discord, modelos salvos, envio, agendamento com repetição, edição de mensagens já enviadas pelo bot e DMs (desativadas por padrão). |
@@ -175,8 +176,9 @@ O banco SQLite e as migrações são criados automaticamente na primeira execuç
 3. **Logs → Configuração**: escolha um canal por tipo de evento (ou use "Aplicar a todos").
 4. **Tickets → Painéis**: crie um painel, adicione categorias e clique em **Publicar**.
 5. **Registro**: cadastre as perguntas, defina canal de análise e cargos, e publique o painel.
-6. **Cargos**: cargos automáticos, painéis de cargos e cargos temporários.
-7. **Permissões do painel**: libere módulos específicos para cargos da equipe.
+6. **Formulários → Formulários**: clique em **Novo formulário**, escolha o tipo (só avisar ou com aprovação), o canal da mensagem, o canal da equipe e as perguntas, salve e clique em **Publicar**. As respostas aparecem na aba **Respostas** e no canal da equipe.
+7. **Cargos**: cargos automáticos, painéis de cargos e cargos temporários.
+8. **Permissões do painel**: libere módulos específicos para cargos da equipe.
 
 Placeholders aceitos nas mensagens: `{user}`, `{user.name}`, `{user.tag}`, `{user.id}`, `{user.avatar}`, `{server}`, `{server.icon}`, `{memberCount}`. No apelido do registro: `{q1}` a `{q10}` e `{user.name}`.
 

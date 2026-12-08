@@ -13,6 +13,7 @@ function moduleForEvent(event) {
   return {
     ticket: 'tickets',
     registration: 'registration',
+    form: 'forms',
     suggestion: 'suggestions',
     moderation: 'moderation',
     log: 'logs',
@@ -26,7 +27,7 @@ function moduleForEvent(event) {
   }[prefix] || null;
 }
 
-const OVERVIEW_EVENTS = new Set(['ticket:opened', 'ticket:closed', 'registration:new', 'suggestion:new', 'moderation:new', 'member:join', 'member:leave']);
+const OVERVIEW_EVENTS = new Set(['ticket:opened', 'ticket:closed', 'registration:new', 'form:new', 'suggestion:new', 'moderation:new', 'member:join', 'member:leave']);
 
 function setupSocket(httpServer, sessionMiddleware, client, bridge = null) {
   const allowedOrigin = new URL(config.web.baseUrl).origin;

@@ -413,6 +413,7 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .kv { display: grid; gap: 8px; }
 .kv > div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: start; font-size: 13.5px; }
 .kv > div > span:first-child { color: var(--text-3); }
+.kv > div > .badge { justify-self: start; }
 .answers { display: flex; flex-direction: column; gap: 10px; }
 .answer { padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
 .answer .small { margin-bottom: 4px; }

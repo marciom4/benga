@@ -10,6 +10,7 @@ const tickets = require('../controllers/ticketsController');
 const messages = require('../controllers/messagesController');
 const announcements = require('../controllers/announcementsController');
 const registration = require('../controllers/registrationController');
+const forms = require('../controllers/formsController');
 const moderation = require('../controllers/moderationController');
 const logs = require('../controllers/logsController');
 const roles = require('../controllers/rolesController');
@@ -75,6 +76,14 @@ router.put('/registration/questions', mod('registration'), h(registration.saveQu
 router.post('/registration/publish', mod('registration'), actionLimiter, h(registration.publish));
 router.get('/registrations', mod('registration'), h(registration.list));
 router.post('/registrations/:registrationId/decision', mod('registration'), actionLimiter, h(registration.decide));
+
+// Forms
+router.get('/forms', mod('forms'), h(forms.list));
+router.post('/forms', mod('forms'), h(forms.save));
+router.delete('/forms/:formId', mod('forms'), h(forms.remove));
+router.post('/forms/:formId/publish', mod('forms'), actionLimiter, h(forms.publish));
+router.get('/form-responses', mod('forms'), h(forms.listResponses));
+router.post('/form-responses/:responseId/decision', mod('forms'), actionLimiter, h(forms.decide));
 
 // Moderation
 router.get('/moderation/cases', mod('moderation'), h(moderation.listCases));
