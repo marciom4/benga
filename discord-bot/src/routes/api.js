@@ -32,6 +32,7 @@ function createApiRouter(client, bridge = null) {
   // Bot owners
   router.get('/system/security', requireOwner, h(logs.securityList));
   router.get('/system/guilds', requireOwner, h(bot.allGuilds));
+  router.post('/system/guilds/:guildId/leave', requireOwner, h(bot.leaveGuild));
 
   router.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
   return router;
@@ -87,6 +88,11 @@ function createPanelRouter(bridge) {
   router.get('/system/guilds', requireOwner, h(async (req, res) => {
     if (!bridge.connected()) throw new HttpError(503, 'O bot não está conectado ao painel no momento.');
     return forward(req, res);
+  }));
+  router.post('/system/guilds/:guildId/leave', requireOwner, h(async (req, res) => {
+    await forward(req, res);
+    // The security log shown in the dashboard lives on the panel: record it here too.
+    if (res.statusCode === 200) require('../services/securityLog').securityEvent('bot_left_guild', req, { guildId: req.params.guildId, name: req.body?.confirm });
   }));
   router.use(h((req, res) => forward(req, res)));
   return router;

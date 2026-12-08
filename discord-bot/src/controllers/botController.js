@@ -6,6 +6,9 @@ const ticketsRepo = require('../database/repositories/tickets');
 const usersRepo = require('../database/repositories/users');
 const { PermissionFlagsBits } = require('discord.js');
 const { commands } = require('../handlers/commandHandler');
+const { securityEvent } = require('../services/securityLog');
+const { HttpError } = require('../utils/httpError');
+const logger = require('../utils/logger')('bot');
 
 function botStatus(client) {
   const ready = client.isReady();
@@ -67,4 +70,17 @@ async function allGuilds(req, res) {
   res.json({ guilds: rows, total: rows.length, members: rows.reduce((n, g) => n + (g.memberCount || 0), 0) });
 }
 
-module.exports = { status, publicStats, botStatus, allGuilds };
+/** Makes the bot leave a server (bot owners only). The exact server name must be confirmed. */
+async function leaveGuild(req, res) {
+  const client = req.app.get('client');
+  const guild = /^\d{15,25}$/.test(req.params.guildId) ? client.guilds.cache.get(req.params.guildId) : null;
+  if (!guild) throw new HttpError(404, 'O bot não está neste servidor.');
+  if (String(req.body?.confirm || '').trim() !== guild.name.trim()) throw new HttpError(400, 'Digite o nome exato do servidor para confirmar.');
+  const { id, name } = guild;
+  await guild.leave();
+  logger.info(`Saiu do servidor ${name} (${id}) a pedido de ${req.session.user.username}.`);
+  securityEvent('bot_left_guild', req, { guildId: id, name });
+  res.json({ ok: true, id, name });
+}
+
+module.exports = { status, publicStats, botStatus, allGuilds, leaveGuild };

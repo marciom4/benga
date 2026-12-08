@@ -1,4 +1,4 @@
-import { html, ic, $, avatar, fmtDate, fmtNumber, fmtRelative, emptyState, copyText, notify, debounce } from '../ui.js';
+import { html, ic, $, avatar, fmtDate, fmtNumber, fmtRelative, emptyState, copyText, notify, debounce, modal, withLoading } from '../ui.js';
 import { pageHead } from '../components/common.js';
 
 export async function render(root, ctx) {
@@ -25,12 +25,37 @@ export async function render(root, ctx) {
         <td title="${fmtDate(g.joinedAt)}">${fmtRelative(g.joinedAt)}${g.botAdmin ? '' : html`<div><span class="badge warning" title="O bot não tem permissão de Administrador neste servidor">Sem admin</span></div>`}</td>
         <td>${g.youCanManage ? html`<span class="badge success">Administra</span>` : g.youAreMember ? html`<span class="badge info">Membro</span>` : html`<span class="badge">Não está</span>`}</td>
         <td class="actions"><button class="btn btn-ghost btn-xs" data-copy="${g.id}" title="Copiar ID">${ic('copy')}</button>
-          ${g.youCanManage ? html`<a class="btn btn-ghost btn-xs" href="/dashboard/${g.id}" data-link>${ic('external')} Abrir painel</a>` : ''}</td></tr>`)}
+          ${g.youCanManage ? html`<a class="btn btn-ghost btn-xs" href="/dashboard/${g.id}" data-link>${ic('external')} Abrir painel</a>` : ''}
+          <button class="btn btn-danger btn-xs" data-leave="${g.id}" title="Tirar o bot deste servidor">${ic('logout')} Remover bot</button></td></tr>`)}
     </tbody></table></div>`);
+  };
+  const leave = (g) => {
+    const m = modal({
+      title: `Remover o bot de "${g.name}"`,
+      body: html`<p style="margin-top:0">O bot vai sair do servidor <strong>${g.name}</strong> (${fmtNumber(g.memberCount)} membros). Para voltar, alguém com permissão precisa convidá-lo de novo.</p>
+        <p class="subtle small">As configurações desse servidor ficam guardadas no banco e voltam a valer se o bot for convidado de novo.</p>
+        <div class="field"><label>Digite o nome do servidor para confirmar</label><input class="input" id="confirm" autocomplete="off" placeholder="${g.name}"></div>`,
+      actions: [{ label: 'Cancelar' }, {
+        label: 'Remover bot', class: 'btn-danger',
+        onClick: async ({ button, close }) => {
+          const typed = $('#confirm', m.root).value.trim();
+          if (typed !== g.name.trim()) return notify.warning('O nome digitado não confere');
+          const res = await withLoading(button, () => ctx.api.post(`/system/guilds/${g.id}/leave`, { confirm: typed }), { success: `O bot saiu de ${g.name}` });
+          if (res) {
+            close();
+            render(root, ctx);
+          }
+          return null;
+        },
+      }],
+    });
+    setTimeout(() => $('#confirm', m.root)?.focus(), 50);
   };
   table.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-copy]');
     if (b) { await copyText(b.dataset.copy); notify.success('ID copiado'); }
+    const l = e.target.closest('[data-leave]');
+    if (l) leave(data.guilds.find((g) => g.id === l.dataset.leave));
   });
   $('#search', root).addEventListener('input', debounce((e) => draw(e.target.value.trim())));
   draw();

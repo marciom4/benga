@@ -5,7 +5,7 @@ import { qs } from '../api.js';
 const TYPES = {
   login: ['success', 'Login'], logout: ['', 'Logout'], login_failed: ['danger', 'Falha de login'], oauth_state_invalid: ['danger', 'State OAuth inválido'],
   csrf_invalid: ['danger', 'CSRF inválido'], csrf_origin_mismatch: ['danger', 'Origem inválida'], rate_limited: ['warning', 'Rate limit'],
-  forbidden_guild: ['warning', 'Acesso negado (servidor)'], forbidden_module: ['warning', 'Acesso negado (módulo)'], forbidden_full: ['warning', 'Ação restrita'], forbidden_owner_route: ['warning', 'Rota de dono'],
+  forbidden_guild: ['warning', 'Acesso negado (servidor)'], forbidden_module: ['warning', 'Acesso negado (módulo)'], forbidden_full: ['warning', 'Ação restrita'], forbidden_owner_route: ['warning', 'Rota de dono'], bot_left_guild: ['danger', 'Bot removido de servidor'],
 };
 
 export async function render(root, ctx) {

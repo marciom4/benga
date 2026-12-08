@@ -52,6 +52,7 @@ function createInternalApp(client, contexts, internalToken) {
   api.get('/guilds', h(guilds.list));
   api.use('/guilds/:guildId', loadGuild(client), guildRoutes);
   api.get('/system/guilds', requireOwner, h(bot.allGuilds));
+  api.post('/system/guilds/:guildId/leave', requireOwner, h(bot.leaveGuild));
   api.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
   app.use(api);
   app.use(errorHandler);
