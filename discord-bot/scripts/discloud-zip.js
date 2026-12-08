@@ -44,7 +44,7 @@ if (fs.existsSync(wal) && fs.statSync(wal).size > 0) {
     const db = new Database(path.join(ROOT, dbRel), { timeout: 2000 });
     busy = db.pragma('wal_checkpoint(TRUNCATE)')[0].busy !== 0;
     db.close();
-  } catch { busy = true; }
+  } catch (err) { busy = true; console.error(`  (detalhe: ${err.message})`); }
   if (busy || (fs.existsSync(wal) && fs.statSync(wal).size > 0)) {
     die('O banco de dados está em uso. Feche o bot/painel que está rodando no PC (Ctrl+C na janela dele) e rode este comando de novo.');
   }
