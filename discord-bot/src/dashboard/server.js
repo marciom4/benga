@@ -74,7 +74,8 @@ function createServer(client, { bridge = null } = {}) {
   // Static assets
   const chartJsPath = path.join(path.dirname(require.resolve('chart.js')), 'chart.umd.min.js');
   app.get('/vendor/chart.js', (req, res) => res.sendFile(chartJsPath, { maxAge: config.isProduction ? '7d' : 0 }));
-  app.use(express.static(PUBLIC_DIR, { index: false, maxAge: config.isProduction ? '1h' : 0 }));
+  // No max-age: browsers revalidate with ETag, so a new deploy shows up on the next page load.
+  app.use(express.static(PUBLIC_DIR, { index: false, maxAge: 0 }));
 
   // Pages
   app.get('/', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
