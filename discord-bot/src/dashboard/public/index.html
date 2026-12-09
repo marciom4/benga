@@ -6,9 +6,7 @@
   <title>Bot para Discord — Tickets, registro, moderação e painel web</title>
   <meta name="description" content="Bot completo para Discord com painel web: tickets, registro, moderação, logs, cargos, sugestões, anúncios e mensagens personalizadas.">
   <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/landing.css">
 </head>
 <body>
@@ -27,6 +25,7 @@
         <h1>Gerencie seu servidor do Discord <span class="grad">em um só lugar</span></h1>
         <p>Tickets com transcript, registro com aprovação da equipe, moderação com histórico, logs detalhados, cargos por botão, sugestões e anúncios — tudo configurável por um painel web em tempo real.</p>
         <div class="cta"><a class="btn btn-primary btn-lg" href="/auth/login">Acessar o painel</a><a class="btn btn-ghost btn-lg" href="#recursos">Ver recursos</a></div>
+        <p class="legal-note">Ao entrar, você concorda com a <a href="/privacidade">Política de privacidade</a>. Usamos só um cookie essencial de login.</p>
       </div>
       <div class="hero-stats">
         <div class="stat"><span class="value" data-stat="guilds">—</span><span class="label">Servidores</span></div>
@@ -90,7 +89,7 @@
       <div class="cta center"><a class="btn btn-primary btn-lg" href="/auth/login">Entrar com Discord</a></div></div>
   </section>
 
-  <footer class="footer"><div class="wrap"><span>© <span id="year"></span> <span class="brand-text">Bot</span>. Não afiliado ao Discord Inc.</span><a href="/dashboard">Painel</a></div></footer>
+  <footer class="footer"><div class="wrap"><span>© <span id="year"></span> <span class="brand-text">Bot</span>. Não afiliado ao Discord Inc.</span><span class="footer-links"><a href="/privacidade">Privacidade</a><a href="/dashboard">Painel</a></span></div></footer>
   <script type="module" src="/js/landing.js"></script>
 </body>
 </html>

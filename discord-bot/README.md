@@ -142,6 +142,8 @@ npm run check
 | `LOG_RETENTION_DAYS` | não | Dias para manter os logs de eventos (0 = sempre). |
 | `LOG_LEVEL` | não | `error`, `warn`, `info` ou `debug`. |
 | `BRAND_NAME` | não | Nome exibido no site e no painel. |
+| `PRIVACY_CONTACT` | recomendado | Contato para pedidos de privacidade (LGPD), mostrado em `/privacidade`: e-mail, link `https://` ou texto. |
+| `PRIVACY_UPDATED` | não | Data da última atualização da política de privacidade (texto livre). |
 
 ---
 
@@ -228,6 +230,13 @@ Os cargos definidos como **moderação** ou **administração** nas configuraç�
 - @everyone/@here em anúncios apenas para administradores; mensagens privadas desativadas por padrão e sempre identificadas com o nome do servidor.
 
 ---
+
+### Privacidade (LGPD)
+
+- O site tem uma política de privacidade em `/privacidade`, com link no rodapé, na página inicial e no menu do painel. Ela é preenchida com o nome do bot, o tempo de sessão e a retenção de logs desta instalação. Configure `PRIVACY_CONTACT` para que ela mostre um contato real.
+- O único cookie é o `sid`, de sessão, que é essencial para o login. Não há cookies de análise nem de anúncios, então não é preciso banner de consentimento.
+- As fontes (Inter e JetBrains Mono, licença OFL) são servidas pelo próprio painel. O site não chama Google Fonts nem outro serviço de terceiros, além das imagens do próprio Discord.
+- Este texto é um ponto de partida. Revise-o com um profissional se o bot for usado comercialmente.
 
 ## Estrutura do projeto
 

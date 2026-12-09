@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidade — {{BRAND}}</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="34" height="34"><span>{{BRAND}}</span></a>
+      <div class="nav-cta"><a class="btn btn-ghost" href="/">Início</a><a class="btn btn-primary" href="/dashboard">Painel</a></div>
+    </div>
+  </header>
+
+  <main class="section legal">
+    <div class="wrap">
+      <h1>Política de privacidade</h1>
+      <p class="muted">Última atualização: {{UPDATED}}</p>
+
+      <p>Esta página explica quais dados pessoais o bot <strong>{{BRAND}}</strong> e o painel web tratam, para quê, por quanto tempo e como você pode exercer seus direitos previstos na Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).</p>
+
+      <h2>1. Quem é o responsável</h2>
+      <p>O controlador dos dados é o responsável pelo bot {{BRAND}}. Contato para assuntos de privacidade: {{CONTACT}}.</p>
+      <p>Cada servidor do Discord que usa o bot é administrado pela própria equipe dele, que decide quais módulos ativar (logs, formulários, tickets etc.). Pedidos sobre o conteúdo de um servidor específico também podem ser feitos à equipe daquele servidor.</p>
+
+      <h2>2. Dados tratados</h2>
+      <h3>Quando você entra no painel</h3>
+      <ul>
+        <li><strong>Conta do Discord:</strong> ID, nome de usuário, nome de exibição e avatar (permissão <code>identify</code>).</li>
+        <li><strong>Lista de servidores:</strong> os servidores em que você está e suas permissões neles (permissão <code>guilds</code>), usada só para mostrar os que você pode gerenciar.</li>
+        <li><strong>Sessão:</strong> os tokens de acesso do Discord ficam guardados criptografados no servidor, nunca no seu navegador.</li>
+        <li><strong>Registro de segurança:</strong> logins, saídas, acessos negados e ações sensíveis, com endereço IP e navegador (user agent).</li>
+        <li><strong>Auditoria:</strong> as alterações que você faz nas configurações, com o valor anterior e o novo.</li>
+      </ul>
+      <p>O painel <strong>não</strong> pede seu e-mail, <strong>não</strong> lê suas mensagens privadas e <strong>não</strong> publica nada em seu nome.</p>
+
+      <h3>Quando você usa o bot em um servidor</h3>
+      <p>Conforme os módulos que a equipe do servidor ativar, o bot pode guardar:</p>
+      <ul>
+        <li>Tickets que você abre, as mensagens deles (transcript) e a avaliação do atendimento.</li>
+        <li>Respostas de registro e de formulários, incluindo datas e motivo de ausências.</li>
+        <li>Casos de moderação e advertências em que você está envolvido.</li>
+        <li>Sugestões e votos.</li>
+        <li>Logs de eventos do servidor: entradas, saídas, mudanças de cargo e apelido e mensagens apagadas ou editadas (incluindo o conteúdo delas).</li>
+        <li>Cargos temporários e estatísticas agregadas de uso.</li>
+      </ul>
+
+      <h2>3. Para que usamos e com qual base legal</h2>
+      <ul>
+        <li><strong>Prestar o serviço</strong> (login, painel, tickets, formulários e demais funções que você ou a equipe do servidor pediram): execução do serviço solicitado (art. 7º, V).</li>
+        <li><strong>Segurança e prevenção de abuso</strong> (registro de segurança, auditoria, moderação e logs): legítimo interesse (art. 7º, IX).</li>
+      </ul>
+      <p>Não usamos os dados para publicidade, não vendemos e não montamos perfis de comportamento.</p>
+
+      <h2>4. Cookies</h2>
+      <p>O site usa <strong>um único cookie</strong>, chamado <code>sid</code>. Ele é <strong>estritamente necessário</strong>: mantém você conectado ao painel e protege contra ataques (CSRF). Ele dura até você sair ou até a sessão expirar (padrão: {{SESSION_DAYS}} dias sem uso).</p>
+      <p>Não usamos cookies de análise, publicidade nem rastreamento. As fontes do site são servidas pelo próprio site, sem serviços de terceiros. Por isso não há banner de consentimento.</p>
+
+      <h2>5. Com quem compartilhamos</h2>
+      <ul>
+        <li><strong>Discord:</strong> o bot funciona dentro do Discord. O login é feito pela página do próprio Discord. Imagens de avatar e ícones de servidor são carregadas do Discord.</li>
+        <li><strong>Hospedagem:</strong> provedores de servidor em que o bot e o painel rodam, apenas para manter o serviço funcionando.</li>
+        <li><strong>Equipe do servidor:</strong> administradores e quem tem acesso ao painel daquele servidor podem ver os dados do servidor deles (tickets, formulários, logs, moderação).</li>
+      </ul>
+
+      <h2>6. Por quanto tempo guardamos</h2>
+      <ul>
+        <li><strong>Sessões do painel:</strong> apagadas ao sair ou após {{SESSION_DAYS}} dias sem uso.</li>
+        <li><strong>Logs de eventos do servidor:</strong> {{LOG_RETENTION}}.</li>
+        <li><strong>Registro de segurança:</strong> 180 dias.</li>
+        <li><strong>Demais dados</strong> (tickets, formulários, moderação e configurações): enquanto o bot estiver no servidor ou até a equipe do servidor apagá-los. Se o bot sair, as configurações ficam guardadas caso ele seja adicionado de novo, e podem ser apagadas a pedido.</li>
+      </ul>
+
+      <h2>7. Seus direitos</h2>
+      <p>Pela LGPD (art. 18), você pode pedir a qualquer momento:</p>
+      <ul>
+        <li>confirmação de que tratamos seus dados e acesso a eles;</li>
+        <li>correção de dados incompletos ou errados;</li>
+        <li>eliminação, anonimização ou bloqueio de dados desnecessários;</li>
+        <li>informação sobre com quem os dados foram compartilhados;</li>
+        <li>revisão de decisões e oposição a tratamentos baseados em legítimo interesse.</li>
+      </ul>
+      <p>Para isso, entre em contato pelo canal da seção 1 informando seu ID do Discord. Você também pode remover o acesso do painel à sua conta a qualquer momento no Discord, em <em>Configurações do usuário → Aplicativos autorizados</em>. Se não ficar satisfeito com a resposta, pode procurar a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+
+      <h2>8. Segurança</h2>
+      <p>Usamos conexão HTTPS, tokens criptografados, proteção contra CSRF, limite de requisições, cabeçalhos de segurança e verificação de permissões direto no Discord a cada acesso. Nenhum sistema é 100% seguro. Se houver um incidente que possa trazer risco a você, avisaremos.</p>
+
+      <h2>9. Crianças e adolescentes</h2>
+      <p>O Discord exige idade mínima de 13 anos. O bot não coleta dados de propósito de quem não cumpre os termos do Discord.</p>
+
+      <h2>10. Mudanças nesta política</h2>
+      <p>Se esta política mudar, a data no topo da página será atualizada.</p>
+
+      <p class="muted">{{BRAND}} não é afiliado ao Discord Inc.</p>
+    </div>
+  </main>
+
+  <footer class="footer"><div class="wrap"><span>{{BRAND}}</span><span class="footer-links"><a href="/">Início</a><a href="/dashboard">Painel</a></span></div></footer>
+</body>
+</html>

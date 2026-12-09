@@ -57,6 +57,7 @@ function renderShell() {
             <div class="info"><strong class="truncate">${user.global_name || user.username}</strong><span class="subtle small">@${user.username}</span></div>
             <button class="btn btn-ghost btn-sm btn-icon" id="logout" title="Sair">${ic('logout')}</button>
           </div>
+          <a class="sidebar-legal" href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>
         </div>
       </aside>
       <div class="backdrop" id="backdrop"></div>

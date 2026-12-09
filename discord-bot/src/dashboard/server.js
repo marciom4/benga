@@ -15,6 +15,30 @@ const logger = require('../utils/logger')('web');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
+const escapeHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function privacyContact() {
+  const c = config.privacy.contact;
+  if (!c) return 'pelo servidor de suporte do bot no Discord ou falando diretamente com o dono do bot';
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return `<a href="mailto:${escapeHtml(c)}">${escapeHtml(c)}</a>`;
+  if (/^https:\/\/\S+$/i.test(c)) return `<a href="${escapeHtml(c)}" rel="noopener">${escapeHtml(c)}</a>`;
+  return escapeHtml(c);
+}
+
+let privacyTemplate = null;
+function renderPrivacy() {
+  privacyTemplate ??= require('node:fs').readFileSync(path.join(PUBLIC_DIR, 'privacy.html'), 'utf8');
+  const days = config.storage.logRetentionDays;
+  const values = {
+    BRAND: escapeHtml(config.brandName),
+    UPDATED: escapeHtml(config.privacy.updated),
+    CONTACT: privacyContact(),
+    SESSION_DAYS: String(Math.max(1, Math.round(config.web.sessionTtlMs / 86_400_000))),
+    LOG_RETENTION: days > 0 ? `${days} dias` : 'sem prazo automático; a equipe do servidor pode pedir a exclusão',
+  };
+  return privacyTemplate.replace(/\{\{(\w+)\}\}/g, (m, k) => values[k] ?? m);
+}
+
 function createServer(client, { bridge = null } = {}) {
   const app = express();
   app.set('client', client);
@@ -28,8 +52,8 @@ function createServer(client, { bridge = null } = {}) {
       directives: {
         'default-src': ["'self'"],
         'script-src': ["'self'"],
-        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-        'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        'style-src': ["'self'", "'unsafe-inline'"],
+        'font-src': ["'self'", 'data:'],
         'img-src': ["'self'", 'data:', 'https:'],
         'connect-src': ["'self'", 'ws:', 'wss:'],
         'frame-src': ["'self'"],
@@ -75,6 +99,11 @@ function createServer(client, { bridge = null } = {}) {
   // Static assets
   const chartJsPath = path.join(path.dirname(require.resolve('chart.js')), 'chart.umd.min.js');
   app.get('/vendor/chart.js', (req, res) => res.sendFile(chartJsPath, { maxAge: config.isProduction ? '7d' : 0 }));
+  // Privacy policy (LGPD): a template filled with this deployment's settings.
+  app.get(['/privacidade', '/privacy', '/privacy.html'], (req, res) => {
+    if (req.path !== '/privacidade') return res.redirect(301, '/privacidade');
+    res.type('html').send(renderPrivacy());
+  });
   // No max-age: browsers revalidate with ETag, so a new deploy shows up on the next page load.
   app.use(express.static(PUBLIC_DIR, { index: false, maxAge: 0 }));
 

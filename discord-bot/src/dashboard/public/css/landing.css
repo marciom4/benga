@@ -80,6 +80,21 @@ h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.08; letter-spacing: -0.03
 .footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--text-2); font-size: 13.5px; }
 .footer .wrap { display: flex; justify-content: space-between; gap: 12px; }
 .footer a:hover { color: var(--text); }
+.footer-links { display: flex; gap: 18px; }
+.hero .legal-note, .legal-note { margin-top: 14px; font-size: 13px; color: var(--text-2); }
+.legal-note a { text-decoration: underline; }
+.legal .wrap { max-width: 820px; }
+.legal h1 { font-size: 36px; margin: 0 0 6px; }
+.legal h2 { font-size: 21px; margin: 34px 0 10px; }
+.legal h3 { font-size: 16px; margin: 20px 0 8px; }
+.legal p, .legal li { color: var(--text-2); }
+.legal p { margin: 10px 0; }
+.legal strong { color: var(--text); }
+.legal ul { padding-left: 22px; margin: 8px 0; }
+.legal li { margin: 4px 0; }
+.legal a { color: var(--text); text-decoration: underline; }
+.legal code { font-size: 13px; padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,.06); }
+.legal .muted { font-size: 13.5px; }
 
 .notfound { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 20px; }
 .notfound h1 { font-size: 96px; margin: 16px 0 4px; }

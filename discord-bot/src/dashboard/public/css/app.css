@@ -105,6 +105,8 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .nav a .badge { margin-left: auto; }
 
 .sidebar-footer { padding: 12px; border-top: 1px solid var(--border); }
+.sidebar-legal { display: block; padding: 2px 8px 0; font-size: 12px; color: var(--text-3); }
+.sidebar-legal:hover { color: var(--text); text-decoration: underline; }
 .user-card { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius-sm); }
 .user-card img { width: 34px; height: 34px; border-radius: 50%; }
 .user-card .info { flex: 1; min-width: 0; }
