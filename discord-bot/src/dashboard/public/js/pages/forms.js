@@ -35,7 +35,7 @@ export async function render(root, ctx) {
 
   // ───────────── Responses ─────────────
   async function responsesView() {
-    const formList = await ctx.api.get(`${ctx.base}/forms`);
+    const formList = await ctx.api.get(`${ctx.base}/forms?kind=form`);
     let form = '';
     let status = '';
     let search = '';
@@ -48,7 +48,7 @@ export async function render(root, ctx) {
     const table = $('#table', body);
 
     const load = async (page = 1) => {
-      const data = await ctx.api.get(`${ctx.base}/form-responses${qs({ page, form, status, search })}`);
+      const data = await ctx.api.get(`${ctx.base}/form-responses${qs({ page, form, status, search, kind: 'form' })}`);
       const c = data.counts || {};
       $('#counts', body).innerHTML = String(html`${statCard('Total', c.total, 'file')}${statCard('Aguardando', c.pending, 'clock', 'warning')}${statCard('Aprovados', c.approved, 'check', 'success')}${statCard('Reprovados', c.rejected, 'x', 'danger')}`);
       if (!data.rows.length) { table.innerHTML = String(emptyState(formList.length ? 'Nenhuma resposta encontrada.' : 'Crie um formulário na aba "Formulários".', 'file')); return; }
@@ -104,7 +104,7 @@ export async function render(root, ctx) {
 
   // ───────────── Forms ─────────────
   async function formsView() {
-    const [list, channels] = await Promise.all([ctx.api.get(`${ctx.base}/forms`), ctx.channels()]);
+    const [list, channels] = await Promise.all([ctx.api.get(`${ctx.base}/forms?kind=form`), ctx.channels()]);
     const channelName = (id) => (id ? `#${channels.find((c) => c.id === id)?.name || 'canal removido'}` : 'sem canal');
     body.innerHTML = String(html`<div class="toolbar"><button class="btn btn-primary" id="new">${ic('plus')} Novo formulário</button><button class="btn btn-ghost" id="absenceTpl">${ic('calendar')} Modelo de ausência</button></div>
       ${list.length ? html`<div class="grid grid-2">${list.map((f) => html`<div class="card"><div class="card-head"><div><h3>${f.name}</h3>
@@ -202,6 +202,7 @@ export async function render(root, ctx) {
           };
           const data = {
             id: form?.id,
+            kind: 'form',
             name: val('name').trim(),
             mode: val('mode'),
             channel_id: pick.channel.getValue(),

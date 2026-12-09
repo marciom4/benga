@@ -4,7 +4,7 @@ import { pageHead, tabs, channelPicker, rolePicker, mount, editorFor } from '../
 const FEATURE_DESC = {
   tickets: 'Painéis de atendimento com canais privados, transcript e avaliação.',
   registration: 'Formulário de registro com aprovação pela equipe.',
-  forms: 'Formulários personalizados com botão, com aprovação ou só aviso para a equipe.',
+  forms: 'Formulários personalizados com botão, com aprovação ou só aviso para a equipe, e o Set (cargo e apelido ao aprovar).',
   suggestions: 'Envio e votação de sugestões.',
   moderation: 'Comandos de moderação, advertências e punições automáticas.',
   logs: 'Envio de eventos do servidor para canais de log.',

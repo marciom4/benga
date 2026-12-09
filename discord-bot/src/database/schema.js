@@ -427,4 +427,14 @@ module.exports = [
       CREATE INDEX idx_absences_user ON absences(guild_id, user_id, status);
     `,
   },
+  {
+    version: 4,
+    name: 'set',
+    sql: `
+      ALTER TABLE forms ADD COLUMN kind TEXT NOT NULL DEFAULT 'form';
+      ALTER TABLE forms ADD COLUMN setup TEXT NOT NULL DEFAULT '{}';
+      ALTER TABLE form_responses ADD COLUMN kind TEXT NOT NULL DEFAULT 'form';
+      CREATE INDEX idx_form_responses_kind ON form_responses(guild_id, kind, status);
+    `,
+  },
 ];

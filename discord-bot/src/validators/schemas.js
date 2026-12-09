@@ -200,6 +200,30 @@ const rolePanel = z.object({
   })).min(1, 'Adicione pelo menos um cargo').max(MAX.rolePanelRoles),
 });
 
+const setOption = z.object({
+  label: z.string().trim().min(1, 'Informe o nome de cada cargo do set').max(80),
+  tag: z.string().trim().max(12, 'A tag pode ter no máximo 12 caracteres').default(''),
+  role_id: snowflake,
+  emoji: opt(emoji),
+  description: opt(z.string().max(100)),
+});
+
+const setSetup = z.object({
+  options: z.array(setOption).max(25, 'Máximo de 25 cargos por set (limite do Discord)').default([]),
+  rename: z.boolean().default(true),
+  nickname_format: z.string().trim().max(64).default('{tag} | {nome}'),
+  name_label: z.string().trim().min(1).max(45).default('Nome'),
+  name_max: z.number().int().min(2).max(32).default(24),
+  id_enabled: z.boolean().default(true),
+  id_label: z.string().trim().min(1).max(45).default('ID'),
+  id_numeric: z.boolean().default(true),
+  role_label: z.string().trim().min(1).max(45).default('Cargo'),
+  recruiter_enabled: z.boolean().default(true),
+  recruiter_required: z.boolean().default(true),
+  recruiter_label: z.string().trim().min(1).max(45).default('Quem te recrutou?'),
+  remove_other_options: z.boolean().default(true),
+});
+
 const form = z.object({
   id: z.number().int().optional(),
   name: z.string().min(1, 'Informe o nome do formulário').max(60),
@@ -211,7 +235,8 @@ const form = z.object({
     style: z.enum(['Primary', 'Secondary', 'Success', 'Danger']).default('Primary'),
   }),
   modal_title: opt(z.string().max(45)),
-  questions: z.array(ticketQuestion).min(1, 'Adicione pelo menos uma pergunta').max(MAX.formQuestions, 'Máximo de 5 perguntas por formulário (limite do Discord)'),
+  kind: z.enum(['form', 'set']).default('form'),
+  questions: z.array(ticketQuestion).max(MAX.formQuestions, 'Máximo de 5 perguntas por formulário (limite do Discord)'),
   mode: z.enum(['notify', 'approval']),
   review_channel_id: nullableSnowflake,
   reviewer_roles: snowflakeList(25),
@@ -228,6 +253,7 @@ const form = z.object({
     end_question: z.number().int().min(0).max(MAX.formQuestions - 1).default(1),
     return_message: opt(z.string().max(1500)),
   }).default({ enabled: false, role_id: null, start_question: 0, end_question: 1 }),
+  setup: setSetup.prefault({}),
 });
 
 const sendMessage = z.object({

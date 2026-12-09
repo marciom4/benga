@@ -425,3 +425,6 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .diff.old { color: var(--danger); }
 .diff.new { color: var(--success); }
 @media (max-width: 640px) { .kv > div { grid-template-columns: 1fr; gap: 2px; } }
+
+.nick-preview { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 8px 12px; border-radius: var(--radius-xs); background: var(--surface-2); border: 1px solid var(--border); }
+.nick-preview .mono { font-size: 14px; color: var(--text); }

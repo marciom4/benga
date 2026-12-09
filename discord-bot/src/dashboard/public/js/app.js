@@ -11,6 +11,7 @@ const PAGES = {
   tickets: { title: 'Tickets', module: 'tickets', icon: 'ticket', load: () => import('./pages/tickets.js') },
   registration: { title: 'Registro', module: 'registration', icon: 'clipboard', load: () => import('./pages/registration.js') },
   forms: { title: 'Formulários', module: 'forms', icon: 'file', load: () => import('./pages/forms.js') },
+  set: { title: 'Set', module: 'forms', icon: 'idcard', load: () => import('./pages/sets.js') },
   suggestions: { title: 'Sugestões', module: 'suggestions', icon: 'bulb', load: () => import('./pages/suggestions.js') },
   moderation: { title: 'Moderação', module: 'moderation', icon: 'shield', load: () => import('./pages/moderation.js') },
   roles: { title: 'Cargos', module: 'roles', icon: 'tag', load: () => import('./pages/roles.js') },
@@ -23,7 +24,7 @@ const PAGES = {
 
 const NAV = [
   ['Geral', ['overview', 'settings']],
-  ['Módulos', ['tickets', 'registration', 'forms', 'suggestions', 'moderation', 'roles']],
+  ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'roles']],
   ['Comunicação', ['messages', 'announcements']],
   ['Administração', ['logs', 'audit', 'permissions']],
 ];

@@ -84,6 +84,7 @@ router.delete('/forms/:formId', mod('forms'), h(forms.remove));
 router.post('/forms/:formId/publish', mod('forms'), actionLimiter, h(forms.publish));
 router.get('/form-responses', mod('forms'), h(forms.listResponses));
 router.post('/form-responses/:responseId/decision', mod('forms'), actionLimiter, h(forms.decide));
+router.get('/set-recruiters', mod('forms'), h(forms.recruiters));
 router.get('/absences', mod('forms'), h(forms.listAbsences));
 router.post('/absences/:absenceId/end', mod('forms'), actionLimiter, h(forms.endAbsence));
 

@@ -11,12 +11,35 @@ const { id } = require('./ticketsController');
 
 const STATUSES = ['received', 'pending', 'approved', 'rejected'];
 
+const kindOf = (v) => (v === 'set' || v === 'form' ? v : undefined);
+
 function list(req, res) {
-  res.json(formRepo.list(req.guild.id));
+  res.json(formRepo.list(req.guild.id, { kind: kindOf(req.query.kind) }));
+}
+
+/** Extra checks for a "set" form (member picks a role, staff approves, bot renames). */
+function checkSet(guild, data) {
+  const s = data.setup;
+  data.mode = 'approval';
+  data.absence = { enabled: false, role_id: null, start_question: 0, end_question: 1 };
+  if (!s.options.length) throw new HttpError(400, 'Adicione pelo menos um cargo ao set.');
+  const missing = s.options.filter((o) => !guild.roles.cache.has(o.role_id));
+  if (missing.length) throw new HttpError(400, `Estes cargos do set não existem mais: ${missing.map((o) => o.label).join(', ')}.`);
+  if (s.rename && !s.nickname_format.includes('{nome}')) throw new HttpError(400, 'O formato do apelido precisa ter {nome}.');
+  const fixed = forms.setFieldCount(s);
+  if (fixed + data.questions.length > 5) throw new HttpError(400, `O Discord aceita 5 campos por janela: o set já usa ${fixed}, então cabem no máximo ${5 - fixed} pergunta(s) extra(s).`);
 }
 
 function save(req, res) {
   const data = validate(schemas.form, req.body);
+  const before = data.id ? formRepo.find(req.guild.id, data.id) : null;
+  if (data.id && !before) throw new HttpError(404, 'Formulário não encontrado.');
+  if (before) data.kind = before.kind;
+  if (data.kind === 'set') checkSet(req.guild, data);
+  else {
+    data.setup = {};
+    if (!data.questions.length) throw new HttpError(400, 'Adicione pelo menos uma pergunta.');
+  }
   if (data.mode === 'notify') { data.approved_roles = []; data.removed_roles = []; }
   if (data.absence.enabled) {
     const a = data.absence;
@@ -25,12 +48,11 @@ function save(req, res) {
     if (a.start_question >= data.questions.length || a.end_question >= data.questions.length) throw new HttpError(400, 'As perguntas de data escolhidas não existem no formulário.');
     if (!req.guild.roles.cache.has(a.role_id)) throw new HttpError(400, 'O cargo de ausente não existe mais.');
   }
-  const before = data.id ? formRepo.find(req.guild.id, data.id) : null;
-  if (data.id && !before) throw new HttpError(404, 'Formulário não encontrado.');
-  const bad = forms.unmanageableRoles(req.guild, [...data.approved_roles, ...data.removed_roles, ...(data.absence.enabled ? [data.absence.role_id] : [])]);
+  const bad = forms.unmanageableRoles(req.guild, [...data.approved_roles, ...data.removed_roles, ...(data.absence.enabled ? [data.absence.role_id] : []),
+    ...(data.kind === 'set' ? data.setup.options.map((o) => o.role_id) : [])]);
   if (bad.length) throw new HttpError(400, `O bot não consegue gerenciar estes cargos: ${bad.map((r) => req.guild.roles.cache.get(r)?.name || r).join(', ')}. Coloque o cargo do bot acima deles.`);
   const saved = formRepo.save(req.guild.id, data);
-  audit.record({ guildId: req.guild.id, actor: req.actor, action: data.id ? 'form.update' : 'form.create', module: 'forms', key: saved.name, oldValue: before || undefined, newValue: data });
+  audit.record({ guildId: req.guild.id, actor: req.actor, action: `${data.kind === 'set' ? 'set' : 'form'}.${data.id ? 'update' : 'create'}`, module: 'forms', key: saved.name, oldValue: before || undefined, newValue: data });
   res.status(data.id ? 200 : 201).json(saved);
 }
 
@@ -59,10 +81,15 @@ function listResponses(req, res) {
   const p = pagination(req.query);
   const status = STATUSES.includes(req.query.status) ? req.query.status : undefined;
   const formId = /^\d+$/.test(req.query.form || '') ? Number(req.query.form) : undefined;
+  const kind = kindOf(req.query.kind);
   res.json({
-    ...paged(responses.list(req.guild.id, { formId, status, search: str(req.query.search), ...p }), p),
-    counts: responses.counts(req.guild.id, formId),
+    ...paged(responses.list(req.guild.id, { formId, status, kind, search: str(req.query.search), ...p }), p),
+    counts: responses.counts(req.guild.id, { formId, kind }),
   });
+}
+
+function recruiters(req, res) {
+  res.json(responses.recruiters(req.guild.id, { limit: 15 }));
 }
 
 async function decide(req, res) {
@@ -93,4 +120,4 @@ async function endAbsence(req, res) {
   res.json(absences.find(absence.id));
 }
 
-module.exports = { list, save, remove, publish, listResponses, decide, listAbsences, endAbsence };
+module.exports = { list, save, remove, publish, listResponses, decide, listAbsences, endAbsence, recruiters };
