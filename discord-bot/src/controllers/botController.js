@@ -46,10 +46,14 @@ const MANAGE = BigInt(PermissionFlagsBits.ManageGuild) | BigInt(PermissionFlagsB
 
 /** Every server the bot is in (bot owners only), including those the viewer is not a member of. */
 async function allGuilds(req, res) {
-  const client = req.app.get('client');
+  const registry = require('../bot/registry');
+  const clients = registry.all().length ? registry.all() : [req.app.get('client')];
   const mine = new Map((req.session.guilds || []).map((g) => [g.id, g]));
-  const list = [...client.guilds.cache.values()];
+  const seen = new Set();
+  const list = [];
+  for (const c of clients) for (const g of c.guilds.cache.values()) if (!seen.has(g.id)) { seen.add(g.id); list.push(g); }
   const rows = await Promise.all(list.map(async (g) => {
+    const client = g.client;
     const owner = client.users.cache.get(g.ownerId) || (list.length <= 100 ? await client.users.fetch(g.ownerId).catch(() => null) : null);
     const own = mine.get(g.id);
     return {
@@ -64,6 +68,8 @@ async function allGuilds(req, res) {
       botAdmin: !!g.members.me?.permissions.has(PermissionFlagsBits.Administrator),
       youAreMember: !!own,
       youCanManage: !!own && (own.owner || (BigInt(own.permissions || 0) & MANAGE) !== 0n),
+      botId: client.botId || 'main',
+      botName: client.user?.globalName || client.user?.username || null,
     };
   }));
   rows.sort((a, b) => b.memberCount - a.memberCount);
@@ -73,7 +79,7 @@ async function allGuilds(req, res) {
 /** Makes the bot leave a server (bot owners only). The exact server name must be confirmed. */
 async function leaveGuild(req, res) {
   const client = req.app.get('client');
-  const guild = /^\d{15,25}$/.test(req.params.guildId) ? client.guilds.cache.get(req.params.guildId) : null;
+  const guild = /^\d{15,25}$/.test(req.params.guildId) ? (require('../bot/registry').findGuild(req.params.guildId) || client.guilds.cache.get(req.params.guildId)) : null;
   if (!guild) throw new HttpError(404, 'O bot não está neste servidor.');
   if (String(req.body?.confirm || '').trim() !== guild.name.trim()) throw new HttpError(400, 'Digite o nome exato do servidor para confirmar.');
   const { id, name } = guild;

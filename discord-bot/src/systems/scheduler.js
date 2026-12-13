@@ -28,11 +28,14 @@ function every(ms, name, fn) {
   timers.push(timer);
 }
 
+let started = false;
 function start(client) {
+  if (started) return;
+  started = true;
   every(15_000, 'mensagens agendadas', () => messages.processScheduled(client));
   every(30_000, 'cargos temporários', () => roles.processExpired(client));
   every(30_000, 'ausências', () => absences.processDue(client));
-  every(20_000, 'mensagens automáticas', () => autoMessages.processDue((id) => client.guilds.cache.get(id)));
+  every(20_000, 'mensagens automáticas', () => autoMessages.processDue((id) => require('../bot/registry').findGuild(id)));
   every(6 * 3600_000, 'limpeza', () => {
     const days = config.storage.logRetentionDays;
     if (days > 0) {
@@ -47,6 +50,7 @@ function start(client) {
 }
 
 function stop() {
+  started = false;
   for (const t of timers.splice(0)) clearInterval(t);
 }
 

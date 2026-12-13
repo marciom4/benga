@@ -244,7 +244,7 @@ async function removeTemporary(guild, recordId, actor) {
 async function processExpired(client) {
   for (const record of temp.due()) {
     temp.deactivate(record.id);
-    const guild = client.guilds.cache.get(record.guild_id);
+    const guild = require('../bot/registry').findGuild(record.guild_id);
     if (!guild) continue;
     const member = await guild.members.fetch(record.user_id).catch(() => null);
     if (member?.roles.cache.has(record.role_id)) {

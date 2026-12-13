@@ -12,7 +12,7 @@ function loadGuild(client) {
     try {
       const { guildId } = req.params;
       if (!/^\d{15,25}$/.test(guildId)) return res.status(400).json({ error: 'ID de servidor inválido.' });
-      const guild = client.guilds.cache.get(guildId);
+      const guild = require('../../bot/registry').findGuild(guildId) || client?.guilds.cache.get(guildId);
       if (!guild) return res.status(404).json({ error: 'O bot não está neste servidor.' });
       const access = await getAccess(client, guildId, req.session.user.id);
       if (!access) {

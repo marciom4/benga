@@ -50,8 +50,15 @@ async function main() {
   }
   await client.login(config.discord.token);
 
+  // Bots extras conectados pelo dono no painel (rodam neste mesmo processo).
+  const manager = require('./bot/manager');
+  const registry = require('./bot/registry');
+  await manager.startAll().catch((err) => logger.error('Falha ao iniciar bots extras', err));
+  registry.markBooted();
+
   registerShutdown(async () => {
     scheduler.stop();
+    await require('./bot/manager').stopAll().catch(() => null);
     stats.stop();
     bridge?.close();
     web?.io.close();

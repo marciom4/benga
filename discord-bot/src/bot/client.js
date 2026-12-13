@@ -4,11 +4,12 @@ const { Client, GatewayIntentBits, Partials, Options } = require('discord.js');
 const { loadEvents } = require('../handlers/eventHandler');
 const { loadCommands } = require('../handlers/commandHandler');
 const bus = require('../services/eventBus');
+const registry = require('./registry');
 const logs = require('../systems/logs');
 const { t } = require('../utils/i18n');
 const logger = require('../utils/logger')('bot');
 
-function createClient() {
+function createClient({ id = 'main' } = {}) {
   const client = new Client({
     intents: [
       GatewayIntentBits.Guilds,
@@ -31,13 +32,14 @@ function createClient() {
     allowedMentions: { parse: ['users'], repliedUser: false },
   });
 
+  registry.register(id, client);
   loadCommands();
   loadEvents(client);
 
   // Dashboard administrative changes → "admin" log channel of the guild.
-  bus.on('audit', ({ guildId, actor, action, module, key, newValue }) => {
+  const onAudit = ({ guildId, actor, action, module, key, newValue }) => {
     const guild = guildId && client.guilds.cache.get(guildId);
-    if (!guild) return;
+    if (!guild || !registry.isHandler(client, guildId)) return;
     const value = newValue === undefined ? '' : JSON.stringify(newValue);
     logs.log(guild, 'admin', {
       title: t(guildId, 'logs.dashboardChange'),
@@ -46,7 +48,9 @@ function createClient() {
       fields: value ? [{ name: t(guildId, 'logs.field.after'), value: `\`\`\`json\n${value.slice(0, 990)}\n\`\`\`` }] : [],
       data: { action, module, key },
     }).catch(() => null);
-  });
+  };
+  bus.on('audit', onAudit);
+  client.cleanup = () => bus.off('audit', onAudit);
 
   client.on('error', (err) => logger.error('Erro do cliente Discord', err));
   client.on('warn', (msg) => logger.warn(msg));

@@ -6,6 +6,7 @@ const guilds = require('../database/repositories/guilds');
 const commandHandler = require('../handlers/commandHandler');
 const scheduler = require('../systems/scheduler');
 const bus = require('../services/eventBus');
+const registry = require('../bot/registry');
 const logger = require('../utils/logger')('ready');
 
 module.exports = {
@@ -15,18 +16,22 @@ module.exports = {
     logger.info(`Conectado como ${client.user.tag} em ${client.guilds.cache.size} servidores.`);
     for (const guild of client.guilds.cache.values()) guilds.upsert(guild);
 
-    if (config.discord.autoDeployCommands) {
-      await commandHandler.deployCommands().catch((err) => logger.error('Falha ao registrar comandos slash', err));
+    const isMain = !client.botId || client.botId === 'main';
+    if (config.discord.autoDeployCommands || !isMain) {
+      await commandHandler.deployCommands(client).catch((err) => logger.error(`Falha ao registrar comandos slash (${client.user.tag})`, err));
     }
 
-    const updatePresence = () => client.user.setPresence({
+    const updatePresence = () => client.isReady() && client.user.setPresence({
       activities: [{ name: `${client.guilds.cache.size} servidores • /ajuda`, type: ActivityType.Watching }],
       status: 'online',
     });
     updatePresence();
     setInterval(updatePresence, 10 * 60_000).unref();
 
-    scheduler.start(client);
-    bus.emit('bot:ready');
+    bus.emit('bot:ready', { botId: client.botId || 'main' });
+    if (isMain) {
+      await registry.whenBooted();
+      scheduler.start(client);
+    }
   },
 };

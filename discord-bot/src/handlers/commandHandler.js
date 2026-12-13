@@ -84,15 +84,21 @@ function toSlashJSON(command) {
   return builder.toJSON();
 }
 
-async function deployCommands() {
+/**
+ * Registra os comandos slash. Sem `client` usa o bot principal do .env; com um cliente
+ * (bot extra) usa o token e o aplicativo dele, sempre de forma global.
+ */
+async function deployCommands(client = null) {
   if (!commands.size) loadCommands();
   const body = commands.map(toSlashJSON);
-  const rest = new REST({ version: '10' }).setToken(config.discord.token);
-  const route = config.discord.devGuildId
-    ? Routes.applicationGuildCommands(config.discord.clientId, config.discord.devGuildId)
-    : Routes.applicationCommands(config.discord.clientId);
+  const isMain = !client || !client.botId || client.botId === 'main';
+  const token = isMain ? config.discord.token : client.token;
+  const appId = isMain ? config.discord.clientId : (client.application?.id || client.user.id);
+  const devGuild = isMain ? config.discord.devGuildId : '';
+  const rest = new REST({ version: '10' }).setToken(token);
+  const route = devGuild ? Routes.applicationGuildCommands(appId, devGuild) : Routes.applicationCommands(appId);
   await rest.put(route, { body });
-  logger.info(`${body.length} comandos slash registrados ${config.discord.devGuildId ? `no servidor ${config.discord.devGuildId}` : 'globalmente'}.`);
+  logger.info(`${body.length} comandos slash registrados ${devGuild ? `no servidor ${devGuild}` : 'globalmente'}${isMain ? '' : ` para ${client.user.tag}`}.`);
   return body.length;
 }
 

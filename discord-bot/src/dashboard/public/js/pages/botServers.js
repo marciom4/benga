@@ -17,9 +17,11 @@ export async function render(root, ctx) {
     const t = term.toLowerCase();
     const rows = data.guilds.filter((g) => !t || g.name.toLowerCase().includes(t) || g.id.includes(t));
     if (!rows.length) { table.innerHTML = String(emptyState(data.total ? 'Nenhum servidor encontrado.' : 'O bot não está em nenhum servidor.', 'server')); return; }
-    table.innerHTML = String(html`<div class="table-wrap"><table class="table"><thead><tr><th>Servidor</th><th>Membros</th><th>Dono do servidor</th><th>Bot entrou</th><th>Você</th><th></th></tr></thead><tbody>
+    const multi = new Set(data.guilds.map((g) => g.botId || 'main')).size > 1;
+    table.innerHTML = String(html`<div class="table-wrap"><table class="table"><thead><tr><th>Servidor</th>${multi ? html`<th>Bot</th>` : ''}<th>Membros</th><th>Dono do servidor</th><th>Bot entrou</th><th>Você</th><th></th></tr></thead><tbody>
       ${rows.map((g) => html`<tr>
         <td><div style="display:flex;align-items:center;gap:10px">${avatar(g.icon, g.name, 'avatar square')}<div><strong>${g.name}</strong><div class="subtle small mono">${g.id}</div></div></div></td>
+        ${multi ? html`<td>${g.botName || '—'}${g.botId === 'main' ? html` <span class="badge">principal</span>` : ''}</td>` : ''}
         <td>${fmtNumber(g.memberCount)}</td>
         <td>${g.ownerName || '—'}<div class="subtle small mono">${g.ownerId}</div></td>
         <td title="${fmtDate(g.joinedAt)}">${fmtRelative(g.joinedAt)}${g.botAdmin ? '' : html`<div><span class="badge warning" title="O bot não tem permissão de Administrador neste servidor">Sem admin</span></div>`}</td>

@@ -33,6 +33,13 @@ function createApiRouter(client, bridge = null) {
   router.get('/system/security', requireOwner, h(logs.securityList));
   router.get('/system/guilds', requireOwner, h(bot.allGuilds));
   router.post('/system/guilds/:guildId/leave', requireOwner, h(bot.leaveGuild));
+  const bots = require('../controllers/botsController');
+  router.get('/system/bots', requireOwner, h(bots.list));
+  router.post('/system/bots', requireOwner, h(bots.add));
+  router.put('/system/bots/:botId/token', requireOwner, h(bots.updateToken));
+  router.post('/system/bots/:botId/toggle', requireOwner, h(bots.toggle));
+  router.post('/system/bots/:botId/restart', requireOwner, h(bots.restart));
+  router.post('/system/bots/:botId/remove', requireOwner, h(bots.remove));
 
   router.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
   return router;
@@ -93,6 +100,15 @@ function createPanelRouter(bridge) {
     await forward(req, res);
     // The security log shown in the dashboard lives on the panel: record it here too.
     if (res.statusCode === 200) require('../services/securityLog').securityEvent('bot_left_guild', req, { guildId: req.params.guildId, name: req.body?.confirm });
+  }));
+  // Bots extras: só o dono. A ação acontece no bot; o registro de segurança fica aqui no painel.
+  router.all(/^\/system\/bots(\/.*)?$/, requireOwner, h(async (req, res) => {
+    if (!bridge.connected()) throw new HttpError(503, 'O bot não está conectado ao painel no momento.');
+    await forward(req, res);
+    if (req.method !== 'GET' && res.statusCode < 300) {
+      const type = req.path.endsWith('/remove') ? 'bot_removed' : req.path === '/system/bots' ? 'bot_added' : req.path.endsWith('/token') ? 'bot_token_changed' : null;
+      if (type) require('../services/securityLog').securityEvent(type, req, { path: req.path });
+    }
   }));
   router.use(h((req, res) => forward(req, res)));
   return router;

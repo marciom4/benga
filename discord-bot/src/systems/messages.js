@@ -115,7 +115,7 @@ async function deliverAnnouncement(guild, ann) {
 /** Processes scheduled messages whose time has come (called every few seconds). */
 async function processScheduled(client) {
   for (const job of scheduled.due()) {
-    const guild = client.guilds.cache.get(job.guild_id);
+    const guild = require('../bot/registry').findGuild(job.guild_id);
     if (!guild) {
       scheduled.markRun(job.id, { status: 'failed', error: 'O bot não está mais no servidor.' });
       continue;

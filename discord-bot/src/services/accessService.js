@@ -13,7 +13,7 @@ const ALL_MODULES = Object.keys(DASHBOARD_MODULES);
  * @returns {Promise<null | { full: boolean, modules: string[], member }>}
  */
 async function getAccess(client, guildId, userId) {
-  const guild = client.guilds.cache.get(guildId);
+  const guild = require('../bot/registry').findGuild(guildId) || client?.guilds.cache.get(guildId);
   if (!guild) return null;
   const member = await guild.members.fetch(userId).catch(() => null);
   if (!member) return null;

@@ -119,11 +119,11 @@ async function end(guild, absence, from = 'active', { by = null, notify = true }
 /** Runs every 30 s: starts absences whose day has come and ends those whose return day has come. */
 async function processDue(client) {
   for (const absence of repo.dueToStart()) {
-    const guild = client.guilds.cache.get(absence.guild_id);
+    const guild = require('../bot/registry').findGuild(absence.guild_id);
     if (guild) await start(guild, absence);
   }
   for (const absence of repo.dueToEnd()) {
-    const guild = client.guilds.cache.get(absence.guild_id);
+    const guild = require('../bot/registry').findGuild(absence.guild_id);
     if (guild) await end(guild, absence, 'active');
   }
 }

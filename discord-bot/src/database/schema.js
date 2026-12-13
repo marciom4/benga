@@ -490,4 +490,41 @@ module.exports = [
       CREATE INDEX idx_ai_events_guild ON ai_events(guild_id, created_at);
     `,
   },
+  {
+    version: 7,
+    name: 'bots_and_clients',
+    sql: `
+      CREATE TABLE bots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        app_id TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        avatar TEXT,
+        token TEXT NOT NULL,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        last_error TEXT,
+        note TEXT,
+        created_by TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE client_accounts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        password_hash TEXT NOT NULL,
+        display_name TEXT,
+        bot_id TEXT,
+        plan TEXT,
+        expires_at INTEGER,
+        notice TEXT,
+        support TEXT,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        last_login_at INTEGER,
+        failed_logins INTEGER NOT NULL DEFAULT 0,
+        locked_until INTEGER,
+        created_by TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+    `,
+  },
 ];

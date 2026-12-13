@@ -13,6 +13,7 @@ const { eventLogs } = require('../database/repositories/logs');
 const { accessToken, simplifyGuilds } = require('./authController');
 const { DASHBOARD_MODULES, FEATURE_MODULES, LOG_TYPES, LANGUAGES } = require('../config/constants');
 const { HttpError } = require('../utils/httpError');
+const { findGuild } = require('../bot/registry');
 
 const MANAGE = BigInt(PermissionFlagsBits.ManageGuild) | BigInt(PermissionFlagsBits.Administrator);
 const iconUrl = (g) => (g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null);
@@ -21,14 +22,15 @@ async function list(req, res) {
   const client = req.app.get('client');
   const userGuilds = req.session.guilds || [];
   const result = await Promise.all(userGuilds.map(async (g) => {
-    const botPresent = client.guilds.cache.has(g.id);
+    const found = findGuild(g.id) || client.guilds.cache.get(g.id);
+    const botPresent = !!found;
     const canManage = g.owner || (BigInt(g.permissions) & MANAGE) !== 0n;
     if (!botPresent) {
       return canManage ? { id: g.id, name: g.name, icon: iconUrl(g), botPresent: false, inviteUrl: oauth.botInviteUrl(g.id) } : null;
     }
     const access = await getAccess(client, g.id, req.session.user.id);
     if (!access) return null;
-    const guild = client.guilds.cache.get(g.id);
+    const guild = found;
     return { id: g.id, name: guild.name, icon: guild.iconURL({ size: 128 }), botPresent: true, full: access.full, memberCount: guild.memberCount };
   }));
   const guilds = result.filter(Boolean).sort((a, b) => Number(b.botPresent) - Number(a.botPresent) || a.name.localeCompare(b.name));
