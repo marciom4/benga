@@ -62,6 +62,7 @@ function createPanelRouter(bridge) {
       body: method === 'GET' ? undefined : req.body,
       ip: req.ip,
       session: req.session?.user ? { user: req.session.user, guilds: req.session.guilds || [], guildsFetchedAt: req.session.guildsFetchedAt }
+        : req.session?.admin ? { admin: req.session.admin }
         : req.session?.client ? { client: req.session.client } : {},
     });
     res.status(result.status || 502);
@@ -92,6 +93,7 @@ function createPanelRouter(bridge) {
     return forward(req, res);
   }));
   router.post('/guilds/refresh', h(async (req, res) => {
+    if (req.session.admin || req.session.client) return forward(req, res, { method: 'GET', url: '/guilds' });
     const token = await accessToken(req).catch(() => null);
     if (!token) throw new HttpError(401, 'Sessão expirada. Faça login novamente.');
     req.session.guilds = simplifyGuilds(await oauth.fetchGuilds(token));

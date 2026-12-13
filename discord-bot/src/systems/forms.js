@@ -1,5 +1,7 @@
 'use strict';
 
+const { mention, mentionWithTag, isUserId } = require('../utils/mention');
+
 const {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits,
 } = require('discord.js');
@@ -369,7 +371,7 @@ async function finalize(guild, id, status, reviewer, reason = null) {
     targetId: response.user_id,
     summary: `<@${response.user_id}> — ${t(guild.id, `form.status.${status}`)}`,
     fields: [
-      { name: t(guild.id, 'form.review.reviewer'), value: `<@${reviewer.id}> (${reviewer.tag})`, inline: true },
+      { name: t(guild.id, 'form.review.reviewer'), value: mentionWithTag(reviewer), inline: true },
       ...(reason ? [{ name: t(guild.id, 'mod.field.reason'), value: reason }] : []),
       ...(nickname ? [{ name: t(guild.id, 'set.review.nickname'), value: nickname, inline: true }] : []),
       ...(warnings.length ? [{ name: '⚠️', value: warnings.join('\n').slice(0, 1024) }] : []),

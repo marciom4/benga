@@ -56,12 +56,13 @@ async function callback(req, res) {
 
 async function logout(req, res) {
   const isClient = !!req.session?.client;
+  const isAdmin = !!req.session?.admin;
   const access = req.session?.tokens?.access && decrypt(req.session.tokens.access);
   if (access) oauth.revokeToken(access);
   securityEvent('logout', req);
   req.session.destroy(() => {
     res.clearCookie('sid');
-    res.json({ ok: true, redirect: isClient ? '/cliente' : '/' });
+    res.json({ ok: true, redirect: isAdmin ? '/dono' : isClient ? '/cliente' : '/' });
   });
 }
 
@@ -82,7 +83,17 @@ async function accessToken(req) {
 }
 
 async function me(req, res) {
-  const { user, client } = req.session;
+  const { user, client, admin } = req.session;
+  if (admin) {
+    return res.json({
+      user: { id: 'admin', username: admin.username, global_name: admin.username, avatarUrl: null },
+      isAdminLogin: true,
+      csrfToken: ensureCsrfToken(req),
+      isOwner: true,
+      brandName: config.brandName,
+      inviteUrl: oauth.botInviteUrl(),
+    });
+  }
   if (client) {
     return res.json({
       user: { id: `client:${client.id}`, username: client.username, global_name: client.name, avatarUrl: null },

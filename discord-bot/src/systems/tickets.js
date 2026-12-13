@@ -1,5 +1,7 @@
 'use strict';
 
+const { mention, mentionWithTag, isUserId } = require('../utils/mention');
+
 const {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, UserSelectMenuBuilder, ModalBuilder,
   TextInputBuilder, TextInputStyle, ChannelType, PermissionFlagsBits, AttachmentBuilder, EmbedBuilder, MessageFlags,
@@ -405,7 +407,7 @@ async function closeTicket(guild, ticket, closer, reason = null) {
     const duration = formatDuration(Date.now() - ticket.opened_at, general.language);
     const fields = [
       { name: t(guild.id, 'tickets.field.openedBy'), value: `<@${ticket.opener_id}>`, inline: true },
-      { name: t(guild.id, 'tickets.field.closedBy'), value: `<@${closer.id}>`, inline: true },
+      { name: t(guild.id, 'tickets.field.closedBy'), value: mention(closer), inline: true },
       { name: t(guild.id, 'tickets.field.claimedBy'), value: ticket.claimed_by ? `<@${ticket.claimed_by}>` : '—', inline: true },
       { name: t(guild.id, 'tickets.field.category'), value: ticket.category_name || '—', inline: true },
       { name: t(guild.id, 'tickets.field.duration'), value: duration, inline: true },

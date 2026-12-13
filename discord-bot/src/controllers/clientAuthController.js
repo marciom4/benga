@@ -16,9 +16,27 @@ async function clientLogin(req, res, verify) {
     throw new HttpError(403, 'Origem da requisição não permitida.');
   }
   if (!req.is('application/json')) throw new HttpError(415, 'Envie os dados em JSON.');
+  const body = req.body || {};
+  const adminLogin = require('../services/adminLogin');
+  // Login do dono (ADMIN_USERNAME / ADMIN_PASSWORD): conferido aqui mesmo, no painel.
+  if (adminLogin.isAdminUsername(body.username)) {
+    let admin;
+    try {
+      admin = adminLogin.verify(body);
+    } catch (err) {
+      securityEvent('admin_login_failed', req, {});
+      throw new HttpError(err.status || 401, err.message);
+    }
+    await new Promise((resolve, reject) => req.session.regenerate((err) => (err ? reject(err) : resolve())));
+    req.session.admin = { username: admin.username };
+    ensureCsrfToken(req);
+    securityEvent('admin_login', req, { username: admin.username });
+    await new Promise((resolve) => req.session.save(resolve));
+    return res.json({ ok: true, redirect: '/dashboard' });
+  }
   let account;
   try {
-    account = await verify(req.body || {});
+    account = await verify(body);
   } catch (err) {
     securityEvent('client_login_failed', req, { username: String(req.body?.username || '').slice(0, 32) });
     if (err instanceof HttpError) throw err;

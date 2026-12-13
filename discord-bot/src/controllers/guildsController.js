@@ -25,6 +25,15 @@ async function list(req, res) {
     return res.json({ guilds, fetchedAt: Date.now() });
   }
   const client = req.app.get('client');
+  if (req.session.admin) {
+    // Dono com usuário e senha: todos os servidores de todos os bots.
+    const registry = require('../bot/registry');
+    const seen = new Map();
+    for (const c of (registry.all().length ? registry.all() : [client])) for (const g of c.guilds.cache.values()) if (!seen.has(g.id)) seen.set(g.id, g);
+    const guilds = [...seen.values()].map((g) => ({ id: g.id, name: g.name, icon: g.iconURL({ size: 128 }), botPresent: true, full: true, memberCount: g.memberCount }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return res.json({ guilds, fetchedAt: Date.now() });
+  }
   const userGuilds = req.session.guilds || [];
   const result = await Promise.all(userGuilds.map(async (g) => {
     const found = findGuild(g.id) || client.guilds.cache.get(g.id);
@@ -43,6 +52,7 @@ async function list(req, res) {
 }
 
 async function refresh(req, res) {
+  if (req.session.admin || req.session.client) return list(req, res);
   const token = await accessToken(req).catch(() => null);
   if (!token) throw new HttpError(401, 'Sessão expirada. Faça login novamente.');
   req.session.guilds = simplifyGuilds(await oauth.fetchGuilds(token));

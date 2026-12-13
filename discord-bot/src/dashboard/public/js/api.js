@@ -22,7 +22,7 @@ async function request(method, url, body) {
     throw new ApiError(0, 'Falha de conexão com o servidor.');
   }
   if (res.status === 401) {
-    window.location.href = window.__isClient ? '/cliente' : '/auth/login';
+    window.location.href = window.__loginPage || '/auth/login';
     throw new ApiError(401, 'Sessão expirada.');
   }
   const data = res.headers.get('content-type')?.includes('json') ? await res.json().catch(() => ({})) : {};

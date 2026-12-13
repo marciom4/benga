@@ -49,9 +49,9 @@ function setupSocket(httpServer, sessionMiddleware, client, bridge = null) {
   io.engine.use(sessionMiddleware);
   if (bridge) bridge.attach(io);
   io.use((socket, next) => {
-    const { user, client: account } = socket.request.session || {};
-    if (!user && !account) return next(new Error('unauthorized'));
-    socket.data.userId = user ? user.id : `client:${account.id}`;
+    const { user, admin, client: account } = socket.request.session || {};
+    if (!user && !admin && !account) return next(new Error('unauthorized'));
+    socket.data.userId = user ? user.id : admin ? 'admin' : `client:${account.id}`;
     return next();
   });
 

@@ -1,5 +1,7 @@
 'use strict';
 
+const { mention, mentionWithTag, isUserId } = require('../utils/mention');
+
 const { EmbedBuilder } = require('discord.js');
 const { cases, warnings } = require('../database/repositories/moderation');
 const settings = require('../services/settingsService');
@@ -62,7 +64,7 @@ async function logCase(guild, modCase, { user, moderator, extraFields = [] }) {
     thumbnail: user?.displayAvatarURL?.() || undefined,
     fields: [
       { name: t(lang, 'mod.field.user'), value: `<@${modCase.user_id}> \`${modCase.user_id}\``, inline: true },
-      { name: t(lang, 'mod.field.moderator'), value: modCase.moderator_id ? `<@${modCase.moderator_id}>` : (moderator?.tag || 'Sistema'), inline: true },
+      { name: t(lang, 'mod.field.moderator'), value: isUserId(modCase.moderator_id) ? `<@${modCase.moderator_id}>` : (moderator?.tag || 'Sistema'), inline: true },
       { name: t(lang, 'mod.field.date'), value: discordTs(modCase.created_at, 'F'), inline: true },
       ...(modCase.duration ? [{ name: t(lang, 'mod.field.duration'), value: formatDuration(modCase.duration, lang), inline: true }] : []),
       { name: t(lang, 'mod.field.reason'), value: modCase.reason || t(lang, 'mod.noReason') },
@@ -214,7 +216,7 @@ function removeWarning(guild, warningId, moderator) {
     targetId: warning.user_id,
     summary: t(lang, 'mod.warningRemoved', { id: warningId, user: `<@${warning.user_id}>` }),
     fields: [
-      { name: t(lang, 'mod.field.moderator'), value: `<@${moderator.id}>`, inline: true },
+      { name: t(lang, 'mod.field.moderator'), value: mention(moderator), inline: true },
       { name: t(lang, 'mod.field.reason'), value: warning.reason || t(lang, 'mod.noReason') },
     ],
   });

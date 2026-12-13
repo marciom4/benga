@@ -1,5 +1,7 @@
 'use strict';
 
+const { mention, mentionWithTag, isUserId } = require('../utils/mention');
+
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, MessageFlags } = require('discord.js');
 const { panels, temp } = require('../database/repositories/roles');
 const settings = require('../services/settingsService');
@@ -222,7 +224,7 @@ async function giveTemporary(guild, { userId, roleId, duration, actor }) {
     targetId: userId,
     summary: `<@${userId}> ← <@&${roleId}> (${formatDuration(ms)})`,
     fields: [
-      { name: t(guild.id, 'mod.field.moderator'), value: `<@${actor.id}>`, inline: true },
+      { name: t(guild.id, 'mod.field.moderator'), value: mention(actor), inline: true },
       { name: t(guild.id, 'roles.expires'), value: discordTs(record.expires_at, 'R'), inline: true },
     ],
     data: { tempRoleId: record.id },

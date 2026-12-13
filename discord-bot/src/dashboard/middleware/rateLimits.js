@@ -17,7 +17,7 @@ const actionLimiter = rateLimit({
   ...base,
   windowMs: 60_000,
   limit: 30,
-  keyGenerator: (req) => req.session?.user?.id || (req.session?.client ? `client:${req.session.client.id}` : rateLimit.ipKeyGenerator(req.ip)),
+  keyGenerator: (req) => req.session?.user?.id || (req.session?.admin ? 'admin' : null) || (req.session?.client ? `client:${req.session.client.id}` : rateLimit.ipKeyGenerator(req.ip)),
 });
 
 // Login da área de clientes: poucas tentativas por IP (além do bloqueio por conta).

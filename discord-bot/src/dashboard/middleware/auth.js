@@ -5,11 +5,15 @@ const { securityEvent } = require('../../services/securityLog');
 const ownerService = require('../../services/ownerService');
 
 /** Identificador de quem está logado: o ID do Discord ou "client:<id>" para clientes. */
-const viewerId = (req) => req.session?.user?.id || (req.session?.client ? `client:${req.session.client.id}` : null);
+const viewerId = (req) => req.session?.user?.id || (req.session?.admin ? 'admin' : null) || (req.session?.client ? `client:${req.session.client.id}` : null);
 
 function requireAuth(req, res, next) {
   if (req.session?.user) {
     req.actor = { id: req.session.user.id, tag: req.session.user.username, ip: req.ip };
+    return next();
+  }
+  if (req.session?.admin) {
+    req.actor = { id: 'admin', tag: `dono ${req.session.admin.username}`, ip: req.ip };
     return next();
   }
   if (req.session?.client) {
@@ -21,6 +25,7 @@ function requireAuth(req, res, next) {
 
 /** OWNER_IDS, or the application owner as reported by the bot (locally or through the bridge). */
 async function isOwnerRequest(req) {
+  if (req.session?.admin) return true; // login do dono com usuário e senha
   const id = req.session?.user?.id;
   if (!id) return false;
   if (config.discord.ownerIds.includes(id)) return true;

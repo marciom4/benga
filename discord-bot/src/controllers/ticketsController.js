@@ -1,5 +1,7 @@
 'use strict';
 
+const { mention, mentionWithTag, isUserId } = require('../utils/mention');
+
 const fs = require('node:fs');
 const repo = require('../database/repositories/tickets');
 const tickets = require('../systems/tickets');
@@ -49,9 +51,10 @@ async function close(req, res) {
   if (!ticket || ticket.guild_id !== req.guild.id) throw new HttpError(404, 'Ticket não encontrado.');
   if (ticket.status !== 'open') throw new HttpError(400, 'Este ticket já está fechado.');
   const reason = str(req.body?.reason, 500) || 'Fechado pelo painel';
-  const user = await req.app.get('client').users.fetch(req.actor.id);
+  // Login com senha (dono/cliente) não tem usuário do Discord: fecha em nome do painel.
+  const user = isUserId(req.actor.id) ? await req.app.get('client').users.fetch(req.actor.id) : { id: req.actor.id, username: req.actor.tag, tag: req.actor.tag };
   const channel = ticket.channel_id && req.guild.channels.cache.get(ticket.channel_id);
-  if (channel) await channel.send({ content: `🔒 Ticket fechado pelo painel por <@${req.actor.id}>. Motivo: ${reason}`, allowedMentions: { parse: [] } }).catch(() => null);
+  if (channel) await channel.send({ content: `🔒 Ticket fechado pelo painel por ${mention(req.actor)}. Motivo: ${reason}`, allowedMentions: { parse: [] } }).catch(() => null);
   const closed = await tickets.closeTicket(req.guild, ticket, user, `${reason} (via painel)`);
   audit.record({ guildId: req.guild.id, actor: req.actor, action: 'ticket.close', module: 'tickets', key: `#${ticket.number}`, newValue: reason });
   res.json(closed);

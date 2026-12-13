@@ -147,7 +147,7 @@ function startBotBridge(client) {
   socket.on('access', async ({ guildId, userId } = {}, ack) => {
     if (typeof ack !== 'function') return;
     try {
-      const access = /^\d{15,25}$/.test(guildId) && /^(\d{15,25}|client:\d{1,10})$/.test(userId) ? await getAccess(client, guildId, userId) : null;
+      const access = /^\d{15,25}$/.test(guildId) && /^(\d{15,25}|client:\d{1,10}|admin)$/.test(userId) ? await getAccess(client, guildId, userId) : null;
       ack(access ? { full: access.full, modules: access.modules } : null);
     } catch {
       ack(null);

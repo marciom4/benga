@@ -60,7 +60,7 @@ function renderShell() {
         <div class="sidebar-footer">
           <div class="user-card">
             ${avatar(user.avatarUrl, user.username)}
-            <div class="info"><strong class="truncate">${user.global_name || user.username}</strong><span class="subtle small">${isClient ? 'Cliente' : '@'}${isClient ? '' : user.username}</span></div>
+            <div class="info"><strong class="truncate">${user.global_name || user.username}</strong><span class="subtle small">${isClient ? 'Cliente' : state.me.isAdminLogin ? 'Dono (login com senha)' : '@'}${isClient || state.me.isAdminLogin ? '' : user.username}</span></div>
             <button class="btn btn-ghost btn-sm btn-icon" id="logout" title="Sair">${ic('logout')}</button>
           </div>
           <a class="sidebar-legal" href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>
@@ -82,7 +82,7 @@ function renderShell() {
   $('#logout').addEventListener('click', async () => {
     let res = null;
     try { res = await api.post('/auth/logout'); } catch { /* ignore */ }
-    window.location.href = res?.redirect || (isClient ? '/cliente' : '/');
+    window.location.href = res?.redirect || (state.me.isAdminLogin ? '/dono' : isClient ? '/cliente' : '/');
   });
   const shell = $('#shell');
   $('#menu-toggle').addEventListener('click', () => shell.classList.toggle('nav-open'));
@@ -279,6 +279,7 @@ function connectSocket() {
   try {
     state.me = await api.get('/me');
     window.__isClient = !!state.me.isClient;
+    window.__loginPage = state.me.isAdminLogin ? '/dono' : state.me.isClient ? '/cliente' : null;
   } catch {
     return;
   }

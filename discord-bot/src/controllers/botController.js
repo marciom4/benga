@@ -67,7 +67,7 @@ async function allGuilds(req, res) {
       createdAt: g.createdTimestamp,
       botAdmin: !!g.members.me?.permissions.has(PermissionFlagsBits.Administrator),
       youAreMember: !!own,
-      youCanManage: !!own && (own.owner || (BigInt(own.permissions || 0) & MANAGE) !== 0n),
+      youCanManage: !!req.session.admin || (!!own && (own.owner || (BigInt(own.permissions || 0) & MANAGE) !== 0n)),
       botId: client.botId || 'main',
       botName: client.user?.globalName || client.user?.username || null,
     };

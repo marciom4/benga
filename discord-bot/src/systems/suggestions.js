@@ -1,5 +1,7 @@
 'use strict';
 
+const { mention, mentionWithTag, isUserId } = require('../utils/mention');
+
 const {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits,
 } = require('discord.js');
@@ -206,7 +208,7 @@ async function decide(guild, id, status, actor, reason = null) {
     targetId: updated.user_id,
     summary: updated.title,
     fields: [
-      { name: t(guild.id, 'sug.field.decidedBy'), value: `<@${actor.id}> (${actor.tag})`, inline: true },
+      { name: t(guild.id, 'sug.field.decidedBy'), value: mentionWithTag(actor), inline: true },
       { name: t(guild.id, 'sug.field.votes'), value: `👍 ${updated.upvotes} • 👎 ${updated.downvotes}`, inline: true },
       ...(reason ? [{ name: t(guild.id, 'mod.field.reason'), value: reason }] : []),
     ],

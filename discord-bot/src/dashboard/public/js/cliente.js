@@ -9,10 +9,19 @@ document.getElementById('toggle').addEventListener('click', (e) => {
   e.currentTarget.textContent = show ? 'Esconder' : 'Mostrar';
 });
 
+const isOwnerPage = window.location.pathname === '/dono';
+const pageName = isOwnerPage ? 'Painel do dono' : 'Área do cliente';
+if (isOwnerPage) {
+  document.getElementById('title').textContent = pageName;
+  document.getElementById('subtitle').textContent = 'Entre com o usuário e a senha do dono do bot.';
+  document.getElementById('foot').innerHTML = 'Também dá para entrar <a href="/auth/login">com o Discord</a>.';
+  document.title = pageName;
+}
+
 fetch('/api/public/stats').then((r) => r.json()).then((s) => {
   if (s.brandName) {
     document.getElementById('brand-name').textContent = s.brandName;
-    document.title = `Área do cliente — ${s.brandName}`;
+    document.title = `${pageName} — ${s.brandName}`;
   }
 }).catch(() => null);
 

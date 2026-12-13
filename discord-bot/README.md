@@ -149,6 +149,7 @@ npm run check
 | `BRAND_NAME` | não | Nome exibido no site e no painel. |
 | `ANTHROPIC_API_KEY` | para a IA | Chave da API da Anthropic (console.anthropic.com). Vai no `.env` do bot. |
 | `AI_MODEL` | não | Modelo da IA (padrão `claude-opus-5-5`; mais baratos: `claude-sonnet-5-5`, `claude-haiku-5-5`). |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | não | Login do dono com usuário e senha em `/dono` (no `.env` do painel). Quem entra assim é dono do bot e gerencia todos os servidores. Senha de 6+ caracteres; bloqueio de 15 min após 5 erros. Deixe vazio para desligar. |
 | `MAX_EXTRA_BOTS` | não | Quantos bots extras podem ser conectados (padrão 10). |
 | `PRIVACY_CONTACT` | recomendado | Contato para pedidos de privacidade (LGPD), mostrado em `/privacidade`: e-mail, link `https://` ou texto. |
 | `PRIVACY_UPDATED` | não | Data da última atualização da política de privacidade (texto livre). |
