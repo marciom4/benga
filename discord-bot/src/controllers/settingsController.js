@@ -15,6 +15,7 @@ const MODULE_ACCESS = {
   tickets: 'tickets',
   registration: 'registration',
   suggestions: 'suggestions',
+  ai: 'ai',
 };
 
 function getAll(req, res) {

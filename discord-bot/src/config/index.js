@@ -63,6 +63,11 @@ const config = {
     transcriptsDir: path.resolve(ROOT, process.env.TRANSCRIPTS_DIR || './data/transcripts'),
     logRetentionDays: Number(process.env.LOG_RETENTION_DAYS ?? 90),
   },
+  ai: {
+    // Chave da API do Claude (console.anthropic.com). Sem ela a IA fica desligada.
+    apiKey: (process.env.ANTHROPIC_API_KEY || '').trim(),
+    model: (process.env.AI_MODEL || 'claude-opus-5-5').trim(),
+  },
   logLevel: process.env.LOG_LEVEL || 'info',
   isProduction: process.env.NODE_ENV === 'production',
 };

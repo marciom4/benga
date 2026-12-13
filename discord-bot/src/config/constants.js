@@ -13,6 +13,7 @@ const DASHBOARD_MODULES = {
   logs: 'Logs',
   roles: 'Cargos',
   suggestions: 'Sugestões',
+  ai: 'Inteligência artificial',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -30,6 +31,7 @@ const FEATURE_MODULES = {
   rolePanels: 'Cargos por botão/reação',
   tempRoles: 'Cargos temporários',
   prefixCommands: 'Comandos por prefixo',
+  ai: 'Inteligência artificial',
 };
 
 /** Log event types that can be routed to channels. */
@@ -105,6 +107,7 @@ const DEFAULT_SETTINGS = {
     rolePanels: true,
     tempRoles: true,
     prefixCommands: false,
+    ai: false,
   },
   welcome: {
     joinChannel: null,
@@ -176,6 +179,25 @@ const DEFAULT_SETTINGS = {
   },
   messages: {
     allowDirectMessages: false,
+  },
+  ai: {
+    // Respostas a dúvidas
+    replyOnMention: true,
+    answerChannels: [],
+    instructions: '',
+    knowledge: '',
+    // Análise de mensagens
+    analyzeEnabled: false,
+    analyzeChannels: [],
+    ignoredRoles: [],
+    alertChannel: null,
+    alertRoles: [],
+    deleteFlagged: false,
+    // Ajuda à equipe (/ia resumir, /ia responder, /ia analisar)
+    staffRoles: [],
+    // Limites
+    dailyLimit: 200,
+    userCooldownSeconds: 20,
   },
 };
 

@@ -17,6 +17,7 @@ const logs = require('../controllers/logsController');
 const roles = require('../controllers/rolesController');
 const suggestions = require('../controllers/suggestionsController');
 const permissions = require('../controllers/permissionsController');
+const aiCtl = require('../controllers/aiController');
 
 // Mounted at /api/guilds/:guildId (after loadGuild).
 const router = express.Router({ mergeParams: true });
@@ -48,6 +49,11 @@ router.post('/ticket-panels/:panelId/publish', mod('tickets'), actionLimiter, h(
 router.post('/ticket-panels/:panelId/categories', mod('tickets'), h(tickets.createCategory));
 router.put('/ticket-categories/:categoryId', mod('tickets'), h(tickets.updateCategory));
 router.delete('/ticket-categories/:categoryId', mod('tickets'), h(tickets.deleteCategory));
+
+// Inteligência artificial
+router.get('/ai/stats', mod('ai'), h(aiCtl.stats));
+router.get('/ai/events', mod('ai'), h(aiCtl.events));
+router.post('/ai/test', mod('ai'), actionLimiter, h(aiCtl.test));
 
 // Message center
 router.post('/messages/send', mod('messages'), actionLimiter, h(messages.send));

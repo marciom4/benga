@@ -130,6 +130,23 @@ const settings = {
     reapplyCooldownMinutes: z.number().int().min(0).max(100000),
     nicknameFormat: z.preprocess((v) => v ?? '', z.string().max(64)),
   }),
+  ai: z.object({
+    replyOnMention: z.boolean(),
+    answerChannels: snowflakeList(25),
+    instructions: z.preprocess((v) => v ?? '', z.string().max(1500, 'As instruções podem ter no máximo 1500 caracteres.')),
+    knowledge: z.preprocess((v) => v ?? '', z.string().max(12000, 'A base de conhecimento pode ter no máximo 12000 caracteres.')),
+    analyzeEnabled: z.boolean(),
+    analyzeChannels: snowflakeList(50),
+    ignoredRoles: snowflakeList(),
+    alertChannel: nullableSnowflake,
+    alertRoles: snowflakeList(10),
+    deleteFlagged: z.boolean(),
+    staffRoles: snowflakeList(),
+    dailyLimit: z.number().int().min(1, 'O limite diário precisa ser pelo menos 1.').max(5000, 'O limite diário pode ser no máximo 5000.'),
+    userCooldownSeconds: z.number().int().min(0).max(3600),
+  }).superRefine((d, ctx) => {
+    if (d.analyzeEnabled && !d.alertChannel) ctx.addIssue({ code: 'custom', path: ['alertChannel'], message: 'Escolha o canal de alertas para ligar a análise de mensagens.' });
+  }),
   suggestions: z.object({
     channel: nullableSnowflake,
     panelChannel: nullableSnowflake,

@@ -16,6 +16,7 @@ const PAGES = {
   moderation: { title: 'Moderação', module: 'moderation', icon: 'shield', load: () => import('./pages/moderation.js') },
   roles: { title: 'Cargos', module: 'roles', icon: 'tag', load: () => import('./pages/roles.js') },
   messages: { title: 'Central de mensagens', module: 'messages', icon: 'message', load: () => import('./pages/messages.js') },
+  ai: { title: 'Inteligência artificial', module: 'ai', icon: 'bot', load: () => import('./pages/ai.js') },
   'auto-messages': { title: 'Mensagens automáticas', module: 'messages', icon: 'clock', load: () => import('./pages/autoMessages.js') },
   announcements: { title: 'Anúncios', module: 'announcements', icon: 'megaphone', load: () => import('./pages/announcements.js') },
   logs: { title: 'Logs', module: 'logs', icon: 'list', load: () => import('./pages/logs.js') },
@@ -26,7 +27,7 @@ const PAGES = {
 const NAV = [
   ['Geral', ['overview', 'settings']],
   ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'roles']],
-  ['Comunicação', ['messages', 'auto-messages', 'announcements']],
+  ['Comunicação', ['messages', 'auto-messages', 'announcements', 'ai']],
   ['Administração', ['logs', 'audit', 'permissions']],
 ];
 

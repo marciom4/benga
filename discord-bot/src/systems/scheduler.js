@@ -40,6 +40,7 @@ function start(client) {
       if (removed) logger.info(`${removed} logs antigos removidos.`);
     }
     security.purgeOlderThan(Date.now() - 180 * 86_400_000);
+    require('../database/repositories/ai').purgeOlderThan(Date.now() - (days > 0 ? days : 90) * 86_400_000);
     get().prepare('DELETE FROM sessions WHERE expires < ?').run(Date.now());
   });
   logger.info('Agendador iniciado.');

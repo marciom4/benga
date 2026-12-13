@@ -464,4 +464,30 @@ module.exports = [
       CREATE INDEX idx_auto_messages_due ON auto_messages(enabled, next_run_at);
     `,
   },
+  {
+    version: 6,
+    name: 'ai',
+    sql: `
+      CREATE TABLE ai_usage (
+        guild_id TEXT NOT NULL,
+        day TEXT NOT NULL,
+        requests INTEGER NOT NULL DEFAULT 0,
+        input_tokens INTEGER NOT NULL DEFAULT 0,
+        output_tokens INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (guild_id, day)
+      );
+      CREATE TABLE ai_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        user_id TEXT,
+        channel_id TEXT,
+        message_id TEXT,
+        severity TEXT,
+        summary TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_ai_events_guild ON ai_events(guild_id, created_at);
+    `,
+  },
 ];

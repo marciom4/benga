@@ -278,10 +278,12 @@ export function createPicker({ options, value, multiple = false, placeholder = '
 const TEXT_TYPES = [0, 5, 2, 15];
 export function channelOptions(channels, { kind = 'text' } = {}) {
   const categories = Object.fromEntries(channels.filter((c) => c.kind === 'category').map((c) => [c.id, c.name]));
-  if (kind === 'category') return channels.filter((c) => c.kind === 'category').map((c) => ({ id: c.id, label: c.name, prefix: '📁 ' }));
-  return channels
+  const cats = channels.filter((c) => c.kind === 'category').map((c) => ({ id: c.id, label: c.name, prefix: '📁 ', group: 'Categorias' }));
+  if (kind === 'category') return cats.map(({ group, ...c }) => c);
+  const texts = channels
     .filter((c) => c.kind === 'text' && TEXT_TYPES.includes(c.type))
     .map((c) => ({ id: c.id, label: c.name, prefix: c.type === 2 ? '🔊 ' : '# ', group: categories[c.parentId] || 'Sem categoria', hint: c.canSend ? '' : 'sem permissão', parentPos: c.parentId }));
+  return kind === 'any' ? [...cats, ...texts] : texts;
 }
 
 export function roleOptions(roles, { manageableOnly = false } = {}) {
