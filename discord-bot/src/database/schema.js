@@ -437,4 +437,31 @@ module.exports = [
       CREATE INDEX idx_form_responses_kind ON form_responses(guild_id, kind, status);
     `,
   },
+  {
+    version: 5,
+    name: 'auto_messages',
+    sql: `
+      CREATE TABLE auto_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        channel_ids TEXT NOT NULL DEFAULT '[]',
+        payload TEXT NOT NULL DEFAULT '{}',
+        mention TEXT,
+        schedule TEXT NOT NULL DEFAULT '{}',
+        delete_previous INTEGER NOT NULL DEFAULT 0,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        next_run_at INTEGER,
+        last_run_at INTEGER,
+        last_error TEXT,
+        last_messages TEXT NOT NULL DEFAULT '{}',
+        run_count INTEGER NOT NULL DEFAULT 0,
+        created_by TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_auto_messages_guild ON auto_messages(guild_id);
+      CREATE INDEX idx_auto_messages_due ON auto_messages(enabled, next_run_at);
+    `,
+  },
 ];

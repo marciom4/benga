@@ -269,6 +269,24 @@ const scheduleMessage = z.object({
   repeat_minutes: z.number().int().min(0).max(525600).default(0),
 });
 
+const autoMessage = z.object({
+  id: z.number().int().optional(),
+  name: z.string().trim().min(1, 'Dê um nome à mensagem automática').max(60),
+  channel_ids: z.array(snowflake).min(1, 'Selecione pelo menos um canal').max(10, 'No máximo 10 canais'),
+  payload: messagePayload,
+  mention: opt(z.string().regex(/^(everyone|here|\d{15,25})$/)),
+  schedule: z.discriminatedUnion('type', [
+    z.object({
+      type: z.literal('weekly'),
+      days: z.array(z.number().int().min(1).max(7)).min(1, 'Escolha pelo menos um dia da semana').max(7),
+      times: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Horário inválido (use HH:MM)')).min(1, 'Adicione pelo menos um horário').max(12, 'No máximo 12 horários por dia'),
+    }),
+    z.object({ type: z.literal('interval'), minutes: z.number().int().min(5, 'O intervalo mínimo é de 5 minutos').max(43200) }),
+  ]),
+  delete_previous: z.boolean().default(false),
+  enabled: z.boolean().default(true),
+});
+
 const announcement = z.object({
   title: z.string().min(1).max(100),
   channel_ids: z.array(snowflake).min(1, 'Selecione pelo menos um canal').max(25),
@@ -325,6 +343,7 @@ module.exports = {
   form,
   sendMessage,
   scheduleMessage,
+  autoMessage,
   announcement,
   template,
   directMessage,

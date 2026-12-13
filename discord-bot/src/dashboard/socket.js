@@ -22,6 +22,7 @@ function moduleForEvent(event) {
     member: 'overview',
     message: 'messages',
     scheduled: 'messages',
+    auto: 'messages',
     announcement: 'announcements',
     temprole: 'roles',
   }[prefix] || null;

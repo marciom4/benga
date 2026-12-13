@@ -8,6 +8,7 @@ const guilds = require('../controllers/guildsController');
 const settings = require('../controllers/settingsController');
 const tickets = require('../controllers/ticketsController');
 const messages = require('../controllers/messagesController');
+const autoMessages = require('../controllers/autoMessagesController');
 const announcements = require('../controllers/announcementsController');
 const registration = require('../controllers/registrationController');
 const forms = require('../controllers/formsController');
@@ -64,6 +65,11 @@ router.delete('/templates/:templateId', mod('messages'), h(messages.deleteTempla
 router.get('/scheduled', mod('messages'), h(messages.listScheduled));
 router.post('/scheduled', mod('messages'), h(messages.createScheduled));
 router.delete('/scheduled/:jobId', mod('messages'), h(messages.cancelScheduled));
+router.get('/auto-messages', mod('messages'), h(autoMessages.list));
+router.post('/auto-messages', mod('messages'), h(autoMessages.save));
+router.post('/auto-messages/:autoId/toggle', mod('messages'), h(autoMessages.toggle));
+router.post('/auto-messages/:autoId/run', mod('messages'), actionLimiter, h(autoMessages.runNow));
+router.delete('/auto-messages/:autoId', mod('messages'), h(autoMessages.remove));
 
 // Announcements
 router.get('/announcements', mod('announcements'), h(announcements.list));

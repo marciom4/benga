@@ -122,7 +122,7 @@ export async function render(root, ctx) {
       if (!data.rows.length) { body.innerHTML = String(html`<div class="card">${emptyState('Nenhuma mensagem enviada pelo painel ainda.', 'message')}</div>`); return; }
       body.innerHTML = String(html`<div class="card"><div class="card-body"><div class="table-wrap"><table class="table"><thead><tr><th>Canal</th><th>Prévia</th><th>Origem</th><th>Enviada</th><th></th></tr></thead><tbody>
         ${data.rows.map((r) => html`<tr><td>#${r.channel_name || r.channel_id}</td><td class="truncate" style="max-width:320px">${r.payload.embeds?.[0]?.title || r.payload.content || '(embed)'}</td>
-          <td><span class="badge">${{ message: 'Mensagem', announcement: 'Anúncio', scheduled: 'Agendada' }[r.source] || r.source}</span></td><td title="${fmtDate(r.created_at)}">${fmtRelative(r.created_at)}${r.updated_at ? html` <span class="badge info">editada</span>` : ''}</td>
+          <td><span class="badge">${{ message: 'Mensagem', announcement: 'Anúncio', scheduled: 'Agendada', auto: 'Automática' }[r.source] || r.source}</span></td><td title="${fmtDate(r.created_at)}">${fmtRelative(r.created_at)}${r.updated_at ? html` <span class="badge info">editada</span>` : ''}</td>
           <td class="actions"><a class="btn btn-ghost btn-xs" href="https://discord.com/channels/${ctx.guildId}/${r.channel_id}/${r.message_id}" target="_blank" rel="noopener">${ic('external')}</a>
           <button class="btn btn-ghost btn-xs" data-edit="${r.id}">${ic('edit')} Editar</button> <button class="btn btn-danger btn-xs" data-del="${r.id}">${ic('trash')}</button></td></tr>`)}
       </tbody></table></div><div id="pg"></div></div></div>`);

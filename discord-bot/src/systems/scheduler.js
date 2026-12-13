@@ -3,6 +3,7 @@
 const messages = require('./messages');
 const roles = require('./roles');
 const absences = require('./absences');
+const autoMessages = require('./autoMessages');
 const config = require('../config');
 const { eventLogs, security } = require('../database/repositories/logs');
 const { get } = require('../database');
@@ -31,6 +32,7 @@ function start(client) {
   every(15_000, 'mensagens agendadas', () => messages.processScheduled(client));
   every(30_000, 'cargos temporários', () => roles.processExpired(client));
   every(30_000, 'ausências', () => absences.processDue(client));
+  every(20_000, 'mensagens automáticas', () => autoMessages.processDue((id) => client.guilds.cache.get(id)));
   every(6 * 3600_000, 'limpeza', () => {
     const days = config.storage.logRetentionDays;
     if (days > 0) {

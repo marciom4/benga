@@ -429,3 +429,16 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 
 .nick-preview { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 8px 12px; border-radius: var(--radius-xs); background: var(--surface-2); border: 1px solid var(--border); }
 .nick-preview .mono { font-size: 14px; color: var(--text); }
+
+/* Segmented control, day and time pickers (automatic messages) */
+.seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); }
+.seg-btn { border: none; background: none; color: var(--text-2); font: 600 13px var(--font); padding: 7px 14px; border-radius: var(--radius-xs); cursor: pointer; }
+.seg-btn.active { background: var(--primary-soft); color: var(--primary-2); }
+.day-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.day-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.day-pick span { display: inline-grid; place-items: center; min-width: 48px; height: 36px; padding: 0 10px; border-radius: var(--radius-xs); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-2); font-weight: 600; font-size: 13px; cursor: pointer; user-select: none; }
+.day-pick input:checked + span { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-2); }
+.day-pick input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+.time-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.time-item { display: inline-flex; align-items: center; gap: 2px; }
+.time-item .input { width: 136px; color-scheme: dark; }
