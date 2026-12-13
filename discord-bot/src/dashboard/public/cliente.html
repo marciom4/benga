@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Área do cliente</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body class="client-login">
+  <main class="login-wrap">
+    <a class="brand login-brand" href="/"><img src="/img/logo.svg" alt="" width="40" height="40"><span id="brand-name">Área do cliente</span></a>
+    <form class="login-card" id="form" novalidate>
+      <h1>Área do cliente</h1>
+      <p class="muted">Entre com o usuário e a senha que você recebeu na compra do bot.</p>
+      <label for="username">Usuário</label>
+      <input id="username" name="username" autocomplete="username" maxlength="32" required autofocus>
+      <label for="password">Senha</label>
+      <div class="pw"><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <button type="button" id="toggle" class="pw-toggle" aria-label="Mostrar senha">Mostrar</button></div>
+      <div class="login-error" id="error" role="alert" hidden></div>
+      <button class="btn btn-primary btn-lg" id="submit" type="submit">Entrar</button>
+      <p class="login-foot">Esqueceu a senha? Fale com quem vendeu o bot para criar uma nova.<br>É administrador do servidor? <a href="/auth/login">Entre com o Discord</a>.</p>
+    </form>
+    <p class="legal-note"><a href="/privacidade">Política de privacidade</a></p>
+  </main>
+  <script type="module" src="/js/cliente.js"></script>
+</body>
+</html>

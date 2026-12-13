@@ -8,6 +8,7 @@ const PAGES = {
   'bot-servers': { title: 'Servidores do bot', load: () => import('./pages/botServers.js') },
   bots: { title: 'Bots conectados', load: () => import('./pages/bots.js') },
   clients: { title: 'Clientes', load: () => import('./pages/clients.js') },
+  portal: { title: 'Minha conta', load: () => import('./pages/portal.js') },
   overview: { title: 'Visão geral', module: 'overview', icon: 'grid', load: () => import('./pages/overview.js') },
   settings: { title: 'Configurações', module: 'settings', icon: 'settings', load: () => import('./pages/settings.js') },
   tickets: { title: 'Tickets', module: 'tickets', icon: 'ticket', load: () => import('./pages/tickets.js') },
@@ -45,7 +46,7 @@ const state = {
 // ───────────────────────────── Shell ─────────────────────────────
 
 function renderShell() {
-  const { user, isOwner, brandName } = state.me;
+  const { user, isOwner, isClient, brandName } = state.me;
   document.title = `${brandName} — Painel`;
   document.getElementById('app').innerHTML = String(html`
     <div class="app" id="shell">
@@ -59,7 +60,7 @@ function renderShell() {
         <div class="sidebar-footer">
           <div class="user-card">
             ${avatar(user.avatarUrl, user.username)}
-            <div class="info"><strong class="truncate">${user.global_name || user.username}</strong><span class="subtle small">@${user.username}</span></div>
+            <div class="info"><strong class="truncate">${user.global_name || user.username}</strong><span class="subtle small">${isClient ? 'Cliente' : '@'}${isClient ? '' : user.username}</span></div>
             <button class="btn btn-ghost btn-sm btn-icon" id="logout" title="Sair">${ic('logout')}</button>
           </div>
           <a class="sidebar-legal" href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>
@@ -72,15 +73,16 @@ function renderShell() {
           <div><div class="crumb" id="crumb"></div><h1 id="page-title">Painel</h1></div>
           <div class="spacer"></div>
           ${isOwner ? html`<a class="btn btn-ghost btn-sm" href="/dashboard/system" data-link title="Segurança">${ic('lock')}</a>` : ''}
-          <a class="pill" href="/dashboard/status" data-link id="bot-pill"><span class="status-dot" id="bot-dot"></span><span class="lbl" id="bot-label">Conectando...</span></a>
+          ${isClient ? '' : html`<a class="pill" href="/dashboard/status" data-link id="bot-pill"><span class="status-dot" id="bot-dot"></span><span class="lbl" id="bot-label">Conectando...</span></a>`}
         </header>
         <main class="content" id="content"></main>
       </div>
     </div>`);
 
   $('#logout').addEventListener('click', async () => {
-    try { await api.post('/auth/logout'); } catch { /* ignore */ }
-    window.location.href = '/';
+    let res = null;
+    try { res = await api.post('/auth/logout'); } catch { /* ignore */ }
+    window.location.href = res?.redirect || (isClient ? '/cliente' : '/');
   });
   const shell = $('#shell');
   $('#menu-toggle').addEventListener('click', () => shell.classList.toggle('nav-open'));
@@ -92,6 +94,11 @@ function renderNav(pageKey) {
   const switcher = $('#guild-switch');
   if (!state.guild) {
     switcher.innerHTML = '';
+    if (state.me.isClient) {
+      nav.innerHTML = String(html`<div class="nav-section"><div class="nav-title">Início</div>
+        <a href="/dashboard" data-link class="${pageKey === 'portal' ? 'active' : ''}">${ic('idcard')}<span>Minha conta</span></a></div>`);
+      return;
+    }
     nav.innerHTML = String(html`<div class="nav-section"><div class="nav-title">Início</div>
       <a href="/dashboard" data-link class="${pageKey === 'servers' ? 'active' : ''}">${ic('server')}<span>Servidores</span></a>
       <a href="/dashboard/status" data-link class="${pageKey === 'status' ? 'active' : ''}">${ic('activity')}<span>Status do bot</span></a>
@@ -170,7 +177,8 @@ function setTitle(title, crumb) {
 
 function parsePath() {
   const parts = window.location.pathname.replace(/^\/dashboard\/?/, '').split('/').filter(Boolean);
-  if (!parts.length) return { page: 'servers' };
+  if (!parts.length) return { page: state.me?.isClient ? 'portal' : 'servers' };
+  if (state.me?.isClient && ['status', 'system', 'bot-servers', 'bots', 'clients'].includes(parts[0])) return { page: 'portal' };
   if (parts[0] === 'status') return { page: 'status' };
   if (parts[0] === 'system') return { page: 'system' };
   if (['bot-servers', 'bots', 'clients'].includes(parts[0])) return { page: parts[0] };
@@ -223,7 +231,7 @@ async function route() {
       state.guild = null;
       renderNav('servers');
       setTitle('Indisponível');
-      content.innerHTML = String(html`<div class="card card-body empty">${ic('lock')}<div>${err.message}</div><div style="margin-top:14px"><a class="btn btn-primary" href="/dashboard" data-link>Voltar aos servidores</a></div></div>`);
+      content.innerHTML = String(html`<div class="card card-body empty">${ic('lock')}<div>${err.message}</div><div style="margin-top:14px"><a class="btn btn-primary" href="/dashboard" data-link>${state.me.isClient ? 'Voltar para minha conta' : 'Voltar aos servidores'}</a></div></div>`);
     } else {
       content.innerHTML = String(html`<div class="card card-body empty">${ic('x')}<div>Erro ao carregar a página: ${err.message}</div></div>`);
       console.error(err);
@@ -270,6 +278,7 @@ function connectSocket() {
 (async function boot() {
   try {
     state.me = await api.get('/me');
+    window.__isClient = !!state.me.isClient;
   } catch {
     return;
   }

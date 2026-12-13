@@ -4,7 +4,8 @@ const express = require('express');
 const { asyncHandler: h } = require('../utils/httpError');
 const { requireAuth, requireOwner } = require('../dashboard/middleware/auth');
 const { csrfProtection } = require('../dashboard/middleware/csrf');
-const { apiLimiter } = require('../dashboard/middleware/rateLimits');
+const { apiLimiter, clientLoginLimiter } = require('../dashboard/middleware/rateLimits');
+const { clientLogin } = require('../controllers/clientAuthController');
 const { loadGuild } = require('../dashboard/middleware/guildAccess');
 const auth = require('../controllers/authController');
 const bot = require('../controllers/botController');
@@ -19,6 +20,7 @@ function createApiRouter(client, bridge = null) {
 
   // Public
   router.get('/public/stats', h(bot.publicStats));
+  router.post('/client-auth/login', clientLoginLimiter, h((req, res) => clientLogin(req, res, (body) => require('./botSide').verifyClientLogin(body))));
 
   // Authenticated
   router.use(requireAuth, csrfProtection);
@@ -33,13 +35,7 @@ function createApiRouter(client, bridge = null) {
   router.get('/system/security', requireOwner, h(logs.securityList));
   router.get('/system/guilds', requireOwner, h(bot.allGuilds));
   router.post('/system/guilds/:guildId/leave', requireOwner, h(bot.leaveGuild));
-  const bots = require('../controllers/botsController');
-  router.get('/system/bots', requireOwner, h(bots.list));
-  router.post('/system/bots', requireOwner, h(bots.add));
-  router.put('/system/bots/:botId/token', requireOwner, h(bots.updateToken));
-  router.post('/system/bots/:botId/toggle', requireOwner, h(bots.toggle));
-  router.post('/system/bots/:botId/restart', requireOwner, h(bots.restart));
-  router.post('/system/bots/:botId/remove', requireOwner, h(bots.remove));
+  require('./botSide').mountBotSide(router);
 
   router.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
   return router;
@@ -65,7 +61,8 @@ function createPanelRouter(bridge) {
       url: override.url || req.originalUrl.replace(/^\/api/, ''),
       body: method === 'GET' ? undefined : req.body,
       ip: req.ip,
-      session: req.session?.user ? { user: req.session.user, guilds: req.session.guilds || [], guildsFetchedAt: req.session.guildsFetchedAt } : {},
+      session: req.session?.user ? { user: req.session.user, guilds: req.session.guilds || [], guildsFetchedAt: req.session.guildsFetchedAt }
+        : req.session?.client ? { client: req.session.client } : {},
     });
     res.status(result.status || 502);
     for (const [k, v] of Object.entries(result.headers || {})) res.set(k, v);
@@ -76,6 +73,16 @@ function createPanelRouter(bridge) {
     if (!bridge.connected()) return res.json({ ...OFFLINE_STATUS, tickets: 0, brandName: config.brandName });
     return forward(req, res);
   }));
+  // As contas de clientes ficam no banco do bot: a senha é conferida lá, a sessão é criada aqui.
+  router.post('/client-auth/login', clientLoginLimiter, h((req, res) => clientLogin(req, res, async (body) => {
+    if (!bridge.connected()) throw new HttpError(503, 'O sistema está iniciando. Tente de novo em alguns segundos.');
+    const result = await bridge.request({ method: 'POST', url: '/client-auth/verify', body: { username: body?.username, password: body?.password }, ip: req.ip, session: {} });
+    let data = {};
+    try { data = JSON.parse(Buffer.from(result.body || []).toString('utf8') || '{}'); } catch { /* resposta inválida */ }
+    if (result.status !== 200) throw new HttpError(result.status || 502, data.error || 'Não foi possível entrar agora.');
+    return data.account;
+  })));
+  router.all(/^\/client-auth\//, (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
 
   router.use(requireAuth, csrfProtection);
   router.get('/me', h(auth.me));
@@ -102,11 +109,11 @@ function createPanelRouter(bridge) {
     if (res.statusCode === 200) require('../services/securityLog').securityEvent('bot_left_guild', req, { guildId: req.params.guildId, name: req.body?.confirm });
   }));
   // Bots extras: só o dono. A ação acontece no bot; o registro de segurança fica aqui no painel.
-  router.all(/^\/system\/bots(\/.*)?$/, requireOwner, h(async (req, res) => {
+  router.all(/^\/system\/(bots|clients)(\/.*)?$/, requireOwner, h(async (req, res) => {
     if (!bridge.connected()) throw new HttpError(503, 'O bot não está conectado ao painel no momento.');
     await forward(req, res);
     if (req.method !== 'GET' && res.statusCode < 300) {
-      const type = req.path.endsWith('/remove') ? 'bot_removed' : req.path === '/system/bots' ? 'bot_added' : req.path.endsWith('/token') ? 'bot_token_changed' : null;
+      const type = req.path.startsWith('/system/clients') ? 'client_account' : req.path.endsWith('/remove') ? 'bot_removed' : req.path === '/system/bots' ? 'bot_added' : req.path.endsWith('/token') ? 'bot_token_changed' : null;
       if (type) require('../services/securityLog').securityEvent(type, req, { path: req.path });
     }
   }));

@@ -15,6 +15,12 @@ const ALL_MODULES = Object.keys(DASHBOARD_MODULES);
 async function getAccess(client, guildId, userId) {
   const guild = require('../bot/registry').findGuild(guildId) || client?.guilds.cache.get(guildId);
   if (!guild) return null;
+  // Cliente (login por usuário e senha): administra os servidores do bot que comprou.
+  const clientId = String(userId || '').match(/^client:(\d+)$/)?.[1];
+  if (clientId) {
+    if (!require('./clientAccounts').canManageGuild(Number(clientId), guildId)) return null;
+    return { full: true, modules: ALL_MODULES, member: guild.members.me, client: true };
+  }
   const member = await guild.members.fetch(userId).catch(() => null);
   if (!member) return null;
 

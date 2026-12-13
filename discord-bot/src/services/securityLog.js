@@ -8,7 +8,7 @@ function securityEvent(type, req, details = null) {
   try {
     security.insert({
       type,
-      user_id: req?.session?.user?.id || null,
+      user_id: req?.session?.user?.id || (req?.session?.client ? `client:${req.session.client.id}` : null),
       ip: req?.ip || null,
       user_agent: req?.get?.('user-agent')?.slice(0, 300) || null,
       details,

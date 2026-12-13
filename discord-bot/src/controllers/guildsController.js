@@ -19,6 +19,11 @@ const MANAGE = BigInt(PermissionFlagsBits.ManageGuild) | BigInt(PermissionFlagsB
 const iconUrl = (g) => (g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : null);
 
 async function list(req, res) {
+  if (req.session.client) {
+    const portal = require('../services/clientAccounts').portal(req.session.client.id);
+    const guilds = portal.active ? portal.guilds.map((g) => ({ ...g, botPresent: true, full: true })) : [];
+    return res.json({ guilds, fetchedAt: Date.now() });
+  }
   const client = req.app.get('client');
   const userGuilds = req.session.guilds || [];
   const result = await Promise.all(userGuilds.map(async (g) => {

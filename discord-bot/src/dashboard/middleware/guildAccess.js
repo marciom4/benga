@@ -2,6 +2,7 @@
 
 const { getAccess } = require('../../services/accessService');
 const { securityEvent } = require('../../services/securityLog');
+const { viewerId } = require('./auth');
 
 /**
  * Loads req.guild and req.access for /guilds/:guildId routes after verifying,
@@ -14,7 +15,7 @@ function loadGuild(client) {
       if (!/^\d{15,25}$/.test(guildId)) return res.status(400).json({ error: 'ID de servidor inválido.' });
       const guild = require('../../bot/registry').findGuild(guildId) || client?.guilds.cache.get(guildId);
       if (!guild) return res.status(404).json({ error: 'O bot não está neste servidor.' });
-      const access = await getAccess(client, guildId, req.session.user.id);
+      const access = await getAccess(client, guildId, viewerId(req));
       if (!access) {
         securityEvent('forbidden_guild', req, { guildId });
         return res.status(403).json({ error: 'Você não tem permissão para gerenciar este servidor.' });

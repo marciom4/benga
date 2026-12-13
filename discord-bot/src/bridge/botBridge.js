@@ -47,12 +47,20 @@ function createInternalApp(client, contexts, internalToken) {
 
   const api = express.Router();
   api.get('/public/stats', h(bot.publicStats));
+  api.post('/client-auth/verify', h(async (req, res) => {
+    try {
+      res.json({ account: await require('../routes/botSide').verifyClientLogin(req.body) });
+    } catch (err) {
+      res.status(err.status || 500).json({ error: err.status ? err.message : 'Erro ao conferir o login.' });
+    }
+  }));
   api.use(requireAuth);
   api.get('/bot/status', h(bot.status));
   api.get('/guilds', h(guilds.list));
   api.use('/guilds/:guildId', loadGuild(client), guildRoutes);
   api.get('/system/guilds', requireOwner, h(bot.allGuilds));
   api.post('/system/guilds/:guildId/leave', requireOwner, h(bot.leaveGuild));
+  require('../routes/botSide').mountBotSide(api);
   api.use((req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
   app.use(api);
   app.use(errorHandler);
@@ -139,7 +147,7 @@ function startBotBridge(client) {
   socket.on('access', async ({ guildId, userId } = {}, ack) => {
     if (typeof ack !== 'function') return;
     try {
-      const access = /^\d{15,25}$/.test(guildId) && /^\d{15,25}$/.test(userId) ? await getAccess(client, guildId, userId) : null;
+      const access = /^\d{15,25}$/.test(guildId) && /^(\d{15,25}|client:\d{1,10})$/.test(userId) ? await getAccess(client, guildId, userId) : null;
       ack(access ? { full: access.full, modules: access.modules } : null);
     } catch {
       ack(null);

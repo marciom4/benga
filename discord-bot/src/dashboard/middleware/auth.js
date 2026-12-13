@@ -4,9 +4,16 @@ const config = require('../../config');
 const { securityEvent } = require('../../services/securityLog');
 const ownerService = require('../../services/ownerService');
 
+/** Identificador de quem está logado: o ID do Discord ou "client:<id>" para clientes. */
+const viewerId = (req) => req.session?.user?.id || (req.session?.client ? `client:${req.session.client.id}` : null);
+
 function requireAuth(req, res, next) {
   if (req.session?.user) {
     req.actor = { id: req.session.user.id, tag: req.session.user.username, ip: req.ip };
+    return next();
+  }
+  if (req.session?.client) {
+    req.actor = { id: `client:${req.session.client.id}`, tag: `cliente ${req.session.client.username}`, ip: req.ip };
     return next();
   }
   return res.status(401).json({ error: 'Não autenticado. Faça login com o Discord.' });
@@ -31,4 +38,10 @@ async function requireOwner(req, res, next) {
   return res.status(403).json({ error: 'Acesso restrito aos donos do bot.' });
 }
 
-module.exports = { requireAuth, requireOwner, isOwnerRequest };
+/** Só para clientes logados com usuário e senha. */
+function requireClient(req, res, next) {
+  if (req.session?.client) return next();
+  return res.status(403).json({ error: 'Área só para clientes.' });
+}
+
+module.exports = { requireAuth, requireOwner, requireClient, isOwnerRequest, viewerId };

@@ -84,7 +84,7 @@ async function leaveGuild(req, res) {
   if (String(req.body?.confirm || '').trim() !== guild.name.trim()) throw new HttpError(400, 'Digite o nome exato do servidor para confirmar.');
   const { id, name } = guild;
   await guild.leave();
-  logger.info(`Saiu do servidor ${name} (${id}) a pedido de ${req.session.user.username}.`);
+  logger.info(`Saiu do servidor ${name} (${id}) a pedido de ${req.session.user?.username || req.actor?.tag}.`);
   securityEvent('bot_left_guild', req, { guildId: id, name });
   res.json({ ok: true, id, name });
 }

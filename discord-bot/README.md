@@ -44,6 +44,9 @@ Se quiser hospedar os dois separados (por exemplo, bot na Discloud e painel no R
 | **Sugestões** | Painel com formulário, sugestões anônimas opcionais, votos positivos/negativos, tópico de discussão, aprovar/recusar com justificativa, DM ao autor e histórico. |
 | **Mensagens** | Editor visual de mensagens e embeds (título, descrição, cor, imagem, miniatura, autor, rodapé, campos, botões de link, emojis) com prévia ao estilo do Discord, modelos salvos, envio, agendamento com repetição, edição de mensagens já enviadas pelo bot e DMs (desativadas por padrão). |
 | **Mensagens automáticas** | Mensagens que o bot envia sozinho em dias da semana e horários escolhidos (ex.: seg a sex às 08:00 e 20:00, no fuso do servidor) ou a cada intervalo (mínimo 5 minutos). Vários canais, menção opcional, editor visual, pausar/ativar, "Enviar agora", opção de apagar a mensagem anterior a cada envio e registro do último erro. Se o bot estiver desligado no horário, aquele envio é pulado (não manda atrasado). |
+| **IA integrada (Claude)** | Responde dúvidas quando mencionam o bot ou em canais escolhidos, usando as instruções e a base de conhecimento do servidor. Analisa mensagens (ofensa, ameaça, golpe, spam, divulgação…) e avisa a equipe num canal, com opção de apagar as graves. `/ia perguntar`, e para a equipe `/ia resumir`, `/ia responder` e `/ia analisar`. Limite diário por servidor, intervalo por usuário e registro de tudo no painel. Precisa de `ANTHROPIC_API_KEY`. |
+| **Bots conectados** | Só os donos: cole o token de outro bot e ele passa a rodar com todos os recursos, no mesmo processo e no mesmo painel, com nome e foto próprios. Token guardado criptografado. Ligar/desligar, reiniciar, trocar token e remover. |
+| **Área do cliente** | Os donos criam login e senha para quem comprou o bot (página **Clientes**). O cliente entra em `/cliente`, vê plano, validade, avisos e suporte, e gerencia só os servidores do bot dele. Senha com hash, bloqueio após 5 erros, plano vencido bloqueia a gestão. |
 | **Anúncios** | Envio para vários canais, menção (@everyone/@here só para administradores, ou um cargo), agendamento e repetição, histórico com resultado por canal e reutilização. |
 | **Configurações** | Prefixo, idioma (pt-BR/en-US), fuso horário, cor padrão, canais principais, cargos de administração e moderação, ativação de cada módulo e mensagens de boas-vindas/saída/DM. |
 | **Permissões do painel** | Acesso parcial por cargo, módulo a módulo. |
@@ -144,6 +147,9 @@ npm run check
 | `LOG_RETENTION_DAYS` | não | Dias para manter os logs de eventos (0 = sempre). |
 | `LOG_LEVEL` | não | `error`, `warn`, `info` ou `debug`. |
 | `BRAND_NAME` | não | Nome exibido no site e no painel. |
+| `ANTHROPIC_API_KEY` | para a IA | Chave da API da Anthropic (console.anthropic.com). Vai no `.env` do bot. |
+| `AI_MODEL` | não | Modelo da IA (padrão `claude-opus-5-5`; mais baratos: `claude-sonnet-5-5`, `claude-haiku-5-5`). |
+| `MAX_EXTRA_BOTS` | não | Quantos bots extras podem ser conectados (padrão 10). |
 | `PRIVACY_CONTACT` | recomendado | Contato para pedidos de privacidade (LGPD), mostrado em `/privacidade`: e-mail, link `https://` ou texto. |
 | `PRIVACY_UPDATED` | não | Data da última atualização da política de privacidade (texto livre). |
 

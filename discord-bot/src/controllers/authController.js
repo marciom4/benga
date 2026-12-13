@@ -55,12 +55,13 @@ async function callback(req, res) {
 }
 
 async function logout(req, res) {
+  const isClient = !!req.session?.client;
   const access = req.session?.tokens?.access && decrypt(req.session.tokens.access);
   if (access) oauth.revokeToken(access);
   securityEvent('logout', req);
   req.session.destroy(() => {
     res.clearCookie('sid');
-    res.json({ ok: true });
+    res.json({ ok: true, redirect: isClient ? '/cliente' : '/' });
   });
 }
 
@@ -81,8 +82,18 @@ async function accessToken(req) {
 }
 
 async function me(req, res) {
-  const { user } = req.session;
-  res.json({
+  const { user, client } = req.session;
+  if (client) {
+    return res.json({
+      user: { id: `client:${client.id}`, username: client.username, global_name: client.name, avatarUrl: null },
+      isClient: true,
+      csrfToken: ensureCsrfToken(req),
+      isOwner: false,
+      brandName: config.brandName,
+      inviteUrl: null,
+    });
+  }
+  return res.json({
     user: {
       ...user,
       avatarUrl: user.avatar ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128` : `https://cdn.discordapp.com/embed/avatars/${(BigInt(user.id) >> 22n) % 6n}.png`,

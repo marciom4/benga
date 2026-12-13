@@ -19,7 +19,7 @@ function list(value) {
 
 const config = {
   root: ROOT,
-  brandName: process.env.BRAND_NAME || 'Benga',
+  brandName: process.env.BRAND_NAME || 'DRN',
   privacy: {
     contact: (process.env.PRIVACY_CONTACT || '').trim(),
     updated: (process.env.PRIVACY_UPDATED || '9 de dezembro de 2026').trim(),

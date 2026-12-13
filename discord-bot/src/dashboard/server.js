@@ -110,8 +110,12 @@ function createServer(client, { bridge = null } = {}) {
   // Pages
   app.get('/', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
   app.get(['/dashboard', '/dashboard/*'], (req, res) => {
-    if (!req.session?.user) return res.redirect('/auth/login');
+    if (!req.session?.user && !req.session?.client) return res.redirect('/auth/login');
     return res.sendFile(path.join(PUBLIC_DIR, 'app.html'));
+  });
+  app.get(['/cliente', '/clientes'], (req, res) => {
+    if (req.path !== '/cliente') return res.redirect(301, '/cliente');
+    return res.sendFile(path.join(PUBLIC_DIR, 'cliente.html'));
   });
   app.get('/health', (req, res) => res.json({ ok: true, bot: client.isReady() }));
 
