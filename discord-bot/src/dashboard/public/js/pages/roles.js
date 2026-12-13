@@ -90,7 +90,7 @@ export async function render(root, ctx) {
       editor.refreshPreview();
     };
 
-    const editor = await editorFor(ctx, panel?.message || { content: '', embeds: [{ title: 'Escolha seus cargos', description: 'Clique nos botões abaixo para receber ou remover cargos.', color: '#6d5cff', fields: [] }], buttons: [] }, {
+    const editor = await editorFor(ctx, panel?.message || { content: '', embeds: [{ title: 'Escolha seus cargos', description: 'Clique nos botões abaixo para receber ou remover cargos.', color: '#22c55e', fields: [] }], buttons: [] }, {
       showButtons: false,
       extraPreview: () => {
         if (!m) return '';

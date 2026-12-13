@@ -21,7 +21,7 @@ module.exports = {
       if (c.module && !settings.isEnabled(ctx.guild.id, c.module)) continue;
       (groups[c.category] ||= []).push(c);
     }
-    const embed = new EmbedBuilder().setColor(0x6d5cff).setTitle(`${config.brandName} — ${ctx.t('help.title')}`)
+    const embed = new EmbedBuilder().setColor(0x22c55e).setTitle(`${config.brandName} — ${ctx.t('help.title')}`)
       .setDescription(ctx.t('help.description', { prefix: prefixOn ? `\`${prefix}\`` : '—', url: config.web.baseUrl }));
     for (const [cat, list] of Object.entries(groups)) {
       embed.addFields({ name: CATEGORY_LABEL[cat] || cat, value: list.map((c) => `\`/${c.name}\` — ${c.description}`).join('\n').slice(0, 1024) });

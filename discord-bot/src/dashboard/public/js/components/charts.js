@@ -1,10 +1,10 @@
 // Chart.js helpers with the dashboard dark theme. Chart is loaded globally from /vendor/chart.js.
-const PALETTE = ['#6d5cff', '#22c55e', '#f59e0b', '#ef4444', '#3b82f6', '#ec4899', '#14b8a6', '#a855f7'];
+const PALETTE = ['#22c55e', '#38bdf8', '#f59e0b', '#ef4444', '#3b82f6', '#ec4899', '#14b8a6', '#a855f7'];
 
 function setup() {
   const { Chart } = window;
   if (!Chart || Chart.__themed) return Chart;
-  Chart.defaults.color = '#a5abbd';
+  Chart.defaults.color = '#9fb0a6';
   Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
   Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
   Chart.defaults.plugins.legend.labels.usePointStyle = true;

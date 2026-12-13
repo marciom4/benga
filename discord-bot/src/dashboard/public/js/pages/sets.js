@@ -16,7 +16,7 @@ const DEFAULT_SETUP = {
 const NEW_SET = {
   kind: 'set', name: 'Set', mode: 'approval', questions: [],
   button: { label: 'Fazer meu set', emoji: '📋', style: 'Success' },
-  message: { content: '', embeds: [{ title: 'Faça seu set', description: 'Clique no botão abaixo e informe seu **nome**, seu **ID**, o **cargo** e **quem te recrutou**.\nDepois que a equipe aprovar, você recebe o cargo e seu apelido é ajustado automaticamente.', color: '#6d5cff', fields: [] }], buttons: [] },
+  message: { content: '', embeds: [{ title: 'Faça seu set', description: 'Clique no botão abaixo e informe seu **nome**, seu **ID**, o **cargo** e **quem te recrutou**.\nDepois que a equipe aprovar, você recebe o cargo e seu apelido é ajustado automaticamente.', color: '#22c55e', fields: [] }], buttons: [] },
   reviewer_roles: [], approved_roles: [], removed_roles: [], mention_reviewers: true, dm_result: true, cooldown_minutes: 0, enabled: true,
 };
 

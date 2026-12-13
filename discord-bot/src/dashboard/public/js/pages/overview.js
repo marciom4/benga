@@ -39,10 +39,10 @@ export async function render(root, ctx) {
       </div>` : ''}`);
 
     charts.push(lineChart($('#c-activity', root), s, [
-      { key: 'messages', label: 'Mensagens', color: '#6d5cff' }, { key: 'joins', label: 'Entradas', color: '#22c55e' }, { key: 'leaves', label: 'Saídas', color: '#ef4444' },
+      { key: 'messages', label: 'Mensagens', color: '#22c55e' }, { key: 'joins', label: 'Entradas', color: '#38bdf8' }, { key: 'leaves', label: 'Saídas', color: '#ef4444' },
     ]));
     charts.push(barChart($('#c-ops', root), s, [
-      { key: 'tickets_opened', label: 'Tickets', color: '#6d5cff' }, { key: 'registrations', label: 'Registros', color: '#22c55e' },
+      { key: 'tickets_opened', label: 'Tickets', color: '#22c55e' }, { key: 'registrations', label: 'Registros', color: '#38bdf8' },
       { key: 'suggestions', label: 'Sugestões', color: '#ec4899' }, { key: 'mod_actions', label: 'Moderação', color: '#f59e0b' },
     ]));
     if (t && t.byCategory?.length) charts.push(doughnutChart($('#c-cat', root), t.byCategory.map((c) => c.name || '—'), t.byCategory.map((c) => c.count)));

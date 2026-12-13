@@ -32,7 +32,7 @@ export async function render(root, ctx) {
       <div class="modal-foot"><button class="btn btn-primary" id="publish">${ic('megaphone')} Publicar anúncio</button></div></div>`);
     const channels = mount(body, '#channels', await channelPicker(ctx, preset?.channel_ids || [], { multiple: true, placeholder: 'Selecione os canais' }));
     const role = mount(body, '#role', await rolePicker(ctx, null, { multiple: false, placeholder: 'Selecione um cargo' }));
-    const editor = await editorFor(ctx, preset?.payload || { content: '', embeds: [{ title: '📢 Anúncio', description: '', color: '#6d5cff', fields: [] }], buttons: [] });
+    const editor = await editorFor(ctx, preset?.payload || { content: '', embeds: [{ title: '📢 Anúncio', description: '', color: '#22c55e', fields: [] }], buttons: [] });
     $('#editor', body).appendChild(editor.el);
 
     if (preset?.mention) {

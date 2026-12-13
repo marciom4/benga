@@ -32,7 +32,7 @@ function renderMarkdown(text, resolveMention) {
 }
 
 function renderEmbed(embed, resolveMention) {
-  const color = embed.hexColor || '#6d5cff';
+  const color = embed.hexColor || '#22c55e';
   const parts = [`<div class="embed" style="border-left-color:${escapeHtml(color)}">`];
   if (embed.author?.name) parts.push(`<div class="embed-author">${escapeHtml(embed.author.name)}</div>`);
   if (embed.title) parts.push(`<div class="embed-title">${renderMarkdown(embed.title, resolveMention)}</div>`);

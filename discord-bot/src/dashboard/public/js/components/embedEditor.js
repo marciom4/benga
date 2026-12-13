@@ -7,7 +7,7 @@ const COMMON_EMOJIS = ['✅', '❌', '⚠️', '📢', '🎉', '🎫', '📝', '
 
 export const DEFAULT_VARIABLES = ['{user}', '{user.name}', '{user.tag}', '{user.id}', '{user.avatar}', '{server}', '{server.icon}', '{memberCount}'];
 
-const blankEmbed = () => ({ title: '', description: '', color: '#6d5cff', fields: [], timestamp: false });
+const blankEmbed = () => ({ title: '', description: '', color: '#22c55e', fields: [], timestamp: false });
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 export function normalizePayload(p) {
@@ -77,7 +77,7 @@ export function renderPreview(payload, { botName = 'Bot', botAvatar = '', lookup
   const embeds = p.embeds.map((e) => {
     const thumb = isUrl(e.thumbnail) ? e.thumbnail : null;
     const fields = e.fields.filter((f) => f.name || f.value);
-    return html`<div class="dc-embed ${thumb ? 'has-thumb' : ''}" style="border-left-color:${/^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#6d5cff'}">
+    return html`<div class="dc-embed ${thumb ? 'has-thumb' : ''}" style="border-left-color:${/^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#22c55e'}">
       ${e.author?.name ? html`<div class="dc-author">${isUrl(e.author.icon_url) ? html`<img src="${e.author.icon_url}" alt="">` : ''}<span>${e.author.name}</span></div>` : ''}
       ${e.title ? html`<div class="dc-title">${isUrl(e.url) ? html`<a href="${e.url}" target="_blank" rel="noopener">${md(e.title)}</a>` : md(e.title)}</div>` : ''}
       ${e.description ? html`<div class="dc-desc">${md(e.description)}</div>` : ''}
@@ -153,7 +153,7 @@ export function createMessageEditor(opts = {}) {
 
   const renderEmbeds = () => {
     embedsBox.innerHTML = model.embeds.map((e, i) => String(html`<details class="embed-block" ${i === model.embeds.length - 1 ? 'open' : ''}>
-      <summary><span class="bar" style="background:${e.color || '#6d5cff'}"></span>Embed ${i + 1}<span class="subtle small truncate" style="max-width:200px">${e.title ? `— ${e.title}` : ''}</span><span class="spacer"></span>
+      <summary><span class="bar" style="background:${e.color || '#22c55e'}"></span>Embed ${i + 1}<span class="subtle small truncate" style="max-width:200px">${e.title ? `— ${e.title}` : ''}</span><span class="spacer"></span>
         <button type="button" class="btn btn-ghost btn-xs" data-act="dup-embed" data-i="${i}" title="Duplicar">${ic('copy')}</button>
         <button type="button" class="btn btn-danger btn-xs" data-act="del-embed" data-i="${i}" title="Remover">${ic('trash')}</button></summary>
       <div class="inner">
@@ -163,7 +163,7 @@ export function createMessageEditor(opts = {}) {
           <div class="field"><label>Título</label>${input(`embeds.${i}.title`, e.title, { placeholder: 'Título do embed' })}</div>
           <div class="field"><label>Link do título</label>${input(`embeds.${i}.url`, e.url, { placeholder: 'https://…', max: 2048 })}</div>
           <div class="field full"><label>Descrição</label>${area(`embeds.${i}.description`, e.description, { placeholder: 'Texto principal. Suporta markdown, menções e variáveis.', rows: 5 })}</div>
-          <div class="field"><label>Cor</label><div class="input-color"><input type="color" data-path="embeds.${i}.color" value="${/^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#6d5cff'}">${input(`embeds.${i}.color`, e.color, { placeholder: '#6d5cff', max: 7 })}</div></div>
+          <div class="field"><label>Cor</label><div class="input-color"><input type="color" data-path="embeds.${i}.color" value="${/^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#22c55e'}">${input(`embeds.${i}.color`, e.color, { placeholder: '#22c55e', max: 7 })}</div></div>
           <div class="field"><label>Data/hora no rodapé</label><label class="toggle"><input type="checkbox" data-path="embeds.${i}.timestamp" ${e.timestamp ? 'checked' : ''}><span class="track"></span><span class="muted small">Exibir horário de envio</span></label></div>
           <div class="field"><label>Miniatura (URL)</label>${input(`embeds.${i}.thumbnail`, e.thumbnail, { placeholder: 'https://… ou {user.avatar}', max: 2048 })}</div>
           <div class="field"><label>Imagem (URL)</label>${input(`embeds.${i}.image`, e.image, { placeholder: 'https://…', max: 2048 })}</div>

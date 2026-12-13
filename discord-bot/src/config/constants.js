@@ -56,7 +56,7 @@ const LOG_TYPES = {
 const LANGUAGES = { 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)' };
 
 const COLORS = {
-  primary: 0x6d5cff,
+  primary: 0x22c55e,
   success: 0x22c55e,
   danger: 0xef4444,
   warning: 0xf59e0b,
@@ -77,7 +77,7 @@ const MAX = {
 
 const EMPTY_MESSAGE = () => ({ content: '', embeds: [], buttons: [] });
 
-function defaultEmbed(title, description, color = '#6d5cff') {
+function defaultEmbed(title, description, color = '#22c55e') {
   return { content: '', embeds: [{ title, description, color, fields: [] }], buttons: [] };
 }
 
@@ -87,7 +87,7 @@ const DEFAULT_SETTINGS = {
     prefix: '!',
     language: 'pt-BR',
     timezone: 'America/Sao_Paulo',
-    color: '#6d5cff',
+    color: '#22c55e',
     adminRoles: [],
     modRoles: [],
     mainChannel: null,

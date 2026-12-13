@@ -31,7 +31,7 @@ async function notifyUser(guild, user, action, { reason, duration, caseNumber })
   const lang = settings.get(guild.id, 'general').language;
   const appeal = settings.get(guild.id, 'moderation').appealMessage;
   const embed = new EmbedBuilder()
-    .setColor(ACTION_COLOR[action] || 0x6d5cff)
+    .setColor(ACTION_COLOR[action] || 0x22c55e)
     .setTitle(t(lang, `mod.dm.title.${action}`, { server: guild.name }))
     .addFields(
       { name: t(lang, 'mod.field.reason'), value: reason || t(lang, 'mod.noReason') },

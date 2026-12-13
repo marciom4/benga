@@ -6,8 +6,8 @@ import { qs } from '../api.js';
 const STYLE_CLASS = { Primary: 'primary', Secondary: '', Success: 'success', Danger: 'danger' };
 const STYLE_LABEL = { Primary: 'Azul', Secondary: 'Cinza', Success: 'Verde', Danger: 'Vermelho' };
 
-const defaultPanelMessage = () => ({ content: '', embeds: [{ title: '🎫 Central de atendimento', description: 'Precisa de ajuda? Escolha uma categoria abaixo para abrir um ticket.\nNossa equipe responderá o mais rápido possível.', color: '#6d5cff', fields: [] }], buttons: [] });
-const defaultWelcome = () => ({ content: '', embeds: [{ title: 'Ticket #{ticket.number} — {category}', description: 'Olá {user}! Obrigado por entrar em contato.\nDescreva sua solicitação com detalhes e aguarde um membro da equipe.', color: '#6d5cff', fields: [] }], buttons: [] });
+const defaultPanelMessage = () => ({ content: '', embeds: [{ title: '🎫 Central de atendimento', description: 'Precisa de ajuda? Escolha uma categoria abaixo para abrir um ticket.\nNossa equipe responderá o mais rápido possível.', color: '#22c55e', fields: [] }], buttons: [] });
+const defaultWelcome = () => ({ content: '', embeds: [{ title: 'Ticket #{ticket.number} — {category}', description: 'Olá {user}! Obrigado por entrar em contato.\nDescreva sua solicitação com detalhes e aguarde um membro da equipe.', color: '#22c55e', fields: [] }], buttons: [] });
 
 export async function render(root, ctx) {
   root.innerHTML = String(html`${pageHead('Tickets', 'Atendimento por canais privados com transcript, avaliação e logs.')}${moduleDisabledNotice(ctx, 'tickets', 'Tickets')}<div id="stats" class="grid grid-4" style="margin-bottom:18px"></div><div id="tabs"></div><div id="tab-body"></div>`);

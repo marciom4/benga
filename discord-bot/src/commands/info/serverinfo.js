@@ -15,7 +15,7 @@ module.exports = {
     const channels = g.channels.cache;
     const count = (type) => channels.filter((c) => c.type === type).size;
     const embed = new EmbedBuilder()
-      .setColor(0x6d5cff)
+      .setColor(0x22c55e)
       .setTitle(g.name)
       .setThumbnail(g.iconURL({ size: 256 }))
       .addFields(

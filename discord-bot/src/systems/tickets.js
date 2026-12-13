@@ -235,7 +235,7 @@ async function createTicket(guild, member, category, answers = []) {
   const ctx = buildContext({ member, guild, channel, extra: { 'ticket.number': ticket.number, category: category.name } });
   const welcome = buildMessage(category.welcome, ctx, { components: [controlRow(guild.id)] });
   if (answers.length) {
-    const answersEmbed = new EmbedBuilder().setColor(0x6d5cff).setTitle(t(guild.id, 'tickets.answers'))
+    const answersEmbed = new EmbedBuilder().setColor(0x22c55e).setTitle(t(guild.id, 'tickets.answers'))
       .addFields(answers.slice(0, 25).map((a) => ({ name: a.question.slice(0, 256), value: (a.answer || '—').slice(0, 1024) })));
     welcome.embeds = [...(welcome.embeds || []), answersEmbed].slice(0, 10);
   }
@@ -419,7 +419,7 @@ async function closeTicket(guild, ticket, closer, reason = null) {
     const transcriptChannel = cfg.transcriptChannel ? guild.channels.cache.get(cfg.transcriptChannel) : null;
     if (transcriptChannel?.isTextBased() && html) {
       await transcriptChannel.send({
-        embeds: [new EmbedBuilder().setColor(0x6d5cff).setTitle(t(guild.id, 'tickets.log.closed', { number: ticket.number })).addFields(fields).setTimestamp(new Date())],
+        embeds: [new EmbedBuilder().setColor(0x22c55e).setTitle(t(guild.id, 'tickets.log.closed', { number: ticket.number })).addFields(fields).setTimestamp(new Date())],
         files,
         allowedMentions: { parse: [] },
       }).catch((err) => logger.warn('Falha ao enviar transcript', err.message));
@@ -437,7 +437,7 @@ async function closeTicket(guild, ticket, closer, reason = null) {
     // DM the opener with transcript and rating (only the person who opened the ticket).
     const opener = await guild.client.users.fetch(ticket.opener_id).catch(() => null);
     if (opener && (cfg.dmTranscript || cfg.ratingEnabled)) {
-      const dmEmbed = new EmbedBuilder().setColor(0x6d5cff)
+      const dmEmbed = new EmbedBuilder().setColor(0x22c55e)
         .setTitle(t(guild.id, 'tickets.dm.title', { number: ticket.number, server: guild.name }))
         .setDescription(t(guild.id, cfg.ratingEnabled ? 'tickets.dm.descriptionRate' : 'tickets.dm.description'))
         .addFields(fields.filter((f) => f.name !== t(guild.id, 'tickets.field.messages')))

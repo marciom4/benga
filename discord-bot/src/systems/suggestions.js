@@ -14,7 +14,7 @@ const { t } = require('../utils/i18n');
 const { hasAnyRole } = require('../utils/permissions');
 const logger = require('../utils/logger')('suggestions');
 
-const STATUS_COLOR = { pending: 0x6d5cff, approved: 0x22c55e, rejected: 0xef4444 };
+const STATUS_COLOR = { pending: 0x22c55e, approved: 0x22c55e, rejected: 0xef4444 };
 
 async function publishPanel(guild) {
   const cfg = settings.get(guild.id, 'suggestions');

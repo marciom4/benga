@@ -15,7 +15,7 @@ module.exports = {
     const user = await (ctx.getUser('usuario') || ctx.user).fetch(true).catch(() => ctx.getUser('usuario') || ctx.user);
     const member = ctx.getMember('usuario') || (user.id === ctx.user.id ? ctx.member : await ctx.guild.members.fetch(user.id).catch(() => null));
     const embed = new EmbedBuilder()
-      .setColor(member?.displayColor || user.accentColor || 0x6d5cff)
+      .setColor(member?.displayColor || user.accentColor || 0x22c55e)
       .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
       .setThumbnail(user.displayAvatarURL({ size: 256 }))
       .addFields(

@@ -196,7 +196,7 @@ export async function render(root, ctx) {
     if (!enabled) return;
     const member = memberSearch(ctx);
     $('#member', body).replaceWith(member.el);
-    const editor = await editorFor(ctx, { content: '', embeds: [{ title: '', description: '', color: '#6d5cff', fields: [] }], buttons: [] });
+    const editor = await editorFor(ctx, { content: '', embeds: [{ title: '', description: '', color: '#22c55e', fields: [] }], buttons: [] });
     $('#editor', body).appendChild(editor.el);
     body.onclick = async (e) => {
       if (e.target.closest('#send-dm')) {
