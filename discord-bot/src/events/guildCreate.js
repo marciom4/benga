@@ -11,5 +11,6 @@ module.exports = {
     guilds.upsert(guild);
     logger.info(`Adicionado ao servidor ${guild.name} (${guild.id}).`);
     bus.emit('bot:guilds');
+    require('../systems/invites').loadGuild(guild).catch(() => null);
   },
 };

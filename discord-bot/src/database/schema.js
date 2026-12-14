@@ -587,4 +587,30 @@ module.exports = [
       );
     `,
   },
+  {
+    version: 10,
+    name: 'voice_and_invites',
+    sql: `
+      CREATE TABLE temp_voice (
+        channel_id TEXT PRIMARY KEY,
+        guild_id TEXT NOT NULL,
+        owner_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE invite_joins (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        inviter_id TEXT,
+        inviter_tag TEXT,
+        code TEXT,
+        fake INTEGER NOT NULL DEFAULT 0,
+        joined_at INTEGER NOT NULL,
+        left_at INTEGER
+      );
+      CREATE INDEX idx_invite_joins_inviter ON invite_joins(guild_id, inviter_id);
+      CREATE INDEX idx_invite_joins_user ON invite_joins(guild_id, user_id);
+    `,
+  },
 ];

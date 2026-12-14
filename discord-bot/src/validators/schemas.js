@@ -209,6 +209,22 @@ const settings = {
     if (d.xpMin > d.xpMax) ctx.addIssue({ code: 'custom', path: ['xpMin'], message: 'O XP mínimo não pode ser maior que o máximo.' });
     if (d.announce === 'channel' && !d.announceChannel) ctx.addIssue({ code: 'custom', path: ['announceChannel'], message: 'Escolha o canal dos avisos de nível.' });
   }),
+  tempVoice: z.object({
+    hubChannels: snowflakeList(10),
+    category: nullableSnowflake,
+    nameTemplate: z.string().trim().min(1).max(90),
+    userLimit: z.number().int().min(0).max(99),
+    ownerManage: z.boolean(),
+  }),
+  counters: z.object({
+    items: z.array(z.object({
+      channelId: z.string().regex(/^\d{15,25}$/, 'Escolha o canal do contador'),
+      template: z.string().trim().min(1).max(90),
+    })).max(10).default([]),
+  }),
+  invites: z.object({
+    fakeAccountDays: z.number().int().min(0).max(365),
+  }),
   giveaways: z.object({
     managerRoles: snowflakeList(),
     color: hexColor,

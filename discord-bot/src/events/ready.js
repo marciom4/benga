@@ -29,6 +29,12 @@ module.exports = {
     setInterval(updatePresence, 10 * 60_000).unref();
 
     bus.emit('bot:ready', { botId: client.botId || 'main' });
+    // Convites e calls temporárias precisam saber o estado atual de cada servidor.
+    setTimeout(async () => {
+      const mine = [...client.guilds.cache.values()].filter((g) => registry.isHandler(client, g.id));
+      for (const g of mine) await require('../systems/invites').loadGuild(g).catch(() => null);
+      await require('../systems/tempVoice').sweep(mine).catch(() => null);
+    }, 5000).unref();
     if (isMain) {
       await registry.whenBooted();
       scheduler.start(client);

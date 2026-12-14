@@ -28,6 +28,12 @@ function every(ms, name, fn) {
   timers.push(timer);
 }
 
+/** Servidores que cada bot atende (sem repetir quando dois bots estão no mesmo servidor). */
+function handledGuilds() {
+  const registry = require('../bot/registry');
+  return registry.all().flatMap((c) => [...c.guilds.cache.values()].filter((g) => registry.isHandler(c, g.id)));
+}
+
 let started = false;
 function start(client) {
   if (started) return;
@@ -39,6 +45,8 @@ function start(client) {
   every(60_000, 'verificação', () => require('./verification').sweep(require('../bot/registry').all().flatMap((c) => [...c.guilds.cache.values()].filter((g) => require('../bot/registry').isHandler(c, g.id)))));
   every(15_000, 'sorteios', () => require('./giveaways').processDue((id) => require('../bot/registry').findGuild(id)));
   every(60_000, 'tempo em call', () => require('./voice').tick(require('../bot/registry').all().flatMap((c) => [...c.guilds.cache.values()].filter((g) => require('../bot/registry').isHandler(c, g.id)))));
+  every(10 * 60_000, 'canais contadores', () => require('./counters').tick(handledGuilds()));
+  every(10 * 60_000, 'calls temporárias', () => require('./tempVoice').sweep(handledGuilds()));
   every(20_000, 'mensagens automáticas', () => autoMessages.processDue((id) => require('../bot/registry').findGuild(id)));
   every(6 * 3600_000, 'limpeza', () => {
     const days = config.storage.logRetentionDays;
@@ -47,6 +55,7 @@ function start(client) {
       if (removed) logger.info(`${removed} logs antigos removidos.`);
     }
     security.purgeOlderThan(Date.now() - 180 * 86_400_000);
+    require('../database/repositories/levels').voiceTime.purgeOlderThan(new Date(Date.now() - 400 * 86_400_000).toISOString().slice(0, 10));
     require('../database/repositories/ai').purgeOlderThan(Date.now() - (days > 0 ? days : 90) * 86_400_000);
     get().prepare('DELETE FROM sessions WHERE expires < ?').run(Date.now());
   });

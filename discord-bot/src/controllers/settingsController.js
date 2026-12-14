@@ -22,6 +22,9 @@ const MODULE_ACCESS = {
   verification: 'protection',
   levels: 'levels',
   giveaways: 'giveaways',
+  tempVoice: 'voice',
+  counters: 'voice',
+  invites: 'activity',
 };
 
 function getAll(req, res) {

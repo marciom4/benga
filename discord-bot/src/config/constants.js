@@ -17,6 +17,8 @@ const DASHBOARD_MODULES = {
   protection: 'Proteção',
   levels: 'Níveis',
   giveaways: 'Sorteios',
+  voice: 'Voz e contadores',
+  activity: 'Atividade e convites',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -41,6 +43,9 @@ const FEATURE_MODULES = {
   verification: 'Verificação (captcha)',
   levels: 'Níveis e XP',
   giveaways: 'Sorteios',
+  tempVoice: 'Calls temporárias',
+  counters: 'Canais contadores',
+  invites: 'Rastreio de convites',
 };
 
 /** Log event types that can be routed to channels. */
@@ -63,6 +68,8 @@ const LOG_TYPES = {
   suggestions: 'Sugestões',
   admin: 'Alterações administrativas',
   protection: 'Automod e proteção',
+  voice: 'Entradas e saídas de call',
+  invites: 'Convites',
 };
 
 const LANGUAGES = { 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)' };
@@ -124,6 +131,9 @@ const DEFAULT_SETTINGS = {
     verification: false,
     levels: false,
     giveaways: true,
+    tempVoice: false,
+    counters: false,
+    invites: true,
   },
   welcome: {
     joinChannel: null,
@@ -270,6 +280,19 @@ const DEFAULT_SETTINGS = {
     announceChannel: null,
     levelUpMessage: '🎉 Parabéns {user}, você subiu para o **nível {level}**!',
     publicLeaderboard: false,
+  },
+  tempVoice: {
+    hubChannels: [],
+    category: null,
+    nameTemplate: '🔊 Sala de {user}',
+    userLimit: 0,
+    ownerManage: true,
+  },
+  counters: {
+    items: [],
+  },
+  invites: {
+    fakeAccountDays: 7,
   },
   giveaways: {
     managerRoles: [],

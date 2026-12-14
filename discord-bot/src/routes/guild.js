@@ -21,6 +21,8 @@ const aiCtl = require('../controllers/aiController');
 const protection = require('../controllers/protectionController');
 const levelsCtl = require('../controllers/levelsController');
 const giveawaysCtl = require('../controllers/giveawaysController');
+const voiceCtl = require('../controllers/voiceController');
+const activityCtl = require('../controllers/activityController');
 
 // Mounted at /api/guilds/:guildId (after loadGuild).
 const router = express.Router({ mergeParams: true });
@@ -74,6 +76,12 @@ router.post('/giveaways', mod('giveaways'), actionLimiter, h(giveawaysCtl.create
 router.post('/giveaways/:giveawayId/end', mod('giveaways'), actionLimiter, h(giveawaysCtl.end));
 router.post('/giveaways/:giveawayId/reroll', mod('giveaways'), actionLimiter, h(giveawaysCtl.reroll));
 router.post('/giveaways/:giveawayId/cancel', mod('giveaways'), actionLimiter, h(giveawaysCtl.cancel));
+router.get('/voice/status', mod('voice'), h(voiceCtl.status));
+router.post('/voice/counters/refresh', mod('voice'), actionLimiter, h(voiceCtl.refreshCounters));
+router.post('/voice/channels', mod('voice'), actionLimiter, h(voiceCtl.createChannel));
+router.get('/activity/summary', mod('activity'), h(activityCtl.summary));
+router.get('/activity/voice', mod('activity'), h(activityCtl.voice));
+router.get('/activity/invites', mod('activity'), h(activityCtl.invites));
 
 // Message center
 router.post('/messages/send', mod('messages'), actionLimiter, h(messages.send));

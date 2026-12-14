@@ -11,10 +11,15 @@ async function sendTo(guild, channelId, payload, ctx) {
   await channel.send(buildMessage(payload, ctx)).catch((err) => logger.warn(`Falha ao enviar mensagem em #${channel.name}: ${err.message}`));
 }
 
-async function onJoin(member) {
+async function onJoin(member, invite = null) {
   if (!settings.isEnabled(member.guild.id, 'welcome')) return;
   const cfg = settings.get(member.guild.id, 'welcome');
-  const ctx = buildContext({ member, guild: member.guild });
+  const inviteStats = invite?.inviterId ? require('../database/repositories/voiceInvites').inviteJoins.statsOf(member.guild.id, invite.inviterId) : null;
+  const ctx = buildContext({ member, guild: member.guild, extra: {
+    inviter: invite?.inviterId ? `<@${invite.inviterId}>` : (invite?.vanity ? 'link do servidor' : 'alguém'),
+    'inviter.name': invite?.inviterTag || (invite?.vanity ? 'link do servidor' : 'alguém'),
+    invites: inviteStats ? inviteStats.valid : 0,
+  } });
   await sendTo(member.guild, cfg.joinChannel, cfg.joinMessage, ctx);
   if (cfg.dmEnabled && !member.user.bot) {
     await member.send(buildMessage(cfg.dmMessage, ctx)).catch(() => null); // user may have DMs closed
