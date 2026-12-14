@@ -19,6 +19,8 @@ const suggestions = require('../controllers/suggestionsController');
 const permissions = require('../controllers/permissionsController');
 const aiCtl = require('../controllers/aiController');
 const protection = require('../controllers/protectionController');
+const levelsCtl = require('../controllers/levelsController');
+const giveawaysCtl = require('../controllers/giveawaysController');
 
 // Mounted at /api/guilds/:guildId (after loadGuild).
 const router = express.Router({ mergeParams: true });
@@ -62,6 +64,16 @@ router.get('/protection/events', mod('protection'), h(protection.events));
 router.post('/protection/raid/stop', mod('protection'), actionLimiter, h(protection.stopRaid));
 router.post('/protection/automod/test', mod('protection'), h(protection.testAutomod));
 router.post('/protection/verification/publish', mod('protection'), actionLimiter, h(protection.publishVerification));
+
+// Níveis e sorteios
+router.get('/levels/leaderboard', mod('levels'), h(levelsCtl.leaderboard));
+router.post('/levels/adjust', mod('levels'), actionLimiter, h(levelsCtl.adjust));
+router.post('/levels/reset', mod('levels'), requireFull, h(levelsCtl.resetAll));
+router.get('/giveaways', mod('giveaways'), h(giveawaysCtl.list));
+router.post('/giveaways', mod('giveaways'), actionLimiter, h(giveawaysCtl.create));
+router.post('/giveaways/:giveawayId/end', mod('giveaways'), actionLimiter, h(giveawaysCtl.end));
+router.post('/giveaways/:giveawayId/reroll', mod('giveaways'), actionLimiter, h(giveawaysCtl.reroll));
+router.post('/giveaways/:giveawayId/cancel', mod('giveaways'), actionLimiter, h(giveawaysCtl.cancel));
 
 // Message center
 router.post('/messages/send', mod('messages'), actionLimiter, h(messages.send));

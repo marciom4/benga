@@ -2,7 +2,7 @@
 
 const { get } = require('../index');
 
-const FIELDS = ['messages', 'joins', 'leaves', 'commands', 'tickets_opened', 'tickets_closed', 'registrations', 'mod_actions', 'suggestions', 'automod'];
+const FIELDS = ['messages', 'joins', 'leaves', 'commands', 'tickets_opened', 'tickets_closed', 'registrations', 'mod_actions', 'suggestions', 'automod', 'voice_minutes'];
 
 module.exports = {
   FIELDS,

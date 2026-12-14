@@ -49,6 +49,8 @@ const routes = {
   'sg:down': (i, id) => suggestions.handleVote(i, id, 'down'),
   'sg:decide': (i, id, status) => suggestions.handleDecideButton(i, id, status),
   'sg:decideform': (i, id, status) => suggestions.handleDecideSubmit(i, id, status),
+  // Sorteios
+  'gw:join': (i, id) => require('../systems/giveaways').handleJoin(i, id),
   // Verificação (captcha)
   'vf:start': (i) => require('../systems/verification').handleStart(i),
   'vf:answer': (i) => require('../systems/verification').handleAnswerButton(i),

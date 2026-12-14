@@ -191,6 +191,31 @@ const settings = {
     watchWebhooks: z.boolean(),
     blockBots: z.boolean(),
   }),
+  levels: z.object({
+    xpMin: z.number().int().min(0).max(1000),
+    xpMax: z.number().int().min(0).max(1000),
+    cooldownSeconds: z.number().int().min(0).max(3600),
+    voiceXpPerMinute: z.number().int().min(0).max(100),
+    ignoredChannels: snowflakeList(100),
+    ignoredRoles: snowflakeList(),
+    multipliers: z.array(z.object({ roleId: snowflake, multiplier: z.number().min(0).max(10) })).max(20).default([]),
+    rewards: z.array(z.object({ level: z.number().int().min(1).max(1000), roleId: snowflake })).max(50).default([]),
+    stackRewards: z.boolean(),
+    announce: z.enum(['same', 'channel', 'dm', 'off']),
+    announceChannel: nullableSnowflake,
+    levelUpMessage: z.string().min(1).max(500),
+    publicLeaderboard: z.boolean(),
+  }).superRefine((d, ctx) => {
+    if (d.xpMin > d.xpMax) ctx.addIssue({ code: 'custom', path: ['xpMin'], message: 'O XP mínimo não pode ser maior que o máximo.' });
+    if (d.announce === 'channel' && !d.announceChannel) ctx.addIssue({ code: 'custom', path: ['announceChannel'], message: 'Escolha o canal dos avisos de nível.' });
+  }),
+  giveaways: z.object({
+    managerRoles: snowflakeList(),
+    color: hexColor,
+    emoji: z.string().min(1).max(64),
+    dmWinners: z.boolean(),
+    pingRole: nullableSnowflake,
+  }),
   verification: z.object({
     channel: nullableSnowflake,
     panelMessageId: nullableSnowflake,

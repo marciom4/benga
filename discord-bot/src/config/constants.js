@@ -15,6 +15,8 @@ const DASHBOARD_MODULES = {
   suggestions: 'Sugestões',
   ai: 'Inteligência artificial',
   protection: 'Proteção',
+  levels: 'Níveis',
+  giveaways: 'Sorteios',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -37,6 +39,8 @@ const FEATURE_MODULES = {
   antiraid: 'Anti-raid',
   antinuke: 'Anti-nuke',
   verification: 'Verificação (captcha)',
+  levels: 'Níveis e XP',
+  giveaways: 'Sorteios',
 };
 
 /** Log event types that can be routed to channels. */
@@ -118,6 +122,8 @@ const DEFAULT_SETTINGS = {
     antiraid: false,
     antinuke: false,
     verification: false,
+    levels: false,
+    giveaways: true,
   },
   welcome: {
     joinChannel: null,
@@ -249,6 +255,28 @@ const DEFAULT_SETTINGS = {
     watchChannelCreate: false,
     watchWebhooks: true,
     blockBots: true,
+  },
+  levels: {
+    xpMin: 15,
+    xpMax: 25,
+    cooldownSeconds: 60,
+    voiceXpPerMinute: 5,
+    ignoredChannels: [],
+    ignoredRoles: [],
+    multipliers: [], // [{ roleId, multiplier }]
+    rewards: [], // [{ level, roleId }]
+    stackRewards: true,
+    announce: 'same', // same | channel | dm | off
+    announceChannel: null,
+    levelUpMessage: '🎉 Parabéns {user}, você subiu para o **nível {level}**!',
+    publicLeaderboard: false,
+  },
+  giveaways: {
+    managerRoles: [],
+    color: '#22c55e',
+    emoji: '🎉',
+    dmWinners: true,
+    pingRole: null,
   },
   verification: {
     channel: null,

@@ -119,6 +119,8 @@ function createServer(client, { bridge = null } = {}) {
     if (req.path !== '/cliente') return res.redirect(301, '/cliente');
     return res.sendFile(path.join(PUBLIC_DIR, 'cliente.html'));
   });
+  // Ranking público de níveis (o servidor precisa ligar a opção no painel).
+  app.get('/ranking/:guildId', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'ranking.html')));
   app.get('/health', (req, res) => res.json({ ok: true, bot: client.isReady() }));
 
   app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC_DIR, '404.html')));

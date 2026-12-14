@@ -20,6 +20,7 @@ function createApiRouter(client, bridge = null) {
 
   // Public
   router.get('/public/stats', h(bot.publicStats));
+  router.get('/public/leaderboard/:guildId', h(require('../controllers/levelsController').publicLeaderboard));
   router.post('/client-auth/login', clientLoginLimiter, h((req, res) => clientLogin(req, res, (body) => require('./botSide').verifyClientLogin(body))));
 
   // Authenticated
@@ -72,6 +73,11 @@ function createPanelRouter(bridge) {
 
   router.get('/public/stats', h(async (req, res) => {
     if (!bridge.connected()) return res.json({ ...OFFLINE_STATUS, tickets: 0, brandName: config.brandName });
+    return forward(req, res);
+  }));
+  router.get('/public/leaderboard/:guildId', h(async (req, res) => {
+    if (!/^\d{15,25}$/.test(req.params.guildId)) return res.status(404).json({ error: 'Ranking não encontrado.' });
+    if (!bridge.connected()) return res.status(503).json({ error: 'O bot está iniciando. Tente de novo em alguns segundos.' });
     return forward(req, res);
   }));
   // As contas de clientes ficam no banco do bot: a senha é conferida lá, a sessão é criada aqui.

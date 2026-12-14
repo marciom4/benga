@@ -17,6 +17,8 @@ const PAGES = {
   set: { title: 'Set', module: 'forms', icon: 'idcard', load: () => import('./pages/sets.js') },
   suggestions: { title: 'Sugestões', module: 'suggestions', icon: 'bulb', load: () => import('./pages/suggestions.js') },
   moderation: { title: 'Moderação', module: 'moderation', icon: 'shield', load: () => import('./pages/moderation.js') },
+  levels: { title: 'Níveis', module: 'levels', icon: 'star', load: () => import('./pages/levels.js') },
+  giveaways: { title: 'Sorteios', module: 'giveaways', icon: 'gift', load: () => import('./pages/giveaways.js') },
   protection: { title: 'Proteção', module: 'protection', icon: 'lock', load: () => import('./pages/protection.js') },
   roles: { title: 'Cargos', module: 'roles', icon: 'tag', load: () => import('./pages/roles.js') },
   messages: { title: 'Central de mensagens', module: 'messages', icon: 'message', load: () => import('./pages/messages.js') },
@@ -30,7 +32,7 @@ const PAGES = {
 
 const NAV = [
   ['Geral', ['overview', 'settings']],
-  ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles']],
+  ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles', 'levels', 'giveaways']],
   ['Comunicação', ['messages', 'auto-messages', 'announcements', 'ai']],
   ['Administração', ['logs', 'audit', 'permissions']],
 ];

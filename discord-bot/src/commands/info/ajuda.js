@@ -4,7 +4,7 @@ const { EmbedBuilder } = require('discord.js');
 const config = require('../../config');
 const settings = require('../../services/settingsService');
 
-const CATEGORY_LABEL = { moderation: '🛡️ Moderação', info: 'ℹ️ Informações', utility: '🧰 Utilidades' };
+const CATEGORY_LABEL = { moderation: '🛡️ Moderação', info: 'ℹ️ Informações', utility: '🧰 Utilidades', fun: '🎉 Comunidade' };
 
 module.exports = {
   name: 'ajuda',

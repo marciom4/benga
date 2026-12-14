@@ -47,6 +47,7 @@ function createInternalApp(client, contexts, internalToken) {
 
   const api = express.Router();
   api.get('/public/stats', h(bot.publicStats));
+  api.get('/public/leaderboard/:guildId', h(require('../controllers/levelsController').publicLeaderboard));
   api.post('/client-auth/verify', h(async (req, res) => {
     try {
       res.json({ account: await require('../routes/botSide').verifyClientLogin(req.body) });

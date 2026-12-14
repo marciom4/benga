@@ -20,6 +20,8 @@ const MODULE_ACCESS = {
   antiraid: 'protection',
   antinuke: 'protection',
   verification: 'protection',
+  levels: 'levels',
+  giveaways: 'giveaways',
 };
 
 function getAll(req, res) {

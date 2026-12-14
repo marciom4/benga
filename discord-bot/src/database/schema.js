@@ -534,4 +534,57 @@ module.exports = [
       ALTER TABLE stats_daily ADD COLUMN automod INTEGER NOT NULL DEFAULT 0;
     `,
   },
+  {
+    version: 9,
+    name: 'levels_and_giveaways',
+    sql: `
+      CREATE TABLE levels (
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        xp INTEGER NOT NULL DEFAULT 0,
+        level INTEGER NOT NULL DEFAULT 0,
+        messages INTEGER NOT NULL DEFAULT 0,
+        voice_minutes INTEGER NOT NULL DEFAULT 0,
+        last_message_xp_at INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (guild_id, user_id)
+      );
+      CREATE INDEX idx_levels_rank ON levels(guild_id, xp DESC);
+      CREATE TABLE voice_time (
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        day TEXT NOT NULL,
+        minutes INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (guild_id, user_id, day)
+      );
+      CREATE INDEX idx_voice_time_day ON voice_time(guild_id, day);
+      ALTER TABLE stats_daily ADD COLUMN voice_minutes INTEGER NOT NULL DEFAULT 0;
+      CREATE TABLE giveaways (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        channel_id TEXT NOT NULL,
+        message_id TEXT,
+        prize TEXT NOT NULL,
+        description TEXT,
+        winners INTEGER NOT NULL DEFAULT 1,
+        ends_at INTEGER NOT NULL,
+        host_id TEXT,
+        host_tag TEXT,
+        required_roles TEXT NOT NULL DEFAULT '[]',
+        min_level INTEGER NOT NULL DEFAULT 0,
+        min_days INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'running',
+        winner_ids TEXT NOT NULL DEFAULT '[]',
+        created_at INTEGER NOT NULL,
+        ended_at INTEGER
+      );
+      CREATE INDEX idx_giveaways_due ON giveaways(status, ends_at);
+      CREATE TABLE giveaway_entries (
+        giveaway_id INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (giveaway_id, user_id)
+      );
+    `,
+  },
 ];

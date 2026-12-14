@@ -12,6 +12,7 @@ module.exports = {
     if (!message.guild || message.webhookId) return;
     if (!message.author.bot) stats.increment(message.guild.id, 'messages');
     if (await require('../systems/automod').onMessage(message).catch((err) => { logger.warn(`Automod: ${err.message}`); return false; })) return;
+    require('../systems/levels').onMessage(message).catch((err) => logger.warn(`Níveis: ${err.message}`));
     const handled = await commandHandler.handlePrefix(message);
     if (!handled) await ai.onMessage(message).catch((err) => logger.warn(`IA: ${err.message}`));
   },
