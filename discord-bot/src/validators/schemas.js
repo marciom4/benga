@@ -225,6 +225,33 @@ const settings = {
   invites: z.object({
     fakeAccountDays: z.number().int().min(0).max(365),
   }),
+  starboard: z.object({
+    channel: nullableSnowflake,
+    emoji: z.string().trim().min(1).max(64),
+    threshold: z.number().int().min(1).max(100),
+    selfStar: z.boolean(),
+    ignoredChannels: snowflakeList(100),
+  }),
+  birthdays: z.object({
+    channel: nullableSnowflake,
+    roleId: nullableSnowflake,
+    message: z.string().trim().min(1).max(1000),
+    hour: z.number().int().min(0).max(23),
+  }),
+  economy: z.object({
+    currency: z.string().trim().min(1).max(30),
+    emoji: z.string().trim().min(1).max(64),
+    daily: z.number().int().min(0).max(1_000_000),
+    workMin: z.number().int().min(0).max(1_000_000),
+    workMax: z.number().int().min(0).max(1_000_000),
+    workCooldownMinutes: z.number().int().min(1).max(10080),
+    shop: z.array(z.object({
+      name: z.string().trim().min(1).max(60),
+      price: z.number().int().min(1).max(1_000_000_000),
+      roleId: nullableSnowflake.optional(),
+      description: z.preprocess((v) => v ?? '', z.string().max(200)),
+    })).max(25).default([]),
+  }).refine((e) => e.workMin <= e.workMax, { message: 'O ganho mínimo do trabalho não pode ser maior que o máximo.' }),
   giveaways: z.object({
     managerRoles: snowflakeList(),
     color: hexColor,
@@ -444,7 +471,38 @@ const decision = z.object({
   reason: opt(z.string().max(500)),
 });
 
+const customCommand = z.object({
+  id: z.number().int().positive().optional(),
+  name: z.string().trim().toLowerCase().min(1).max(60).transform((v) => v.replace(/\s+/g, ' ')),
+  aliases: z.array(z.string().trim().toLowerCase().min(1).max(60).transform((v) => v.replace(/\s+/g, ' '))).max(10).default([]),
+  trigger: z.enum(['command', 'exact', 'contains']),
+  response: messagePayload,
+  allowed_roles: snowflakeList(20),
+  allowed_channels: snowflakeList(50),
+  delete_trigger: z.boolean().default(false),
+  reply: z.boolean().default(true),
+  enabled: z.boolean().default(true),
+}).superRefine((c, ctx) => {
+  // Comando (!nome): uma palavra só. Respostas automáticas podem ter frase (ex.: "bom dia").
+  const re = c.trigger === 'command' ? /^[\p{L}\p{N}_-]{1,32}$/u : /^[^@#<>`]{1,60}$/u;
+  for (const n of [c.name, ...c.aliases]) {
+    if (!re.test(n)) ctx.addIssue({ code: 'custom', path: ['name'], message: c.trigger === 'command' ? `"${n}": comando precisa ser uma palavra só (letras, números, - ou _), até 32 caracteres.` : `"${n}": não use @, #, < > ou crase.` });
+  }
+});
+
+const feed = z.object({
+  id: z.number().int().positive().optional(),
+  platform: z.enum(['youtube', 'twitch']),
+  target: z.string().trim().min(2).max(200),
+  channel_id: snowflake,
+  mention_role: nullableSnowflake,
+  message: z.string().trim().max(1000).default(''),
+  enabled: z.boolean().default(true),
+});
+
 module.exports = {
+  customCommand,
+  feed,
   z,
   snowflake,
   messagePayload,

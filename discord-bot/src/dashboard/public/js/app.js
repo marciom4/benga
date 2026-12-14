@@ -21,6 +21,10 @@ const PAGES = {
   giveaways: { title: 'Sorteios', module: 'giveaways', icon: 'gift', load: () => import('./pages/giveaways.js') },
   voice: { title: 'Voz e contadores', module: 'voice', icon: 'server', load: () => import('./pages/voice.js') },
   activity: { title: 'Atividade e convites', module: 'activity', icon: 'activity', load: () => import('./pages/activity.js') },
+  'custom-commands': { title: 'Comandos personalizados', module: 'customCommands', icon: 'zap', load: () => import('./pages/customCommands.js') },
+  notifications: { title: 'Notificações', module: 'notifications', icon: 'megaphone', load: () => import('./pages/notifications.js') },
+  community: { title: 'Comunidade', module: 'community', icon: 'star', load: () => import('./pages/community.js') },
+  backups: { title: 'Backup do servidor', module: 'backups', icon: 'download', load: () => import('./pages/backups.js') },
   protection: { title: 'Proteção', module: 'protection', icon: 'lock', load: () => import('./pages/protection.js') },
   roles: { title: 'Cargos', module: 'roles', icon: 'tag', load: () => import('./pages/roles.js') },
   messages: { title: 'Central de mensagens', module: 'messages', icon: 'message', load: () => import('./pages/messages.js') },
@@ -34,9 +38,9 @@ const PAGES = {
 
 const NAV = [
   ['Geral', ['overview', 'activity', 'settings']],
-  ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles', 'levels', 'giveaways', 'voice']],
-  ['Comunicação', ['messages', 'auto-messages', 'announcements', 'ai']],
-  ['Administração', ['logs', 'audit', 'permissions']],
+  ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles', 'levels', 'giveaways', 'voice', 'community', 'custom-commands']],
+  ['Comunicação', ['messages', 'auto-messages', 'announcements', 'notifications', 'ai']],
+  ['Administração', ['logs', 'audit', 'backups', 'permissions']],
 ];
 
 const state = {

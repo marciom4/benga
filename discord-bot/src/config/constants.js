@@ -19,6 +19,10 @@ const DASHBOARD_MODULES = {
   giveaways: 'Sorteios',
   voice: 'Voz e contadores',
   activity: 'Atividade e convites',
+  customCommands: 'Comandos personalizados',
+  notifications: 'Notificações (YouTube/Twitch)',
+  community: 'Comunidade (destaques, aniversários, economia)',
+  backups: 'Backup do servidor',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -46,6 +50,12 @@ const FEATURE_MODULES = {
   tempVoice: 'Calls temporárias',
   counters: 'Canais contadores',
   invites: 'Rastreio de convites',
+  customCommands: 'Comandos personalizados',
+  notifications: 'Notificações (YouTube/Twitch)',
+  starboard: 'Destaques (⭐)',
+  birthdays: 'Aniversários',
+  economy: 'Economia',
+  reminders: 'Lembretes',
 };
 
 /** Log event types that can be routed to channels. */
@@ -134,6 +144,12 @@ const DEFAULT_SETTINGS = {
     tempVoice: false,
     counters: false,
     invites: true,
+    customCommands: true,
+    notifications: true,
+    starboard: false,
+    birthdays: false,
+    economy: false,
+    reminders: true,
   },
   welcome: {
     joinChannel: null,
@@ -293,6 +309,28 @@ const DEFAULT_SETTINGS = {
   },
   invites: {
     fakeAccountDays: 7,
+  },
+  starboard: {
+    channel: null,
+    emoji: '⭐',
+    threshold: 3,
+    selfStar: false,
+    ignoredChannels: [],
+  },
+  birthdays: {
+    channel: null,
+    roleId: null,
+    message: '🎂 Hoje é aniversário de {user}! Parabéns!',
+    hour: 9,
+  },
+  economy: {
+    currency: 'moedas',
+    emoji: '🪙',
+    daily: 100,
+    workMin: 20,
+    workMax: 80,
+    workCooldownMinutes: 60,
+    shop: [],
   },
   giveaways: {
     managerRoles: [],

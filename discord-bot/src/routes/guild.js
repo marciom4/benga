@@ -23,6 +23,7 @@ const levelsCtl = require('../controllers/levelsController');
 const giveawaysCtl = require('../controllers/giveawaysController');
 const voiceCtl = require('../controllers/voiceController');
 const activityCtl = require('../controllers/activityController');
+const communityCtl = require('../controllers/communityController');
 
 // Mounted at /api/guilds/:guildId (after loadGuild).
 const router = express.Router({ mergeParams: true });
@@ -82,6 +83,23 @@ router.post('/voice/channels', mod('voice'), actionLimiter, h(voiceCtl.createCha
 router.get('/activity/summary', mod('activity'), h(activityCtl.summary));
 router.get('/activity/voice', mod('activity'), h(activityCtl.voice));
 router.get('/activity/invites', mod('activity'), h(activityCtl.invites));
+router.get('/custom-commands', mod('customCommands'), h(communityCtl.listCommands));
+router.post('/custom-commands', mod('customCommands'), actionLimiter, h(communityCtl.saveCommand));
+router.delete('/custom-commands/:commandId', mod('customCommands'), actionLimiter, h(communityCtl.deleteCommand));
+router.get('/feeds', mod('notifications'), h(communityCtl.listFeeds));
+router.post('/feeds', mod('notifications'), actionLimiter, h(communityCtl.saveFeed));
+router.delete('/feeds/:feedId', mod('notifications'), actionLimiter, h(communityCtl.deleteFeed));
+router.post('/feeds/:feedId/test', mod('notifications'), actionLimiter, h(communityCtl.testFeed));
+router.get('/community/birthdays', mod('community'), h(communityCtl.birthdaysList));
+router.get('/community/economy', mod('community'), h(communityCtl.economyTop));
+router.post('/community/economy/adjust', mod('community'), actionLimiter, h(communityCtl.economyAdjust));
+router.post('/community/economy/reset', mod('community'), requireFull, h(communityCtl.economyReset));
+router.get('/backups', mod('backups'), h(communityCtl.listBackups));
+router.post('/backups', mod('backups'), requireFull, h(communityCtl.createBackup));
+router.get('/backups/:backupId/preview', mod('backups'), h(communityCtl.previewBackup));
+router.get('/backups/:backupId/download', mod('backups'), requireFull, h(communityCtl.downloadBackup));
+router.post('/backups/:backupId/restore', mod('backups'), requireFull, h(communityCtl.restoreBackup));
+router.delete('/backups/:backupId', mod('backups'), requireFull, h(communityCtl.deleteBackup));
 
 // Message center
 router.post('/messages/send', mod('messages'), actionLimiter, h(messages.send));

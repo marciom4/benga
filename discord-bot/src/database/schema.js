@@ -613,4 +613,92 @@ module.exports = [
       CREATE INDEX idx_invite_joins_user ON invite_joins(guild_id, user_id);
     `,
   },
+  {
+    version: 11,
+    name: 'community_extras',
+    sql: `
+      CREATE TABLE custom_commands (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        aliases TEXT NOT NULL DEFAULT '[]',
+        trigger TEXT NOT NULL DEFAULT 'command',
+        response TEXT NOT NULL,
+        allowed_roles TEXT NOT NULL DEFAULT '[]',
+        allowed_channels TEXT NOT NULL DEFAULT '[]',
+        delete_trigger INTEGER NOT NULL DEFAULT 0,
+        reply INTEGER NOT NULL DEFAULT 1,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        uses INTEGER NOT NULL DEFAULT 0,
+        created_by TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        UNIQUE (guild_id, name)
+      );
+      CREATE TABLE feeds (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        platform TEXT NOT NULL,
+        target TEXT NOT NULL,
+        name TEXT,
+        channel_id TEXT NOT NULL,
+        mention_role TEXT,
+        message TEXT NOT NULL DEFAULT '',
+        enabled INTEGER NOT NULL DEFAULT 1,
+        last_item TEXT,
+        live INTEGER NOT NULL DEFAULT 0,
+        last_check_at INTEGER,
+        last_error TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_feeds_guild ON feeds(guild_id);
+      CREATE TABLE starboard_posts (
+        guild_id TEXT NOT NULL,
+        message_id TEXT NOT NULL,
+        channel_id TEXT NOT NULL,
+        star_message_id TEXT,
+        count INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (guild_id, message_id)
+      );
+      CREATE TABLE birthdays (
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        month INTEGER NOT NULL,
+        day INTEGER NOT NULL,
+        year INTEGER,
+        announced_year INTEGER,
+        role_until INTEGER,
+        PRIMARY KEY (guild_id, user_id)
+      );
+      CREATE TABLE reminders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        channel_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        text TEXT NOT NULL,
+        due_at INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_reminders_due ON reminders(due_at);
+      CREATE TABLE economy (
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        balance INTEGER NOT NULL DEFAULT 0,
+        last_daily INTEGER NOT NULL DEFAULT 0,
+        last_work INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (guild_id, user_id)
+      );
+      CREATE INDEX idx_economy_rank ON economy(guild_id, balance DESC);
+      CREATE TABLE backups (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        data TEXT NOT NULL,
+        size INTEGER NOT NULL,
+        created_by TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_backups_guild ON backups(guild_id);
+    `,
+  },
 ];

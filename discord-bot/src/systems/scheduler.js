@@ -47,6 +47,11 @@ function start(client) {
   every(60_000, 'tempo em call', () => require('./voice').tick(require('../bot/registry').all().flatMap((c) => [...c.guilds.cache.values()].filter((g) => require('../bot/registry').isHandler(c, g.id)))));
   every(10 * 60_000, 'canais contadores', () => require('./counters').tick(handledGuilds()));
   every(10 * 60_000, 'calls temporárias', () => require('./tempVoice').sweep(handledGuilds()));
+  const findGuild = (id) => require('../bot/registry').findGuild(id);
+  every(5 * 60_000, 'YouTube', () => require('./feeds').tick(findGuild, 'youtube'));
+  every(2 * 60_000, 'Twitch', () => require('./feeds').tick(findGuild, 'twitch'));
+  every(5 * 60_000, 'aniversários', () => require('./birthdays').tick(handledGuilds(), findGuild));
+  every(20_000, 'lembretes', () => require('./reminders').tick(findGuild, client));
   every(20_000, 'mensagens automáticas', () => autoMessages.processDue((id) => require('../bot/registry').findGuild(id)));
   every(6 * 3600_000, 'limpeza', () => {
     const days = config.storage.logRetentionDays;

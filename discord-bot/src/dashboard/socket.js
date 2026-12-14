@@ -27,6 +27,7 @@ function moduleForEvent(event) {
     protection: 'protection',
     level: 'levels',
     giveaway: 'giveaways',
+    backup: 'backups',
     announcement: 'announcements',
     temprole: 'roles',
   }[prefix] || null;

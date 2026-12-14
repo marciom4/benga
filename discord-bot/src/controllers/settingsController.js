@@ -25,6 +25,9 @@ const MODULE_ACCESS = {
   tempVoice: 'voice',
   counters: 'voice',
   invites: 'activity',
+  starboard: 'community',
+  birthdays: 'community',
+  economy: 'community',
 };
 
 function getAll(req, res) {

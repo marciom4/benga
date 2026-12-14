@@ -68,6 +68,11 @@ const config = {
     apiKey: (process.env.ANTHROPIC_API_KEY || '').trim(),
     model: (process.env.AI_MODEL || 'claude-opus-5-5').trim(),
   },
+  twitch: {
+    // Opcional: para avisar quando um canal da Twitch entra ao vivo (dev.twitch.tv/console).
+    clientId: (process.env.TWITCH_CLIENT_ID || '').trim(),
+    clientSecret: (process.env.TWITCH_CLIENT_SECRET || '').trim(),
+  },
   logLevel: process.env.LOG_LEVEL || 'info',
   isProduction: process.env.NODE_ENV === 'production',
 };
