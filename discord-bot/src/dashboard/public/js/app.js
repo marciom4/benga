@@ -87,6 +87,7 @@ function renderShell() {
           ${isOwner ? html`<a class="btn btn-ghost btn-sm" href="/dashboard/system" data-link title="Segurança">${ic('lock')}</a>` : ''}
           ${isClient ? '' : html`<a class="pill" href="/dashboard/status" data-link id="bot-pill"><span class="status-dot" id="bot-dot"></span><span class="lbl" id="bot-label">Conectando...</span></a>`}
         </header>
+        <div id="version-banner"></div>
         <main class="content" id="content"></main>
       </div>
     </div>`);
@@ -141,6 +142,14 @@ function updateBotPill(status) {
   if (!dot) return;
   dot.className = `status-dot ${status.online ? 'on' : 'off'}`;
   label.textContent = status.online ? `Online • ${status.ping}ms` : 'Offline';
+  const banner = $('#version-banner');
+  const mm = status.versionMismatch;
+  if (banner) {
+    banner.innerHTML = !mm ? '' : String(html`<div class="callout ${mm.panelOlder ? 'warning' : 'danger'}" style="margin:16px 24px 0">
+      <strong>${mm.panelOlder ? 'O painel (Render) está numa versão mais antiga que o bot.' : 'O bot na Discloud está desatualizado.'}</strong>
+      ${mm.panelOlder ? 'Faça "Manual Deploy → Deploy latest commit" no Render.' : 'Envie o zip novo para a Discloud. Até lá, páginas e funções novas (como FiveM, Whitelist e Bot na call) não aparecem ou dão erro.'}
+      <div class="small subtle" style="margin-top:4px">Bot: ${mm.bot} · Painel: ${mm.panel}</div></div>`);
+  }
   document.dispatchEvent(new CustomEvent('bot:status', { detail: status }));
 }
 

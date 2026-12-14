@@ -14,6 +14,7 @@ async function main() {
 
   database.init(config.storage.databasePath);
   logger.info(`Banco de dados: ${config.storage.databasePath}`);
+  logger.info(`Versão do código: ${require('./config/version').label}`);
 
   // ── MODE=panel: only the web panel; the bot connects to it through the bridge ──
   if (config.mode === 'panel') {

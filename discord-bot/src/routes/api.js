@@ -68,6 +68,10 @@ function createPanelRouter(bridge) {
         : req.session?.admin ? { admin: req.session.admin }
         : req.session?.client ? { client: req.session.client } : {},
     });
+    const mm = bridge.mismatch();
+    if (result.status === 404 && mm && !mm.panelOlder && /Rota não encontrada/.test(Buffer.from(result.body || []).toString('utf8'))) {
+      return res.status(409).json({ error: `O bot na Discloud está numa versão antiga (${mm.bot}) e o painel na nova (${mm.panel}). Envie o zip novo para a Discloud: esta função só funciona com os dois atualizados.` });
+    }
     res.status(result.status || 502);
     for (const [k, v] of Object.entries(result.headers || {})) res.set(k, v);
     res.send(Buffer.from(result.body || []));
@@ -108,7 +112,10 @@ function createPanelRouter(bridge) {
   router.post('/auth/logout', h(auth.logout));
   router.get('/bot/status', h(async (req, res) => {
     if (!bridge.connected()) return res.json({ ...bridge.status(), tickets: 0, totals: {}, series: [] });
-    return forward(req, res);
+    const result = await bridge.request({ method: 'GET', url: '/bot/status', ip: req.ip, session: req.session?.user ? { user: req.session.user, guilds: req.session.guilds || [] } : req.session?.admin ? { admin: req.session.admin } : req.session?.client ? { client: req.session.client } : {} });
+    let data = {};
+    try { data = JSON.parse(Buffer.from(result.body || []).toString('utf8') || '{}'); } catch { /* resposta inválida */ }
+    res.status(result.status || 502).json({ ...data, versionMismatch: bridge.mismatch() });
   }));
   router.post('/guilds/refresh', h(async (req, res) => {
     if (req.session.admin || req.session.client) return forward(req, res, { method: 'GET', url: '/guilds' });

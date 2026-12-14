@@ -1,5 +1,7 @@
 'use strict';
 
+const version = require('../config/version');
+
 const config = require('../config');
 const stats = require('../services/statsService');
 const ticketsRepo = require('../database/repositories/tickets');
@@ -22,6 +24,7 @@ function botStatus(client) {
     tag: client.user?.tag || null,
     avatar: client.user?.displayAvatarURL({ size: 128 }) || null,
     memory: Math.round(process.memoryUsage().rss / 1024 / 1024),
+    code: { schema: version.schema, build: version.build },
   };
 }
 

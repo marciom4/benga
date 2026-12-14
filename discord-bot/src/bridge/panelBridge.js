@@ -19,6 +19,15 @@ const safeEqual = (a, b) => {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 };
 
+const version = require('../config/version');
+
+/** O bot (Discloud) está com um código diferente do painel (Render)? */
+function mismatch(code) {
+  if (!code) return { bot: 'antiga (sem número)', panel: version.label, botOlder: true };
+  if (code.build === version.build) return null;
+  return { bot: `v${code.schema} (${code.build})`, panel: version.label, botOlder: code.schema < version.schema, panelOlder: code.schema > version.schema };
+}
+
 function createPanelBridge() {
   let botSocket = null;
   let lastStatus = OFFLINE_STATUS;
@@ -36,7 +45,7 @@ function createPanelBridge() {
       logger.info('Bot conectado ao painel pela ponte.');
       socket.on('status', (status) => {
         if (status && typeof status === 'object') {
-          lastStatus = { ...status, bridge: 'connected' };
+          lastStatus = { ...status, bridge: 'connected', versionMismatch: mismatch(status.code) };
           bus.emit('bot:status');
         }
       });
@@ -82,7 +91,7 @@ function createPanelBridge() {
     }
   }
 
-  return { attach, request, access, isOwner, connected, status: () => lastStatus };
+  return { attach, request, access, isOwner, connected, status: () => lastStatus, mismatch: () => (connected() ? lastStatus.versionMismatch || null : null) };
 }
 
 module.exports = { createPanelBridge, OFFLINE_STATUS };
