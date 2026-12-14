@@ -27,7 +27,9 @@ export async function render(root, ctx) {
       <div class="card stat"><div class="stat-icon">${ic('server')}</div><div class="label">Servidores</div><div class="value">${fmtNumber(all.reduce((n, b) => n + b.guilds, 0))}</div></div>
       <div class="card stat"><div class="stat-icon warning">${ic('layers')}</div><div class="label">Memória do processo</div><div class="value">${fmtNumber(data.memory)} MB</div><div class="hint">Cada bot extra usa uns 20–40 MB</div></div>
     </div>
-    <div class="card"><div class="card-body" id="list"></div></div>`);
+    <div class="card"><div class="card-body" id="list"></div></div>
+    <div class="callout" style="margin-top:16px">${ic('key')} <strong>Para não colar os tokens de novo a cada atualização:</strong> coloque no <span class="kbd">.env</span> do bot (o da Discloud) a linha
+      <span class="kbd">EXTRA_BOT_TOKENS=token1,token2</span>, com os tokens dos bots extras separados por vírgula. O .env vai junto em toda atualização, então os bots voltam sozinhos.</div>`);
 
   const list = $('#list', root);
   if (!all.length) list.innerHTML = String(emptyState('Nenhum bot conectado.', 'bot'));

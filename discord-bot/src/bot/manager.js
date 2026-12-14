@@ -115,7 +115,33 @@ async function stop(id) {
 }
 
 /** Liga, no início, todos os bots extras ativos. */
+/**
+ * Tokens fixos no .env (EXTRA_BOT_TOKENS=token1,token2): o .env vai junto em toda atualização,
+ * então esses bots voltam sozinhos mesmo se a pasta data/ for trocada por uma cópia antiga.
+ */
+async function importEnvTokens() {
+  const tokens = String(process.env.EXTRA_BOT_TOKENS || '').split(/[\s,;]+/).map((t) => t.trim().replace(/^Bot\s+/i, '')).filter(Boolean);
+  for (const token of tokens) {
+    try {
+      const info = await inspectToken(token);
+      if (info.appId === config.discord.clientId) continue;
+      const row = repo.findByApp(info.appId);
+      if (!row) {
+        if (repo.count() >= MAX_EXTRA_BOTS) { logger.warn(`EXTRA_BOT_TOKENS: limite de ${MAX_EXTRA_BOTS} bots extras atingido.`); break; }
+        repo.create({ app_id: info.appId, name: info.name, avatar: info.avatar, token: encrypt(token), created_by: 'env' });
+        logger.info(`Bot extra "${info.name}" adicionado pelo .env (EXTRA_BOT_TOKENS).`);
+      } else if (decrypt(row.token) !== token) {
+        repo.update(row.id, { token: encrypt(token), last_error: null, name: info.name, avatar: info.avatar });
+        logger.info(`Token do bot extra "${info.name}" atualizado pelo .env (EXTRA_BOT_TOKENS).`);
+      }
+    } catch (err) {
+      logger.warn(`EXTRA_BOT_TOKENS: um dos tokens não foi aceito (${err.message})`);
+    }
+  }
+}
+
 async function startAll() {
+  await importEnvTokens();
   const rows = repo.list().filter((r) => r.enabled);
   if (rows.length) logger.info(`Iniciando ${rows.length} bot(s) extra(s)...`);
   for (const row of rows) await start(row); // um de cada vez: evita limite de conexões do Discord
