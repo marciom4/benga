@@ -49,7 +49,7 @@ export async function render(root, ctx) {
 
     const modules = $('#modules', root);
     if (modules) {
-      modules.innerHTML = Object.entries(d.features).map(([k, on]) => String(html`<div class="list-item" style="padding:8px 0"><span>${FEATURE_LABEL[k] || k}</span><span class="badge ${on ? 'success' : ''}" style="margin-left:auto">${on ? 'Ativo' : 'Inativo'}</span></div>`)).join('');
+      modules.innerHTML = Object.entries(d.features).map(([k, on]) => String(html`<div class="list-item" style="padding:8px 0"><span>${ctx.guild?.meta?.featureModules?.[k] || FEATURE_LABEL[k] || k}</span><span class="badge ${on ? 'success' : ''}" style="margin-left:auto">${on ? 'Ativo' : 'Inativo'}</span></div>`)).join('');
     }
     const feed = $('#feed', root);
     if (d.recentLogs?.length) {
