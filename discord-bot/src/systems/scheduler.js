@@ -35,6 +35,8 @@ function start(client) {
   every(15_000, 'mensagens agendadas', () => messages.processScheduled(client));
   every(30_000, 'cargos temporários', () => roles.processExpired(client));
   every(30_000, 'ausências', () => absences.processDue(client));
+  every(30_000, 'anti-raid', () => require('./antiraid').sweep((id) => require('../bot/registry').findGuild(id)));
+  every(60_000, 'verificação', () => require('./verification').sweep(require('../bot/registry').all().flatMap((c) => [...c.guilds.cache.values()].filter((g) => require('../bot/registry').isHandler(c, g.id)))));
   every(20_000, 'mensagens automáticas', () => autoMessages.processDue((id) => require('../bot/registry').findGuild(id)));
   every(6 * 3600_000, 'limpeza', () => {
     const days = config.storage.logRetentionDays;

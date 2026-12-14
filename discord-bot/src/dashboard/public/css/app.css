@@ -447,3 +447,19 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .progress > div { height: 100%; background: linear-gradient(90deg, var(--primary-2), var(--primary)); border-radius: inherit; transition: width .3s; }
 .steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 13.5px; color: var(--text-2); }
 .steps strong { color: var(--text); }
+
+/* ── Proteção ── */
+.callout.success { border-color: rgba(34, 197, 94, .35); background: rgba(34, 197, 94, .08); color: var(--text); }
+.callout.danger { border-color: rgba(239, 68, 68, .4); background: rgba(239, 68, 68, .08); color: var(--text); }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checklist li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.checklist li svg { width: 16px; height: 16px; flex: none; }
+.checklist li.ok svg { color: var(--success, #22c55e); }
+.checklist li.bad { color: var(--danger, #ef4444); }
+.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2, #a1a1aa); margin-bottom: 10px; }
+.rules { display: grid; gap: 12px; }
+.rule { border: 1px solid var(--border); border-radius: 12px; padding: 4px 16px; transition: border-color .15s; }
+.rule.on { border-color: rgba(34, 197, 94, .35); }
+.rule .rule-head .toggle-row { border: 0; padding: 10px 0; }
+.rule .rule-body { padding: 0 0 14px; display: none; }
+.rule.on .rule-body { display: grid; }

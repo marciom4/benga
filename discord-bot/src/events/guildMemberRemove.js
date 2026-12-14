@@ -16,6 +16,7 @@ module.exports = {
     stats.increment(guild.id, 'leaves');
     bus.realtime(guild.id, 'member:leave', { user: member.user.username, memberCount: guild.memberCount });
 
+    require('../systems/antinuke').record(guild, 'kick', member.id, member.user.username).catch(() => null);
     // Detect kicks performed directly in Discord (not via the bot).
     if (guild.members.me.permissions.has(PermissionFlagsBits.ViewAuditLog)) {
       const audit = await guild.fetchAuditLogs({ type: AuditLogEvent.MemberKick, limit: 5 }).catch(() => null);

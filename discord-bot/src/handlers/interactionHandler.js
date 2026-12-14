@@ -49,6 +49,10 @@ const routes = {
   'sg:down': (i, id) => suggestions.handleVote(i, id, 'down'),
   'sg:decide': (i, id, status) => suggestions.handleDecideButton(i, id, status),
   'sg:decideform': (i, id, status) => suggestions.handleDecideSubmit(i, id, status),
+  // Verificação (captcha)
+  'vf:start': (i) => require('../systems/verification').handleStart(i),
+  'vf:answer': (i) => require('../systems/verification').handleAnswerButton(i),
+  'vf:submit': (i) => require('../systems/verification').handleSubmit(i),
   // Role panels
   'rp:sel': (i, panelId) => roles.handleSelect(i, panelId),
 };

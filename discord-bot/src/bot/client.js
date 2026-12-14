@@ -19,6 +19,9 @@ function createClient({ id = 'main' } = {}) {
       GatewayIntentBits.MessageContent, // privileged — needed for message logs and prefix commands
       GatewayIntentBits.GuildMessageReactions,
       GatewayIntentBits.DirectMessages,
+      GatewayIntentBits.GuildWebhooks,
+      GatewayIntentBits.GuildInvites,
+      GatewayIntentBits.GuildVoiceStates,
     ],
     partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.GuildMember, Partials.User],
     // Small caches keep memory low (hosts like Discloud's free plan have ~100 MB).

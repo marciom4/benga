@@ -24,6 +24,7 @@ function moduleForEvent(event) {
     scheduled: 'messages',
     auto: 'messages',
     ai: 'ai',
+    protection: 'protection',
     announcement: 'announcements',
     temprole: 'roles',
   }[prefix] || null;

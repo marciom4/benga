@@ -527,4 +527,11 @@ module.exports = [
       );
     `,
   },
+  {
+    version: 8,
+    name: 'protection',
+    sql: `
+      ALTER TABLE stats_daily ADD COLUMN automod INTEGER NOT NULL DEFAULT 0;
+    `,
+  },
 ];

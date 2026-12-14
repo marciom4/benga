@@ -7,6 +7,7 @@ const { t } = require('../utils/i18n');
 module.exports = {
   name: Events.ChannelCreate,
   async execute(channel) {
+    if (channel.guild) require('../systems/antinuke').record(channel.guild, 'channelCreate', channel.id, `#${channel.name}`).catch(() => null);
     if (!channel.guild) return;
     let executor = null;
     if (channel.guild.members.me.permissions.has(PermissionFlagsBits.ViewAuditLog)) {

@@ -10,6 +10,7 @@ module.exports = {
   async execute(channel) {
     if (!channel.guild) return;
     await tickets.onChannelDeleted(channel);
+    require('../systems/antinuke').record(channel.guild, 'channelDelete', channel.id, `#${channel.name}`).catch(() => null);
     let executor = null;
     if (channel.guild.members.me.permissions.has(PermissionFlagsBits.ViewAuditLog)) {
       const audit = await channel.guild.fetchAuditLogs({ type: AuditLogEvent.ChannelDelete, limit: 3 }).catch(() => null);

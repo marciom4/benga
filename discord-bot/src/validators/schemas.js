@@ -147,6 +147,61 @@ const settings = {
   }).superRefine((d, ctx) => {
     if (d.analyzeEnabled && !d.alertChannel) ctx.addIssue({ code: 'custom', path: ['alertChannel'], message: 'Escolha o canal de alertas para ligar a análise de mensagens.' });
   }),
+  automod: (() => {
+    const action = z.enum(['delete', 'warn', 'timeout', 'kick', 'ban']);
+    const rule = (extra = {}) => z.object({ enabled: z.boolean(), action, ...extra });
+    return z.object({
+      ignoredRoles: snowflakeList(),
+      ignoredChannels: snowflakeList(100),
+      timeoutMinutes: z.number().int().min(1).max(40320),
+      notifyUser: z.boolean(),
+      spam: rule({ messages: z.number().int().min(3).max(30), seconds: z.number().int().min(2).max(60) }),
+      duplicates: rule({ count: z.number().int().min(2).max(20) }),
+      invites: rule(),
+      links: rule({ allowed: z.array(z.string().trim().toLowerCase().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, 'Domínio inválido (ex.: youtube.com)')).max(100).default([]) }),
+      words: rule({ list: z.array(z.string().trim().min(1).max(60)).max(500).default([]) }),
+      caps: rule({ percent: z.number().int().min(30).max(100), minLength: z.number().int().min(4).max(500) }),
+      mentions: rule({ max: z.number().int().min(1).max(50) }),
+      emojis: rule({ max: z.number().int().min(1).max(100) }),
+    });
+  })(),
+  antiraid: z.object({
+    alertChannel: nullableSnowflake,
+    alertRoles: snowflakeList(10),
+    joinLimit: z.number().int().min(3).max(200),
+    joinSeconds: z.number().int().min(3).max(600),
+    raidAction: z.enum(['none', 'timeout', 'kick', 'ban']),
+    raidMinutes: z.number().int().min(1).max(1440),
+    lockChannels: z.boolean(),
+    minAccountAgeDays: z.number().int().min(0).max(365),
+    youngAccountAction: z.enum(['timeout', 'kick', 'ban']),
+    noAvatarAction: z.enum(['none', 'timeout', 'kick']),
+  }),
+  antinuke: z.object({
+    alertChannel: nullableSnowflake,
+    whitelist: snowflakeList(50),
+    limit: z.number().int().min(1).max(50),
+    seconds: z.number().int().min(3).max(600),
+    punishment: z.enum(['strip', 'kick', 'ban']),
+    watchChannelDelete: z.boolean(),
+    watchRoleDelete: z.boolean(),
+    watchBans: z.boolean(),
+    watchKicks: z.boolean(),
+    watchChannelCreate: z.boolean(),
+    watchWebhooks: z.boolean(),
+    blockBots: z.boolean(),
+  }),
+  verification: z.object({
+    channel: nullableSnowflake,
+    panelMessageId: nullableSnowflake,
+    panel: messagePayload,
+    buttonLabel: z.string().min(1).max(80),
+    buttonEmoji: z.preprocess((v) => v ?? '', z.string().max(64)),
+    captcha: z.boolean(),
+    verifiedRoles: snowflakeList(10),
+    removeRoles: snowflakeList(10),
+    kickAfterMinutes: z.number().int().min(0).max(10080),
+  }),
   suggestions: z.object({
     channel: nullableSnowflake,
     panelChannel: nullableSnowflake,

@@ -16,6 +16,10 @@ const MODULE_ACCESS = {
   registration: 'registration',
   suggestions: 'suggestions',
   ai: 'ai',
+  automod: 'protection',
+  antiraid: 'protection',
+  antinuke: 'protection',
+  verification: 'protection',
 };
 
 function getAll(req, res) {

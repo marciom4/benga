@@ -15,12 +15,16 @@ module.exports = {
   async execute(member) {
     const { guild } = member;
     stats.increment(guild.id, 'joins');
+    // Proteção primeiro: bot não autorizado (anti-nuke) e raid/conta nova (anti-raid).
+    const blocked = member.user.bot
+      ? await require('../systems/antinuke').onBotJoin(member).catch(() => false)
+      : await require('../systems/antiraid').onJoin(member).catch(() => false);
     bus.realtime(guild.id, 'member:join', { user: member.user.username, memberCount: guild.memberCount });
     const accountAgeDays = Math.floor((Date.now() - member.user.createdTimestamp) / 86_400_000);
     await Promise.allSettled([
-      roles.onMemberJoin(member),
-      registration.onMemberJoin(member),
-      welcome.onJoin(member),
+      blocked ? null : roles.onMemberJoin(member),
+      blocked ? null : registration.onMemberJoin(member),
+      blocked ? null : welcome.onJoin(member),
       logs.log(guild, 'memberJoin', {
         title: t(guild.id, 'logs.memberJoin'),
         actorId: member.id,

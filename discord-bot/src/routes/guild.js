@@ -18,6 +18,7 @@ const roles = require('../controllers/rolesController');
 const suggestions = require('../controllers/suggestionsController');
 const permissions = require('../controllers/permissionsController');
 const aiCtl = require('../controllers/aiController');
+const protection = require('../controllers/protectionController');
 
 // Mounted at /api/guilds/:guildId (after loadGuild).
 const router = express.Router({ mergeParams: true });
@@ -54,6 +55,13 @@ router.delete('/ticket-categories/:categoryId', mod('tickets'), h(tickets.delete
 router.get('/ai/stats', mod('ai'), h(aiCtl.stats));
 router.get('/ai/events', mod('ai'), h(aiCtl.events));
 router.post('/ai/test', mod('ai'), actionLimiter, h(aiCtl.test));
+
+// Proteção (automod, anti-raid, anti-nuke, verificação)
+router.get('/protection/status', mod('protection'), h(protection.status));
+router.get('/protection/events', mod('protection'), h(protection.events));
+router.post('/protection/raid/stop', mod('protection'), actionLimiter, h(protection.stopRaid));
+router.post('/protection/automod/test', mod('protection'), h(protection.testAutomod));
+router.post('/protection/verification/publish', mod('protection'), actionLimiter, h(protection.publishVerification));
 
 // Message center
 router.post('/messages/send', mod('messages'), actionLimiter, h(messages.send));

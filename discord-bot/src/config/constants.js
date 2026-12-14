@@ -14,6 +14,7 @@ const DASHBOARD_MODULES = {
   roles: 'Cargos',
   suggestions: 'Sugestões',
   ai: 'Inteligência artificial',
+  protection: 'Proteção',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -32,6 +33,10 @@ const FEATURE_MODULES = {
   tempRoles: 'Cargos temporários',
   prefixCommands: 'Comandos por prefixo',
   ai: 'Inteligência artificial',
+  automod: 'Automod',
+  antiraid: 'Anti-raid',
+  antinuke: 'Anti-nuke',
+  verification: 'Verificação (captcha)',
 };
 
 /** Log event types that can be routed to channels. */
@@ -53,6 +58,7 @@ const LOG_TYPES = {
   forms: 'Formulários',
   suggestions: 'Sugestões',
   admin: 'Alterações administrativas',
+  protection: 'Automod e proteção',
 };
 
 const LANGUAGES = { 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)' };
@@ -108,6 +114,10 @@ const DEFAULT_SETTINGS = {
     tempRoles: true,
     prefixCommands: false,
     ai: false,
+    automod: false,
+    antiraid: false,
+    antinuke: false,
+    verification: false,
   },
   welcome: {
     joinChannel: null,
@@ -198,6 +208,58 @@ const DEFAULT_SETTINGS = {
     // Limites
     dailyLimit: 200,
     userCooldownSeconds: 20,
+  },
+  // Automod: cada filtro tem uma ação: delete | warn | timeout | kick | ban (todas apagam a mensagem).
+  automod: {
+    ignoredRoles: [],
+    ignoredChannels: [],
+    timeoutMinutes: 10,
+    notifyUser: true,
+    spam: { enabled: true, messages: 6, seconds: 5, action: 'timeout' },
+    duplicates: { enabled: true, count: 4, action: 'delete' },
+    invites: { enabled: true, action: 'delete' },
+    links: { enabled: false, allowed: ['youtube.com', 'youtu.be', 'tenor.com', 'giphy.com'], action: 'delete' },
+    words: { enabled: false, list: [], action: 'delete' },
+    caps: { enabled: false, percent: 70, minLength: 12, action: 'delete' },
+    mentions: { enabled: true, max: 5, action: 'timeout' },
+    emojis: { enabled: false, max: 12, action: 'delete' },
+  },
+  antiraid: {
+    alertChannel: null,
+    alertRoles: [],
+    joinLimit: 10,
+    joinSeconds: 15,
+    raidAction: 'timeout', // o que fazer com quem entra durante o modo raid: timeout | kick | ban | none
+    raidMinutes: 10,
+    lockChannels: false,
+    minAccountAgeDays: 0,
+    youngAccountAction: 'kick', // kick | timeout | ban
+    noAvatarAction: 'none', // none | kick | timeout
+  },
+  antinuke: {
+    alertChannel: null,
+    whitelist: [],
+    limit: 3,
+    seconds: 10,
+    punishment: 'strip', // strip (tira os cargos) | kick | ban
+    watchChannelDelete: true,
+    watchRoleDelete: true,
+    watchBans: true,
+    watchKicks: true,
+    watchChannelCreate: false,
+    watchWebhooks: true,
+    blockBots: true,
+  },
+  verification: {
+    channel: null,
+    panelMessageId: null,
+    panel: defaultEmbed('Verificação', 'Para ter acesso ao servidor, clique em **Verificar** e digite o código da imagem.'),
+    buttonLabel: 'Verificar',
+    buttonEmoji: '✅',
+    captcha: true,
+    verifiedRoles: [],
+    removeRoles: [],
+    kickAfterMinutes: 0,
   },
 };
 

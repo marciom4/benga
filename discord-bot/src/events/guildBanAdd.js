@@ -7,6 +7,7 @@ module.exports = {
   name: Events.GuildBanAdd,
   async execute(ban) {
     const { guild, user } = ban;
+    require('../systems/antinuke').record(guild, 'ban', user.id, user.username).catch(() => null);
     if (!guild.members.me.permissions.has(PermissionFlagsBits.ViewAuditLog)) return;
     // Small delay so the audit log entry exists.
     await new Promise((r) => setTimeout(r, 1500));

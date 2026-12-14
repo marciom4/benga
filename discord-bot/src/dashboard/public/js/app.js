@@ -17,6 +17,7 @@ const PAGES = {
   set: { title: 'Set', module: 'forms', icon: 'idcard', load: () => import('./pages/sets.js') },
   suggestions: { title: 'Sugestões', module: 'suggestions', icon: 'bulb', load: () => import('./pages/suggestions.js') },
   moderation: { title: 'Moderação', module: 'moderation', icon: 'shield', load: () => import('./pages/moderation.js') },
+  protection: { title: 'Proteção', module: 'protection', icon: 'lock', load: () => import('./pages/protection.js') },
   roles: { title: 'Cargos', module: 'roles', icon: 'tag', load: () => import('./pages/roles.js') },
   messages: { title: 'Central de mensagens', module: 'messages', icon: 'message', load: () => import('./pages/messages.js') },
   ai: { title: 'Inteligência artificial', module: 'ai', icon: 'bot', load: () => import('./pages/ai.js') },
@@ -29,7 +30,7 @@ const PAGES = {
 
 const NAV = [
   ['Geral', ['overview', 'settings']],
-  ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'roles']],
+  ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles']],
   ['Comunicação', ['messages', 'auto-messages', 'announcements', 'ai']],
   ['Administração', ['logs', 'audit', 'permissions']],
 ];
