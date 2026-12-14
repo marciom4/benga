@@ -62,6 +62,20 @@ const messagePayload = z.object({
 });
 
 // ───────────────────────── Settings per module ─────────────────────────
+/** Pergunta da whitelist: texto livre ou escolha (com a resposta certa opcional, para a nota). */
+const whitelistQuestion = z.object({
+  type: z.enum(['text', 'choice']),
+  text: z.string().trim().min(3, 'Escreva a pergunta').max(300),
+  paragraph: z.boolean().default(false),
+  minLength: z.number().int().min(0).max(1000).default(0),
+  options: z.array(z.string().trim().min(1).max(100)).max(25).default([]),
+  correct: z.number().int().min(0).max(24).nullable().default(null),
+}).superRefine((q, ctx) => {
+  if (q.type !== 'choice') return;
+  if (q.options.length < 2) ctx.addIssue({ code: 'custom', path: ['options'], message: `A pergunta "${q.text.slice(0, 40)}" precisa de pelo menos 2 opções.` });
+  if (q.correct !== null && q.correct >= q.options.length) ctx.addIssue({ code: 'custom', path: ['correct'], message: `Resposta certa inválida em "${q.text.slice(0, 40)}".` });
+});
+
 const settings = {
   general: z.object({
     prefix: z.string().min(1).max(5).regex(/^\S+$/, 'O prefixo não pode conter espaços'),
@@ -258,6 +272,55 @@ const settings = {
     emoji: z.string().min(1).max(64),
     dmWinners: z.boolean(),
     pingRole: nullableSnowflake,
+  }),
+  voiceStay: z.object({
+    channel: nullableSnowflake,
+  }),
+  whitelist: z.object({
+    panelChannel: nullableSnowflake,
+    panelMessageId: nullableSnowflake,
+    panel: messagePayload,
+    buttonLabel: z.string().trim().min(1).max(80),
+    buttonEmoji: z.preprocess((v) => v ?? '', z.string().max(64)),
+    reviewChannel: nullableSnowflake,
+    reviewerRoles: snowflakeList(10),
+    mentionReviewers: z.boolean(),
+    mode: z.enum(['review', 'auto', 'hybrid']),
+    minScore: z.number().int().min(0).max(100),
+    approvedRoles: snowflakeList(10),
+    removedRoles: snowflakeList(10),
+    dmResult: z.boolean(),
+    cooldownHours: z.number().int().min(0).max(720),
+    maxAttempts: z.number().int().min(0).max(50),
+    timeLimitMinutes: z.number().int().min(2).max(14),
+    askGameId: z.boolean(),
+    gameIdLabel: z.string().trim().min(1).max(100),
+    gameIdNumeric: z.boolean(),
+    questions: z.array(whitelistQuestion).max(25),
+  }).superRefine((v, ctx) => {
+    if (v.mode !== 'auto' && !v.questions.length && !v.askGameId) return;
+    if ((v.mode === 'auto' || v.mode === 'hybrid') && !v.questions.some((q) => q.type === 'choice' && q.correct !== null)) {
+      ctx.addIssue({ code: 'custom', path: ['mode'], message: 'Para aprovar ou reprovar sozinho, marque a resposta certa em pelo menos uma pergunta de escolha.' });
+    }
+  }),
+  fivem: z.object({
+    rename: z.boolean(),
+    nicknameFormat: z.string().trim().min(1).max(60).refine((v) => /\{(nome|name|id)\}/i.test(v), 'Use {nome} e/ou {id} no formato do apelido.'),
+    renameMode: z.enum(['always', 'first']),
+    linkedRoles: snowflakeList(10),
+    statusChannel: nullableSnowflake,
+    statusMessageId: nullableSnowflake,
+    serverName: z.string().trim().min(1).max(100),
+    description: z.preprocess((v) => v ?? '', z.string().max(1000)),
+    connect: z.preprocess((v) => v ?? '', z.string().trim().max(120)),
+    endpoint: z.preprocess((v) => v ?? '', z.string().trim().max(120).refine((v) => !v || /^[a-z0-9.-]+(:\d{2,5})?$/i.test(v), 'Use só IP:porta, ex.: 123.45.67.89:30120')),
+    restartTimes: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Horário inválido (use HH:mm)')).max(12),
+    image: z.preprocess((v) => v ?? '', z.string().trim().max(500).refine((v) => !v || /^https:\/\//.test(v), 'A imagem precisa ser um link https://')),
+    color: hexColor,
+    requireWhitelist: z.boolean(),
+    allowedRoles: snowflakeList(10),
+    deniedMessage: z.string().trim().min(1).max(300),
+    whitelistSync: z.boolean(),
   }),
   verification: z.object({
     channel: nullableSnowflake,

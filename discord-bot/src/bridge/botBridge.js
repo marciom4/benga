@@ -55,6 +55,7 @@ function createInternalApp(client, contexts, internalToken) {
       res.status(err.status || 500).json({ error: err.status ? err.message : 'Erro ao conferir o login.' });
     }
   }));
+  api.post('/fivem/:guildId/:action', h(require('../controllers/fivemController').publicApi));
   api.use(requireAuth);
   api.get('/bot/status', h(bot.status));
   api.get('/guilds', h(guilds.list));

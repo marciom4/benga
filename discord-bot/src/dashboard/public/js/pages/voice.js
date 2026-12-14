@@ -2,7 +2,7 @@ import { html, ic, $, $$, notify, withLoading, fmtRelative, emptyState, toggleRo
 import { pageHead, tabs, channelPicker, mount, moduleDisabledNotice } from '../components/common.js';
 
 export async function render(root, ctx) {
-  root.innerHTML = String(html`${pageHead('Voz e contadores', 'Calls temporárias criadas na hora e canais que mostram números do servidor no nome.')}
+  root.innerHTML = String(html`${pageHead('Voz e contadores', 'Calls temporárias, canais que mostram números do servidor no nome e o bot parado numa call.')}
     <div id="tabs"></div><div id="tab-body"></div>`);
   const body = $('#tab-body', root);
   const permWarn = (st, keys) => {
@@ -93,8 +93,39 @@ export async function render(root, ctx) {
     });
   }
 
-  const views = { rooms: roomsView, counters: countersView };
+  async function stayView() {
+    const st = await ctx.api.get(`${ctx.base}/voice/stay`);
+    const state = !st.enabled ? html`<span class="badge">Desligado</span>`
+      : st.ok ? html`<span class="badge success">Na call: ${st.connectedName}</span> ${st.muted && st.deafened ? html`<span class="badge">🔇 Mutado e surdo</span>` : ''}`
+      : st.problem ? html`<span class="badge danger">Não entrou</span>` : html`<span class="badge warning">Entrando…</span>`;
+    body.innerHTML = String(html`<div class="card"><div class="card-head"><div><h3>Bot na call</h3><p class="muted small">O bot fica parado na call escolhida, com o microfone e o áudio desligados. Não fala nem escuta nada. Se alguém tirar ou mover o bot, ele volta sozinho.</p></div><div>${state}</div></div><div class="card-body">
+        ${st.problem && st.enabled ? html`<div class="callout danger" style="margin-bottom:14px">Problema: ${st.problem}.</div>` : ''}
+        ${toggleRow('enabled', st.enabled, 'Deixar o bot na call', 'Desligue para o bot sair da call.')}
+        <div class="field" style="margin-top:14px"><label>Call</label><div id="stayChannel"></div><div class="help">O bot precisa ver a call e ter a permissão "Conectar" nela.</div></div>
+      </div><div class="modal-foot"><button class="btn btn-ghost" id="rejoin">${ic('refresh')} Entrar de novo agora</button><button class="btn btn-primary" id="save">${ic('save')} Salvar</button></div></div>`);
+    const pick = mount(body, '#stayChannel', await channelPicker(ctx, st.channelId, { kind: 'voice', placeholder: 'Escolha a call' }));
+    $('#save', body).addEventListener('click', async (e) => {
+      const enabled = $('[name=enabled]', body).checked;
+      const channel = pick.getValue() || null;
+      if (enabled && !channel) return notify.warning('Escolha a call em que o bot vai ficar.');
+      const ok = await withLoading(e.currentTarget, async () => {
+        await ctx.saveSettings('voiceStay', { channel });
+        if (enabled !== st.enabled) {
+          await ctx.saveSettings('modules', { voiceStay: enabled });
+          if (ctx.guild.features) ctx.guild.features.voiceStay = enabled;
+        }
+        return true;
+      }, { success: enabled ? 'Salvo. O bot vai entrar na call.' : 'Salvo. O bot vai sair da call.' });
+      if (ok) setTimeout(() => stayView().catch(() => {}), 2500);
+    });
+    $('#rejoin', body).addEventListener('click', async (e) => {
+      const r = await withLoading(e.currentTarget, () => ctx.api.post(`${ctx.base}/voice/stay/apply`, {}));
+      if (r) { notify.success(r.ok ? 'O bot está na call' : 'Pedido enviado ao Discord'); stayView(); }
+    });
+  }
+
+  const views = { rooms: roomsView, counters: countersView, stay: stayView };
   const show = (id) => views[id]().catch((err) => notify.error('Erro', err.message));
-  $('#tabs', root).replaceWith(tabs([{ id: 'rooms', label: 'Calls temporárias' }, { id: 'counters', label: 'Contadores' }], 'rooms', show));
+  $('#tabs', root).replaceWith(tabs([{ id: 'rooms', label: 'Calls temporárias' }, { id: 'counters', label: 'Contadores' }, { id: 'stay', label: 'Bot na call' }], 'rooms', show));
   await show('rooms');
 }

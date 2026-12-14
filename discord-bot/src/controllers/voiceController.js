@@ -53,4 +53,18 @@ async function createChannel(req, res) {
   res.status(201).json({ id: channel.id, name: channel.name });
 }
 
-module.exports = { status, refreshCounters, createChannel };
+async function stayStatus(req, res) {
+  res.json(require('../systems/voiceStay').status(req.guild));
+}
+
+/** Força o bot a (re)entrar agora na call escolhida. */
+async function stayApply(req, res) {
+  const voiceStay = require('../systems/voiceStay');
+  const r = voiceStay.ensure(req.guild, { force: true });
+  if (r.state === 'off') throw new HttpError(400, 'Ligue o módulo e escolha a call primeiro.');
+  if (r.state === 'error') throw new HttpError(400, `Não consegui entrar na call: ${r.problem}.`);
+  await new Promise((ok) => setTimeout(ok, 1500));
+  res.json(voiceStay.status(req.guild));
+}
+
+module.exports = { status, refreshCounters, createChannel, stayStatus, stayApply };

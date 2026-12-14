@@ -9,6 +9,7 @@ module.exports = {
   async execute(oldState, newState) {
     const guild = newState.guild || oldState.guild;
     const member = newState.member || oldState.member;
+    if (member?.id === guild.members.me?.id) require('../systems/voiceStay').onOwnVoiceState(oldState, newState);
     if (oldState.channelId === newState.channelId) return; // mudo, câmera etc.
     await tempVoice.onVoiceState(oldState, newState).catch(() => null);
     if (!member || member.user.bot) return;

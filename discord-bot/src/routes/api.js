@@ -4,7 +4,7 @@ const express = require('express');
 const { asyncHandler: h } = require('../utils/httpError');
 const { requireAuth, requireOwner } = require('../dashboard/middleware/auth');
 const { csrfProtection } = require('../dashboard/middleware/csrf');
-const { apiLimiter, clientLoginLimiter } = require('../dashboard/middleware/rateLimits');
+const { apiLimiter, clientLoginLimiter, fivemLimiter } = require('../dashboard/middleware/rateLimits');
 const { clientLogin } = require('../controllers/clientAuthController');
 const { loadGuild } = require('../dashboard/middleware/guildAccess');
 const auth = require('../controllers/authController');
@@ -22,6 +22,8 @@ function createApiRouter(client, bridge = null) {
   router.get('/public/stats', h(bot.publicStats));
   router.get('/public/leaderboard/:guildId', h(require('../controllers/levelsController').publicLeaderboard));
   router.post('/client-auth/login', clientLoginLimiter, h((req, res) => clientLogin(req, res, (body) => require('./botSide').verifyClientLogin(body))));
+  // Script da cidade (FiveM): autenticado pela chave no corpo do pedido.
+  router.post('/fivem/:guildId/:action', fivemLimiter, h(require('../controllers/fivemController').publicApi));
 
   // Authenticated
   router.use(requireAuth, csrfProtection);
@@ -90,6 +92,16 @@ function createPanelRouter(bridge) {
     return data.account;
   })));
   router.all(/^\/client-auth\//, (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
+  // Script da cidade (FiveM): repassado ao bot sem sessão; a chave vai no corpo e é conferida lá.
+  router.post('/fivem/:guildId/:action', fivemLimiter, h(async (req, res) => {
+    if (!/^\d{15,25}$/.test(req.params.guildId) || !/^[a-z]{1,20}$/.test(req.params.action)) return res.status(404).json({ error: 'Rota não encontrada.' });
+    if (!bridge.connected()) return res.status(503).json({ error: 'O bot está iniciando. Tente de novo em alguns segundos.' });
+    const result = await bridge.request({ method: 'POST', url: `/fivem/${req.params.guildId}/${req.params.action}`, body: req.body, ip: req.ip, session: {} });
+    res.status(result.status || 502);
+    for (const [k, v] of Object.entries(result.headers || {})) res.set(k, v);
+    res.send(Buffer.from(result.body || []));
+  }));
+  router.all(/^\/fivem\//, (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
 
   router.use(requireAuth, csrfProtection);
   router.get('/me', h(auth.me));

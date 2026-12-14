@@ -4,6 +4,9 @@ const messages = require('./messages');
 const roles = require('./roles');
 const absences = require('./absences');
 const autoMessages = require('./autoMessages');
+// Carregados já no início: reagem quando a configuração muda no painel (entrar na call, atualizar o status da cidade).
+require('./voiceStay');
+require('./fivem');
 const config = require('../config');
 const { eventLogs, security } = require('../database/repositories/logs');
 const { get } = require('../database');
@@ -47,6 +50,8 @@ function start(client) {
   every(60_000, 'tempo em call', () => require('./voice').tick(require('../bot/registry').all().flatMap((c) => [...c.guilds.cache.values()].filter((g) => require('../bot/registry').isHandler(c, g.id)))));
   every(10 * 60_000, 'canais contadores', () => require('./counters').tick(handledGuilds()));
   every(10 * 60_000, 'calls temporárias', () => require('./tempVoice').sweep(handledGuilds()));
+  every(2 * 60_000, 'bot na call', () => require('./voiceStay').sweep(handledGuilds()));
+  every(60_000, 'status FiveM', () => require('./fivem').sweep(handledGuilds()));
   const findGuild = (id) => require('../bot/registry').findGuild(id);
   every(5 * 60_000, 'YouTube', () => require('./feeds').tick(findGuild, 'youtube'));
   every(2 * 60_000, 'Twitch', () => require('./feeds').tick(findGuild, 'twitch'));

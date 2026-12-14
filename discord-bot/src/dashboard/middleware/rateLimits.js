@@ -21,6 +21,8 @@ const actionLimiter = rateLimit({
 });
 
 // Login da área de clientes: poucas tentativas por IP (além do bloqueio por conta).
+// Script da cidade: ~6 pedidos por minuto normalmente; folga para várias cidades no mesmo IP.
+const fivemLimiter = rateLimit({ ...base, windowMs: 60_000, limit: 240 });
 const clientLoginLimiter = rateLimit({ ...base, windowMs: 15 * 60_000, limit: 15 });
 
-module.exports = { apiLimiter, authLimiter, actionLimiter, clientLoginLimiter };
+module.exports = { apiLimiter, authLimiter, actionLimiter, clientLoginLimiter, fivemLimiter };

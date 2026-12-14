@@ -28,6 +28,9 @@ const MODULE_ACCESS = {
   starboard: 'community',
   birthdays: 'community',
   economy: 'community',
+  voiceStay: 'voice',
+  whitelist: 'whitelist',
+  fivem: 'fivem',
 };
 
 function getAll(req, res) {

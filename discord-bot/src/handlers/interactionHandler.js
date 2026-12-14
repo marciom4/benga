@@ -55,6 +55,15 @@ const routes = {
   'vf:start': (i) => require('../systems/verification').handleStart(i),
   'vf:answer': (i) => require('../systems/verification').handleAnswerButton(i),
   'vf:submit': (i) => require('../systems/verification').handleSubmit(i),
+  // Whitelist
+  'wl:start': (i) => require('../systems/whitelist').handleStart(i),
+  'wl:cancel': (i) => require('../systems/whitelist').handleCancel(i),
+  'wl:pick': (i, step) => require('../systems/whitelist').handlePick(i, step),
+  'wl:ask': (i, step) => require('../systems/whitelist').handleAsk(i, step),
+  'wl:text': (i, step) => require('../systems/whitelist').handleText(i, step),
+  'wl:approve': (i, id) => require('../systems/whitelist').handleApprove(i, id),
+  'wl:reject': (i, id) => require('../systems/whitelist').handleRejectButton(i, id),
+  'wl:rejectform': (i, id) => require('../systems/whitelist').handleRejectSubmit(i, id),
   // Role panels
   'rp:sel': (i, panelId) => roles.handleSelect(i, panelId),
 };

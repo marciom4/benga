@@ -19,6 +19,8 @@ const PAGES = {
   moderation: { title: 'Moderação', module: 'moderation', icon: 'shield', load: () => import('./pages/moderation.js') },
   levels: { title: 'Níveis', module: 'levels', icon: 'star', load: () => import('./pages/levels.js') },
   giveaways: { title: 'Sorteios', module: 'giveaways', icon: 'gift', load: () => import('./pages/giveaways.js') },
+  whitelist: { title: 'Whitelist', module: 'whitelist', icon: 'checklist', load: () => import('./pages/whitelist.js') },
+  fivem: { title: 'FiveM (cidade)', module: 'fivem', icon: 'gamepad', load: () => import('./pages/fivem.js') },
   voice: { title: 'Voz e contadores', module: 'voice', icon: 'server', load: () => import('./pages/voice.js') },
   activity: { title: 'Atividade e convites', module: 'activity', icon: 'activity', load: () => import('./pages/activity.js') },
   'custom-commands': { title: 'Comandos personalizados', module: 'customCommands', icon: 'zap', load: () => import('./pages/customCommands.js') },
@@ -39,6 +41,7 @@ const PAGES = {
 const NAV = [
   ['Geral', ['overview', 'activity', 'settings']],
   ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles', 'levels', 'giveaways', 'voice', 'community', 'custom-commands']],
+  ['Cidade (FiveM)', ['whitelist', 'fivem']],
   ['Comunicação', ['messages', 'auto-messages', 'announcements', 'notifications', 'ai']],
   ['Administração', ['logs', 'audit', 'backups', 'permissions']],
 ];

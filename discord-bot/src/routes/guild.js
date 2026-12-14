@@ -22,6 +22,8 @@ const protection = require('../controllers/protectionController');
 const levelsCtl = require('../controllers/levelsController');
 const giveawaysCtl = require('../controllers/giveawaysController');
 const voiceCtl = require('../controllers/voiceController');
+const whitelistCtl = require('../controllers/whitelistController');
+const fivemCtl = require('../controllers/fivemController');
 const activityCtl = require('../controllers/activityController');
 const communityCtl = require('../controllers/communityController');
 
@@ -80,6 +82,19 @@ router.post('/giveaways/:giveawayId/cancel', mod('giveaways'), actionLimiter, h(
 router.get('/voice/status', mod('voice'), h(voiceCtl.status));
 router.post('/voice/counters/refresh', mod('voice'), actionLimiter, h(voiceCtl.refreshCounters));
 router.post('/voice/channels', mod('voice'), actionLimiter, h(voiceCtl.createChannel));
+router.get('/voice/stay', mod('voice'), h(voiceCtl.stayStatus));
+router.get('/whitelist/status', mod('whitelist'), h(whitelistCtl.status));
+router.get('/whitelist/responses', mod('whitelist'), h(whitelistCtl.list));
+router.post('/whitelist/responses/:responseId/decide', mod('whitelist'), actionLimiter, h(whitelistCtl.decide));
+router.post('/whitelist/publish', mod('whitelist'), actionLimiter, h(whitelistCtl.publish));
+router.get('/fivem', mod('fivem'), h(fivemCtl.overview));
+router.get('/fivem/token', mod('fivem'), requireFull, h(fivemCtl.token));
+router.post('/fivem/token', mod('fivem'), requireFull, actionLimiter, h(fivemCtl.regenerate));
+router.get('/fivem/script', mod('fivem'), requireFull, h(fivemCtl.download));
+router.get('/fivem/links', mod('fivem'), h(fivemCtl.listLinks));
+router.delete('/fivem/links/:discordId', mod('fivem'), requireFull, h(fivemCtl.removeLink));
+router.post('/fivem/status/publish', mod('fivem'), actionLimiter, h(fivemCtl.publishStatus));
+router.post('/voice/stay/apply', mod('voice'), actionLimiter, h(voiceCtl.stayApply));
 router.get('/activity/summary', mod('activity'), h(activityCtl.summary));
 router.get('/activity/voice', mod('activity'), h(activityCtl.voice));
 router.get('/activity/invites', mod('activity'), h(activityCtl.invites));

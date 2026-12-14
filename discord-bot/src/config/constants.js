@@ -23,6 +23,8 @@ const DASHBOARD_MODULES = {
   notifications: 'Notificações (YouTube/Twitch)',
   community: 'Comunidade (destaques, aniversários, economia)',
   backups: 'Backup do servidor',
+  whitelist: 'Whitelist',
+  fivem: 'FiveM (cidade)',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -56,6 +58,9 @@ const FEATURE_MODULES = {
   birthdays: 'Aniversários',
   economy: 'Economia',
   reminders: 'Lembretes',
+  voiceStay: 'Bot parado na call',
+  whitelist: 'Whitelist',
+  fivem: 'Integração FiveM',
 };
 
 /** Log event types that can be routed to channels. */
@@ -80,6 +85,8 @@ const LOG_TYPES = {
   protection: 'Automod e proteção',
   voice: 'Entradas e saídas de call',
   invites: 'Convites',
+  whitelist: 'Whitelist',
+  fivem: 'FiveM (cidade)',
 };
 
 const LANGUAGES = { 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)' };
@@ -150,6 +157,9 @@ const DEFAULT_SETTINGS = {
     birthdays: false,
     economy: false,
     reminders: true,
+    voiceStay: false,
+    whitelist: false,
+    fivem: false,
   },
   welcome: {
     joinChannel: null,
@@ -338,6 +348,50 @@ const DEFAULT_SETTINGS = {
     emoji: '🎉',
     dmWinners: true,
     pingRole: null,
+  },
+  voiceStay: {
+    channel: null,
+  },
+  whitelist: {
+    panelChannel: null,
+    panelMessageId: null,
+    panel: defaultEmbed('Whitelist', 'Quer jogar na cidade? Clique em **Fazer whitelist** e responda as perguntas com atenção.'),
+    buttonLabel: 'Fazer whitelist',
+    buttonEmoji: '📝',
+    reviewChannel: null,
+    reviewerRoles: [],
+    mentionReviewers: false,
+    mode: 'review',
+    minScore: 70,
+    approvedRoles: [],
+    removedRoles: [],
+    dmResult: true,
+    cooldownHours: 24,
+    maxAttempts: 0,
+    timeLimitMinutes: 14,
+    askGameId: true,
+    gameIdLabel: 'Qual é o seu ID na cidade?',
+    gameIdNumeric: true,
+    questions: [],
+  },
+  fivem: {
+    rename: true,
+    nicknameFormat: '{id} | {nome}',
+    renameMode: 'always',
+    linkedRoles: [],
+    statusChannel: null,
+    statusMessageId: null,
+    serverName: 'Minha Cidade',
+    description: '',
+    connect: '',
+    endpoint: '',
+    restartTimes: [],
+    image: '',
+    color: '#22c55e',
+    requireWhitelist: false,
+    allowedRoles: [],
+    deniedMessage: 'Você ainda não foi aprovado na whitelist. Faça a whitelist no nosso Discord.',
+    whitelistSync: true,
   },
   verification: {
     channel: null,

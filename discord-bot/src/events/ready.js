@@ -34,6 +34,7 @@ module.exports = {
       const mine = [...client.guilds.cache.values()].filter((g) => registry.isHandler(client, g.id));
       for (const g of mine) await require('../systems/invites').loadGuild(g).catch(() => null);
       await require('../systems/tempVoice').sweep(mine).catch(() => null);
+      require('../systems/voiceStay').sweep(mine);
     }, 5000).unref();
     if (isMain) {
       await registry.whenBooted();

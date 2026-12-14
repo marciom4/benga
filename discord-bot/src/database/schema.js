@@ -701,4 +701,59 @@ module.exports = [
       CREATE INDEX idx_backups_guild ON backups(guild_id);
     `,
   },
+  {
+    version: 12,
+    name: 'whitelist_fivem',
+    sql: `
+      CREATE TABLE whitelist_responses (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        game_id TEXT,
+        answers TEXT NOT NULL,
+        score INTEGER,
+        status TEXT NOT NULL,
+        reviewer_id TEXT,
+        reviewer_tag TEXT,
+        reason TEXT,
+        review_channel_id TEXT,
+        review_message_id TEXT,
+        created_at INTEGER NOT NULL,
+        decided_at INTEGER
+      );
+      CREATE INDEX idx_wl_guild ON whitelist_responses(guild_id, created_at DESC);
+      CREATE INDEX idx_wl_user ON whitelist_responses(guild_id, user_id, created_at DESC);
+      CREATE TABLE fivem_servers (
+        guild_id TEXT PRIMARY KEY,
+        token TEXT NOT NULL UNIQUE,
+        players INTEGER NOT NULL DEFAULT 0,
+        max_players INTEGER NOT NULL DEFAULT 0,
+        hostname TEXT,
+        resource_version TEXT,
+        last_seen INTEGER,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE fivem_links (
+        guild_id TEXT NOT NULL,
+        discord_id TEXT NOT NULL,
+        game_id TEXT NOT NULL,
+        name TEXT,
+        online INTEGER NOT NULL DEFAULT 0,
+        first_seen INTEGER NOT NULL,
+        last_seen INTEGER NOT NULL,
+        PRIMARY KEY (guild_id, discord_id)
+      );
+      CREATE INDEX idx_fivem_links_game ON fivem_links(guild_id, game_id);
+      CREATE TABLE fivem_actions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        type TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        done_at INTEGER
+      );
+      CREATE INDEX idx_fivem_actions_pending ON fivem_actions(guild_id, done_at);
+    `,
+  },
 ];
