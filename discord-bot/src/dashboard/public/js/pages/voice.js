@@ -24,7 +24,7 @@ export async function render(root, ctx) {
       </div><div class="modal-foot"><button class="btn btn-primary" id="save">${ic('save')} Salvar</button></div></div>
       <div class="card"><div class="card-head"><div><h3>Salas abertas agora</h3></div></div><div class="card-body">
         ${st.rooms.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Sala</th><th>Dono</th><th>Pessoas</th><th>Criada</th></tr></thead><tbody>
-          ${st.rooms.map((r) => html`<tr><td>🔊 ${r.name}</td><td>${r.owner || r.owner_id}</td><td>${r.members}</td><td>${fmtRelative(r.created_at)}</td></tr>`)}</tbody></table></div>`
+          ${st.rooms.map((r) => html`<tr><td>${r.name}</td><td>${r.owner || r.owner_id}</td><td>${r.members}</td><td>${fmtRelative(r.created_at)}</td></tr>`)}</tbody></table></div>`
         : emptyState('Nenhuma sala temporária aberta.', 'users')}</div></div>`);
     const pick = {
       hubChannels: mount(body, '#hubChannels', await channelPicker(ctx, s.hubChannels, { multiple: true, kind: 'voice', placeholder: 'Escolha canais de voz' })),
