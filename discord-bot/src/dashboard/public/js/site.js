@@ -34,6 +34,7 @@ if (nav) {
 
 // Ícones declarados no HTML: <span data-icon="shield"></span>
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
+for (const el of document.querySelectorAll('[data-icon-row]')) el.insertAdjacentHTML('afterbegin', icon(el.dataset.iconRow));
 
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();

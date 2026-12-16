@@ -11,15 +11,16 @@
 <body>
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="34" height="34"><span>{{BRAND}}</span></a>
+      <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="30" height="30"><span>{{BRAND}}</span></a>
       <nav class="links" aria-label="Seções"><a href="/">Início</a><a href="/vendas">Planos</a></nav>
       <div class="nav-cta"><a class="btn btn-ghost" href="/cliente">Área do cliente</a><a class="btn btn-primary" href="/dashboard">Painel</a></div>
     </div>
   </header>
 
-  <main class="section legal">
+  <main class="legal">
     <div class="wrap narrow">
-      <h1>Política de privacidade</h1>
+      <span class="label">LGPD</span>
+      <h1 style="margin-top:28px">Política de<br><em>privacidade</em></h1>
       <p class="muted">Última atualização: {{UPDATED}}</p>
 
       <p>Esta página explica quais dados pessoais o bot <strong>{{BRAND}}</strong> e o painel web tratam, para quê, por quanto tempo e como você pode exercer seus direitos previstos na Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).</p>
@@ -108,6 +109,7 @@
         <div><h4>Acesso</h4><nav><a href="/auth/login">Entrar com Discord</a><a href="/cliente">Área do cliente</a><a href="/dashboard">Painel</a></nav></div>
         <div><h4>Legal</h4><nav><a href="/privacidade">Privacidade</a></nav></div>
       </div>
+      <div class="footer-mark" aria-hidden="true">{{BRAND}}</div>
       <div class="footer-bottom"><span>© <span id="year"></span> <span>{{BRAND}}</span>. Todos os direitos reservados.</span><span>Não afiliado ao Discord Inc. nem à Cfx.re.</span></div>
     </div>
   </footer>

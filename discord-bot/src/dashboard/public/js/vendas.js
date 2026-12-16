@@ -22,7 +22,7 @@ function render(p) {
   const mainUrl = safeUrl(p.ctaUrl) || contacts[0]?.[1] || '#contato';
   const external = (a, url) => { a.href = url; if (/^https?:/.test(url)) { a.target = '_blank'; a.rel = 'noopener'; } };
 
-  $('#badge span:last-child').textContent = p.badge || '';
+  $('#badge span').textContent = p.badge || '';
   $('#badge').classList.toggle('hidden', !p.badge);
   $('#headline').textContent = p.headline;
   $('#subtitle').textContent = p.subtitle;
@@ -30,7 +30,7 @@ function render(p) {
   const hl = $('#highlights'); hl.replaceChildren(...(p.highlights || []).map((h) => make('li', '', h)));
 
   const feats = $('#features');
-  feats.replaceChildren(...(p.features || []).map((f) => { const a = make('article'); a.append(make('div', 'ico', f.icon || '✨'), make('h3', '', f.title), make('p', '', f.text)); return a; }));
+  feats.replaceChildren(...(p.features || []).map((f, i) => { const a = make('article'); const body = make('div'); body.append(make('h3', '', f.title), make('p', '', f.text)); a.append(make('span', 'idx', String(i + 1).padStart(2, '0')), body); return a; }));
   $('#recursos').classList.toggle('hidden', !p.features?.length);
 
   const plans = $('#plans');
@@ -81,7 +81,7 @@ async function load() {
       document.querySelectorAll('.brand-text').forEach((el) => { el.textContent = s.brandName; });
       document.title = `${s.brandName} — Planos e recursos`;
     }
-    if (s.avatar) { const img = $('#brand-avatar'); img.src = s.avatar; img.style.borderRadius = '10px'; }
+    if (s.avatar) $('#brand-avatar').src = s.avatar;
   } catch { $('#stats-band').classList.add('hidden'); }
 }
 

@@ -55,23 +55,19 @@ const TOPICS = [
   ] },
 ];
 
-const tabs = $('#feature-tabs');
-const grid = $('#features');
+const topics = $('#topics');
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function show(id) {
-  const topic = TOPICS.find((t) => t.id === id) || TOPICS[0];
-  tabs.querySelectorAll('button').forEach((b) => { const on = b.dataset.id === topic.id; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
-  grid.classList.remove('fade-in');
-  grid.innerHTML = topic.items.map(([ic, title, text]) => `<article><div class="ico">${icon(ic)}</div><h3>${esc(title)}</h3><p>${esc(text)}</p></article>`).join('');
-  void grid.offsetWidth;
-  grid.classList.add('fade-in');
-}
-
-if (tabs && grid) {
-  tabs.innerHTML = TOPICS.map((t) => `<button type="button" role="tab" data-id="${t.id}">${icon(t.icon)}${esc(t.label)}</button>`).join('');
-  tabs.addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) show(b.dataset.id); });
-  show(TOPICS[0].id);
+if (topics) {
+  topics.innerHTML = TOPICS.map((t, i) => `<details class="topic"${i === 0 ? ' open' : ''}>
+    <summary><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="title">${esc(t.label)}</span><span class="count">${t.items.length} recursos</span><span class="plus">${icon('plus')}</span></summary>
+    <div class="topic-body">${t.items.map(([ic, title, text]) => `<div><h3>${icon(ic)}${esc(title)}</h3><p>${esc(text)}</p></div>`).join('')}</div>
+  </details>`).join('');
+  // Um tema aberto por vez, como um acordeão.
+  topics.addEventListener('toggle', (e) => {
+    if (!e.target.open) return;
+    for (const d of topics.querySelectorAll('details[open]')) if (d !== e.target) d.open = false;
+  }, true);
 }
 
 async function loadStats() {
@@ -81,21 +77,17 @@ async function loadStats() {
     const s = await res.json();
     for (const el of document.querySelectorAll('[data-stat]')) el.textContent = fmt(s[el.dataset.stat]);
     if (!s.guilds) $('#stats')?.classList.add('hidden');
-    const dot = $('#status-dot');
-    dot.className = `status-dot ${s.online ? 'on' : 'off'}`;
+    $('#status-dot').className = `status-dot ${s.online ? 'on' : 'off'}`;
     $('#status-text').textContent = s.online ? 'Bot online agora' : 'Bot offline no momento';
     if (s.brandName) {
       $('#brand-name').textContent = s.brandName;
       document.querySelectorAll('.brand-text').forEach((el) => { el.textContent = s.brandName; });
       document.title = `${s.brandName} — Bot completo para Discord e FiveM`;
     }
-    if (s.avatar) {
-      $('#brand-avatar').src = s.avatar;
-      document.querySelectorAll('.dc-av').forEach((img) => { img.src = s.avatar; });
-    }
+    if (s.avatar) $('#brand-avatar').src = s.avatar;
   } catch {
-    $('#status-text').textContent = 'Bot completo para Discord e FiveM';
-    $('#status-dot').className = 'status-dot on';
+    $('#status-text').textContent = 'Bot para Discord e FiveM';
+    $('#status-dot').className = 'status-dot';
     $('#stats')?.classList.add('hidden');
   }
 }

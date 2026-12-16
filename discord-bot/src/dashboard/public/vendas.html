@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Planos — Bot para Discord e FiveM</title>
   <meta name="description" content="Bot completo para Discord e FiveM com painel web: tickets, set, whitelist, farm, baú, vendas, ações, proteção, níveis, sorteios e IA.">
+  <meta name="theme-color" content="#05070a">
   <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/landing.css">
 </head>
 <body class="sales">
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="/"><img id="brand-avatar" src="/img/logo.svg" alt="" width="34" height="34"><span id="brand-name">Bot</span></a>
-      <nav class="links"><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a></nav>
+      <a class="brand" href="/"><img id="brand-avatar" src="/img/logo.svg" alt="" width="30" height="30"><span id="brand-name">Bot</span></a>
+      <nav class="links" aria-label="Seções"><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a></nav>
       <div class="nav-cta"><a class="btn btn-ghost" href="/cliente">Área do cliente</a><a class="btn btn-primary" data-cta href="#planos">Quero o meu bot</a></div>
     </div>
   </header>
@@ -21,44 +23,82 @@
   <main id="page" aria-busy="true">
     <section class="hero">
       <div class="hero-bg" aria-hidden="true"></div>
-      <div class="wrap hero-inner hero-center">
-        <div class="hero-copy">
-          <span class="eyebrow" id="badge"><span class="status-dot on"></span><span></span></span>
-          <h1 id="headline">Carregando…</h1>
-          <p id="subtitle"></p>
+      <div class="wrap">
+        <span class="label" id="badge"><span></span></span>
+        <h1 class="h1 sales-title" id="headline">Carregando…</h1>
+        <div class="sales-intro">
+          <p class="lead" id="subtitle"></p>
           <div class="cta"><a class="btn btn-primary btn-lg" data-cta href="#planos">Quero o meu bot</a><a class="btn btn-ghost btn-lg" href="#recursos">Ver recursos</a></div>
-          <ul class="pills" id="highlights"></ul>
+        </div>
+        <ul class="pills" id="highlights"></ul>
+      </div>
+    </section>
+
+    <section class="section tight" id="stats-band">
+      <div class="wrap">
+        <div class="numbers reveal">
+          <div><span class="value" data-stat="guilds">—</span><span class="label-s">servidores usando</span></div>
+          <div><span class="value" data-stat="users">—</span><span class="label-s">pessoas alcançadas</span></div>
+          <div><span class="value" data-stat="tickets">—</span><span class="label-s">tickets atendidos</span></div>
+          <div><span class="value" data-stat="commands">—</span><span class="label-s">comandos</span></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="stats-band"><div class="wrap"><div class="hero-stats row">
-      <div class="stat"><span class="value" data-stat="guilds">—</span><span class="label">Servidores usando</span></div>
-      <div class="stat"><span class="value" data-stat="users">—</span><span class="label">Pessoas alcançadas</span></div>
-      <div class="stat"><span class="value" data-stat="tickets">—</span><span class="label">Tickets atendidos</span></div>
-      <div class="stat"><span class="value" data-stat="commands">—</span><span class="label">Comandos</span></div>
-    </div></div></section>
+    <section class="section" id="recursos">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><span class="label">Recursos</span><h2>Tudo num<br><em>bot só.</em></h2></div>
+          <p class="lead">Você liga só o que vai usar. Cada recurso é configurado pelo painel, sem precisar saber programar.</p>
+        </div>
+        <div class="feature-rows reveal" id="features"></div>
+      </div>
+    </section>
 
-    <section class="section" id="recursos"><div class="wrap">
-      <div class="head-center reveal"><span class="kicker"><span data-icon="layers"></span>Recursos</span><h2>Tudo num bot só</h2><p class="lead">Você liga só o que vai usar. Cada recurso é configurado pelo painel, sem precisar saber programar.</p></div>
-      <div class="features" id="features"></div></div></section>
+    <section class="section" id="planos">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <span class="label">Planos</span><h2>Escolha o<br><em>seu plano.</em></h2>
+          <p class="lead">O bot sai com o nome e a foto que você quiser.</p>
+        </div>
+        <div class="plans reveal" id="plans"></div>
+      </div>
+    </section>
 
-    <section class="section alt" id="planos"><div class="wrap">
-      <div class="head-center reveal"><span class="kicker"><span data-icon="crown"></span>Planos</span><h2>Escolha o seu plano</h2><p class="lead">O bot sai com o nome e a foto que você quiser.</p></div>
-      <div class="plans" id="plans"></div></div></section>
+    <section class="section" id="como">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><span class="label">Como funciona</span><h2>Do pedido<br><em>ao bot no ar.</em></h2></div>
+        </div>
+        <div class="steps reveal" id="steps"></div>
+      </div>
+    </section>
 
-    <section class="section" id="como"><div class="wrap">
-      <div class="head-center reveal"><span class="kicker"><span data-icon="zap"></span>Como funciona</span><h2>Do pedido ao bot no ar</h2></div><div class="steps" id="steps"></div></div></section>
+    <section class="section" id="duvidas">
+      <div class="wrap narrow">
+        <div class="section-head center reveal"><span class="label">Dúvidas</span><h2>Perguntas<br><em>frequentes.</em></h2></div>
+        <div class="faq reveal" id="faq"></div>
+      </div>
+    </section>
 
-    <section class="section alt" id="duvidas"><div class="wrap narrow">
-      <div class="head-center reveal"><span class="kicker"><span data-icon="message"></span>Dúvidas</span><h2>Perguntas frequentes</h2></div><div class="faq" id="faq"></div></div></section>
-
-    <section class="section" id="contato"><div class="wrap"><div class="cta-box reveal">
-      <h2>Vamos montar o seu bot?</h2><p class="lead">Chame a gente e tire todas as dúvidas antes de comprar.</p>
-      <div class="cta center" id="contacts"></div><p class="legal-note" id="footer-note"></p></div></div></section>
+    <section class="block-green final" id="contato">
+      <div class="wrap contact-block reveal">
+        <span class="label">Contato</span>
+        <h2 class="display">Vamos montar<br><em>o seu bot?</em></h2>
+        <p class="lead">Chame a gente e tire todas as dúvidas antes de comprar.</p>
+        <div class="cta center" id="contacts"></div>
+        <p class="legal-note" id="footer-note"></p>
+      </div>
+    </section>
   </main>
 
-  <section class="section hidden" id="off"><div class="wrap narrow" style="text-align:center"><h2>Página indisponível</h2><p class="lead" style="margin-inline:auto">As vendas estão fechadas no momento. Volte mais tarde.</p><div class="cta center"><a class="btn btn-ghost" href="/">Voltar ao início</a></div></div></section>
+  <section class="section hidden" id="off">
+    <div class="wrap narrow" style="text-align:center">
+      <h2 class="h2">Vendas <em>fechadas.</em></h2>
+      <p class="lead" style="margin:22px auto 36px">As vendas estão fechadas no momento. Volte mais tarde.</p>
+      <div class="cta center"><a class="btn btn-ghost" href="/">Voltar ao início</a></div>
+    </div>
+  </section>
 
   <footer class="footer">
     <div class="wrap">
@@ -68,6 +108,7 @@
         <div><h4>Acesso</h4><nav><a href="/auth/login">Entrar com Discord</a><a href="/cliente">Área do cliente</a><a href="/dashboard">Painel</a></nav></div>
         <div><h4>Legal</h4><nav><a href="/privacidade">Privacidade</a></nav></div>
       </div>
+      <div class="footer-mark brand-text" aria-hidden="true">Bot</div>
       <div class="footer-bottom"><span>© <span id="year"></span> <span class="brand-text">Bot</span>. Todos os direitos reservados.</span><span>Não afiliado ao Discord Inc. nem à Cfx.re.</span></div>
     </div>
   </footer>

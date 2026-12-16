@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bot completo para Discord e FiveM, com painel web</title>
   <meta name="description" content="Bot para Discord e cidades de FiveM com painel web em português: tickets, loja, set, whitelist, farm, baú, vendas, ações, proteção contra raid, níveis, sorteios e IA.">
-  <meta name="theme-color" content="#040605">
+  <meta name="theme-color" content="#05070a">
   <meta property="og:title" content="Bot completo para Discord e FiveM">
   <meta property="og:description" content="Tickets, loja, set, whitelist, farm, proteção, níveis e IA, tudo num painel web em português.">
   <meta property="og:image" content="/img/logo.svg">
   <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/landing.css">
 </head>
 <body>
   <header class="nav">
     <div class="wrap nav-inner">
-      <a class="brand" href="/"><img id="brand-avatar" src="/img/logo.svg" alt="" width="34" height="34"><span id="brand-name">Bot</span></a>
+      <a class="brand" href="/"><img id="brand-avatar" src="/img/logo.svg" alt="" width="30" height="30"><span id="brand-name">Bot</span></a>
       <nav class="links" aria-label="Seções"><a href="#recursos">Recursos</a><a href="#painel">Painel</a><a href="#fivem">FiveM</a><a href="#seguranca">Segurança</a><a href="/vendas">Planos</a></nav>
       <div class="nav-cta"><a class="btn btn-ghost" href="/cliente">Área do cliente</a><a class="btn btn-primary" href="/auth/login">Entrar com Discord</a></div>
     </div>
@@ -25,107 +26,98 @@
   <main>
     <section class="hero">
       <div class="hero-bg" aria-hidden="true"></div>
-      <div class="wrap hero-inner hero-center">
-        <div class="hero-copy">
-          <span class="eyebrow"><span class="status-dot" id="status-dot"></span><span id="status-text">Verificando status…</span></span>
-          <h1>O bot que cuida do seu servidor <span class="grad">e da sua cidade</span></h1>
-          <p class="sub">Tickets, loja, set automático, whitelist, farm, baú, vendas, proteção contra raid, níveis e IA. Tudo configurado por um painel web em português, sem precisar programar.</p>
+      <svg class="skyline" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1612"/><stop offset="1" stop-color="#05070a"/></linearGradient>
+          <pattern id="win" width="14" height="18" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="4" height="6" fill="#39ff88" opacity=".55"/></pattern>
+          <pattern id="win2" width="22" height="16" patternUnits="userSpaceOnUse"><rect x="6" y="4" width="6" height="4" fill="#39ff88" opacity=".3"/></pattern>
+        </defs>
+        <path fill="#08100c" d="M0 240V150h40v-30h30v-40h50v60h30v-90h60v100h40v-60h50v80h30V60h70v120h40v-70h40v50h50V40h80v140h30v-90h60v70h40v-110h70v150h40v-60h50v40h40V70h60v110h40v-50h50v60h40v-90h60v120h30v-40h40v50h40V100h50v140z"/>
+        <path fill="url(#sk)" d="M0 240v-60h60v-50h50v80h40v-110h70v90h50v-40h60v70h40V90h90v130h50v-70h60v50h40V110h80v110h40v-60h60v90h50v-130h70v120h40v-50h60v60h50V120h70v100h40v-40h60v60h40v-90h50v90h40v20z"/>
+        <path fill="url(#win)" d="M120 210v-110h70v110zM360 220V90h90v130zM600 220V110h80v110zM840 220V100h70v120zM1100 220V120h70v100z"/>
+        <path fill="url(#win2)" d="M500 220v-50h60v50zM980 220v-50h60v50zM1260 220v-70h50v70z"/>
+        <rect x="0" y="236" width="1440" height="4" fill="#39ff88" opacity=".5"/>
+      </svg>
+      <div class="wrap hero-grid">
+        <div>
+          <span class="label">Bot para Discord e FiveM</span>
+          <h1 class="h1">Domine<br>sua <em>cidade.</em></h1>
+          <p class="lead">O bot que coloca ordem no seu servidor de RP. Tickets, loja, set automático, whitelist, farm, baú, vendas e proteção contra raid. Tudo num painel em português, sem precisar programar.</p>
           <div class="cta">
-            <a class="btn btn-primary btn-lg" id="invite" href="/auth/invite"><span data-icon="bot"></span>Adicionar ao Discord</a>
-            <a class="btn btn-ghost btn-lg" href="/vendas">Ver planos <span data-icon="arrowRight"></span></a>
+            <a class="btn btn-primary btn-lg" id="invite" href="/auth/invite">Adicionar ao Discord <span data-icon="arrowRight"></span></a>
+            <a class="btn btn-ghost btn-lg" href="/vendas">Ver planos</a>
           </div>
-          <div class="trust"><span><span data-icon="check"></span>Painel em português</span><span><span data-icon="check"></span>Muda na hora, sem reiniciar</span><span><span data-icon="check"></span>Dados protegidos (LGPD)</span></div>
+          <div class="hero-meta">
+            <div><span class="status-dot" id="status-dot"></span><span id="status-text">Verificando o bot…</span></div>
+            <div>Painel em português</div>
+            <div>Dados protegidos (LGPD)</div>
+          </div>
         </div>
 
-        <div class="showcase" aria-hidden="true">
-          <div class="float f1"><span class="ic"><span data-icon="ticket"></span></span><div><strong>Ticket #0042 aberto</strong><small>Suporte · agora</small></div></div>
-          <div class="float f2"><span class="ic"><span data-icon="idcard"></span></span><div><strong>Set aprovado</strong><small>PRO | Carlos · apelido trocado</small></div></div>
-          <div class="window">
-            <div class="window-bar"><i></i><i></i><i></i><span class="url">painel · visão geral</span></div>
-            <div class="app-mock">
-              <div class="mock-side">
-                <div class="t">Início</div>
-                <a class="on"><span data-icon="grid"></span>Visão geral</a><a><span data-icon="activity"></span>Atividade</a>
-                <div class="t">Atendimento</div>
-                <a><span data-icon="ticket"></span>Tickets</a><a><span data-icon="cart"></span>Loja</a>
-                <div class="t">Cidade e facção</div>
-                <a><span data-icon="map"></span>FiveM</a><a><span data-icon="sprout"></span>Farm</a><a><span data-icon="box"></span>Baú</a>
-                <div class="t">Segurança</div>
-                <a><span data-icon="shield"></span>Proteção</a>
-              </div>
-              <div class="mock-main">
-                <div class="mock-title"><span class="ic"><span data-icon="grid"></span></span>Visão geral</div>
-                <div class="mock-cards">
-                  <div class="mock-card"><span>Membros</span><b>1.284</b><em>+38 na semana</em></div>
-                  <div class="mock-card"><span>Mensagens</span><b>9.410</b><em>+12%</em></div>
-                  <div class="mock-card"><span>Tickets abertos</span><b>6</b><em>2 aguardando</em></div>
-                  <div class="mock-card"><span>Na cidade agora</span><b>48</b><em>de 128</em></div>
-                </div>
-                <div class="mock-row">
-                  <div class="mock-chart"><div class="h">Atividade do servidor</div>
-                    <svg viewBox="0 0 400 130" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".45"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>
-                      <path d="M0 98 C30 90 50 70 80 74 S130 96 160 80 210 40 240 46 290 70 320 52 370 20 400 26 V130 H0 Z" fill="url(#ga)"/>
-                      <path d="M0 98 C30 90 50 70 80 74 S130 96 160 80 210 40 240 46 290 70 320 52 370 20 400 26" fill="none" stroke="#4ade80" stroke-width="2.5"/>
-                      <path d="M0 112 C40 108 70 100 100 104 S160 110 200 96 260 92 300 98 360 80 400 84" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".8"/></svg></div>
-                  <div class="mock-list"><div class="h">Atividade recente</div>
-                    <div><span class="av"></span>João entrou na cidade<span class="b">FiveM</span></div>
-                    <div><span class="av"></span>Ana comprou VIP Ouro<span class="b">Loja</span></div>
-                    <div><span class="av"></span>Pedro registrou farm<span class="b w">Pendente</span></div>
-                    <div><span class="av"></span>Raid bloqueado<span class="b">Proteção</span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div class="hero-art hud" aria-hidden="true">
+          <div class="screen">
+          <div class="art-top"><span>Central do servidor</span><span>Ao vivo</span></div>
+          <div class="feed">
+            <div class="feed-row"><span class="ic" data-icon="ticket"></span><div><strong>Ticket #0042 aberto</strong><small>Suporte · há 1 min</small></div><span class="tag">Atendimento</span></div>
+            <div class="feed-row"><span class="ic" data-icon="idcard"></span><div><strong>Set aprovado</strong><small>Apelido trocado para PRO | Carlos</small></div><span class="tag">Set</span></div>
+            <div class="feed-row"><span class="ic" data-icon="sprout"></span><div><strong>Farm registrado</strong><small>Meta da semana: 80%</small></div><span class="tag">Facção</span></div>
+            <div class="feed-row alert"><span class="ic" data-icon="shield"></span><div><strong>Raid bloqueado</strong><small>12 contas barradas</small></div><span class="tag">Proteção</span></div>
+          </div>
+          <div class="art-foot"><div><small>Online</small><strong>24/7</strong></div><div><small>Na cidade</small><strong>48</strong></div><div><small>Raids</small><strong>0</strong></div></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="stats-band" id="stats">
-      <div class="wrap hero-stats reveal">
-        <div class="stat"><span class="value" data-stat="guilds">—</span><span class="label">Servidores usando</span></div>
-        <div class="stat"><span class="value" data-stat="users">—</span><span class="label">Pessoas alcançadas</span></div>
-        <div class="stat"><span class="value" data-stat="tickets">—</span><span class="label">Tickets atendidos</span></div>
-        <div class="stat"><span class="value" data-stat="commands">—</span><span class="label">Comandos</span></div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Tickets</span><span>Loja</span><span>Set automático</span><span>Whitelist</span><span>Farm</span><span>Baú</span><span>Vendas</span><span>Ações</span><span>Anti-raid</span><span>Níveis</span><span>Sorteios</span><span>IA</span>
+        <span>Tickets</span><span>Loja</span><span>Set automático</span><span>Whitelist</span><span>Farm</span><span>Baú</span><span>Vendas</span><span>Ações</span><span>Anti-raid</span><span>Níveis</span><span>Sorteios</span><span>IA</span>
       </div>
-    </section>
+    </div>
 
     <section class="section" id="recursos">
       <div class="wrap">
-        <div class="head-center reveal">
-          <span class="kicker"><span data-icon="layers"></span>Recursos</span>
-          <h2>Tudo o que o seu servidor precisa, num bot só</h2>
-          <p class="lead">Você liga só o que vai usar. Escolha um tema para ver o que o bot faz.</p>
+        <div class="section-head reveal">
+          <div><span class="label">Recursos</span><h2>Um bot.<br><em>Seis frentes.</em></h2></div>
+          <p class="lead">Você liga só o que vai usar. Abra um tema para ver o que o bot faz por você.</p>
         </div>
-        <div class="feature-tabs" id="feature-tabs" role="tablist"></div>
-        <div class="features" id="features"></div>
+        <div class="topics reveal" id="topics"></div>
       </div>
     </section>
 
-    <section class="section alt" id="painel">
-      <div class="wrap split">
-        <div class="reveal">
-          <span class="kicker"><span data-icon="grid"></span>Painel web</span>
-          <h2>Um painel bonito, simples e em tempo real</h2>
-          <p class="lead">Tudo que você muda no painel vale na hora no Discord. Sem comandos complicados e sem reiniciar o bot.</p>
-          <ul class="checks">
-            <li>Menu organizado por temas<small>Atendimento, membros, segurança, cidade, facção e mais.</small></li>
-            <li>Editor de mensagens com prévia do Discord<small>Embeds, botões e menus, vendo como vai ficar.</small></li>
-            <li>Gráficos, rankings e planilhas<small>Atividade, vendas, farm, tempo em call e convites.</small></li>
-            <li>Acesso por cargo da equipe<small>Cada cargo vê só as páginas que você liberar.</small></li>
-          </ul>
+    <section class="block-green" id="painel">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><span class="label">Painel web</span><h2 class="h2">Feito para quem<br><span class="stroke">não programa.</span></h2></div>
+          <p class="lead">Tudo o que você muda no painel vale na hora no Discord. Sem comandos difíceis e sem reiniciar o bot.</p>
         </div>
-        <div class="dc-card reveal" aria-hidden="true">
-          <div class="dc-msg">
-            <img class="dc-av" src="/img/logo.svg" alt="">
-            <div style="min-width:0;flex:1">
-              <div class="dc-name"><span class="brand-text">Bot</span><span class="app">APP</span><time>Hoje às 14:32</time></div>
-              <div class="dc-embed">
-                <strong>🎫 Central do atendimento · #0042</strong>
-                <div class="dc-fields"><div><b>Atendente</b>@Marina</div><div><b>Categoria</b>Suporte</div><div><b>Aberto por</b>@Lucas</div></div>
+        <div class="points reveal">
+          <div><h3>Organizado por temas</h3><p>Atendimento, membros, segurança, cidade e facção, cada um no seu lugar, com busca.</p></div>
+          <div><h3>Veja antes de enviar</h3><p>Monte mensagens com botões e imagens e veja como vão aparecer no Discord.</p></div>
+          <div><h3>Acesso por cargo</h3><p>Cada cargo da equipe vê só as páginas que você liberar. Tudo fica registrado.</p></div>
+        </div>
+        <div class="panel-art reveal" aria-hidden="true">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="body">
+            <div class="side">
+              <b>Início</b><span class="on" data-icon-row="grid">Visão geral</span><span data-icon-row="activity">Atividade</span>
+              <b>Atendimento</b><span data-icon-row="ticket">Tickets</span><span data-icon-row="cart">Loja</span>
+              <b>Facção</b><span data-icon-row="sprout">Farm</span><span data-icon-row="box">Baú</span>
+            </div>
+            <div class="main">
+              <div class="head">Visão geral</div>
+              <div class="kpis">
+                <div class="kpi"><small>Membros</small><strong>1.284</strong></div>
+                <div class="kpi"><small>Tickets abertos</small><strong>6</strong></div>
+                <div class="kpi"><small>Farm da semana</small><strong>80%</strong></div>
+                <div class="kpi"><small>Na cidade</small><strong>48</strong></div>
               </div>
-              <div class="dc-btns"><span class="g">✋ Assumir</span><span>🔁 Transferir</span><span>👋 Saudar</span><span class="r">🔒 Finalizar</span></div>
-              <div class="dc-btns"><span>📣 Chamar membro</span><span>🚨 Chamar equipe</span><span>✏️ Renomear</span></div>
+              <div class="chart"><small>Atividade dos últimos 14 dias</small>
+                <svg viewBox="0 0 600 150" preserveAspectRatio="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39ff88" stop-opacity=".35"/><stop offset="1" stop-color="#39ff88" stop-opacity="0"/></linearGradient></defs>
+                  <path d="M0 120 C60 110 90 80 140 86 S220 118 270 96 340 40 390 48 460 84 510 66 570 30 600 34 V150 H0 Z" fill="url(#g1)"/>
+                  <path d="M0 120 C60 110 90 80 140 86 S220 118 270 96 340 40 390 48 460 84 510 66 570 30 600 34" fill="none" stroke="#39ff88" stroke-width="2.5"/></svg>
+              </div>
             </div>
           </div>
         </div>
@@ -133,41 +125,52 @@
     </section>
 
     <section class="section" id="fivem">
-      <div class="wrap split rev">
+      <div class="wrap split">
         <div class="reveal">
-          <span class="kicker"><span data-icon="map"></span>Cidades de FiveM</span>
-          <h2>Feito para quem tem cidade</h2>
-          <p class="lead">O bot conversa com o servidor da sua cidade e cuida da parte chata para a sua equipe.</p>
-          <ul class="checks">
-            <li>Whitelist com perguntas e correção automática<small>Aprovou no Discord, liberou na cidade.</small></li>
-            <li>Apelido automático ao entrar na cidade<small>ID e nome do personagem direto no Discord.</small></li>
-            <li>Status da cidade sempre atualizado<small>Jogadores online, connect e contagem para o próximo RR.</small></li>
-            <li>Farm, baú, vendas e ações da facção<small>Metas, estoque, faturamento e placar com ranking.</small></li>
+          <span class="label">Cidades de FiveM</span>
+          <h2>Cidade e Discord<br><em>conectados.</em></h2>
+          <p class="lead">O bot se liga ao servidor da sua cidade e cuida da parte chata para a sua equipe.</p>
+          <ul class="rows">
+            <li><span data-icon="check"></span><div><strong>Whitelist com perguntas</strong><span>Correção automática. Aprovou no Discord, liberou na cidade.</span></div></li>
+            <li><span data-icon="check"></span><div><strong>Apelido automático</strong><span>ID e nome do personagem direto no Discord na primeira entrada.</span></div></li>
+            <li><span data-icon="check"></span><div><strong>Status sempre atualizado</strong><span>Jogadores online, connect e contagem para o próximo RR.</span></div></li>
+            <li><span data-icon="check"></span><div><strong>Farm, baú, vendas e ações</strong><span>Metas, estoque, faturamento e placar com ranking.</span></div></li>
           </ul>
         </div>
-        <div class="dc-card reveal" aria-hidden="true">
-          <div class="dc-msg">
-            <img class="dc-av" src="/img/logo.svg" alt="">
-            <div style="min-width:0;flex:1">
-              <div class="dc-name"><span class="brand-text">Bot</span><span class="app">APP</span><time>Atualizado agora</time></div>
-              <div class="dc-embed">
-                <strong><span class="dot-on"></span>Cidade online</strong>
-                <div class="dc-fields"><div><b>Jogadores</b>48/128</div><div><b>Próximo RR</b>em 2h 14min</div><div><b>Ping</b>32 ms</div></div>
-                <div class="dc-fields" style="grid-template-columns:1fr"><div><b>Connect</b>connect cfx.re/join/abc123</div></div>
-              </div>
-              <div class="dc-btns"><span class="b">🎮 Conectar</span></div>
-            </div>
+        <div class="city-card hud reveal" aria-hidden="true">
+          <div class="screen">
+          <div class="top"><span><span class="status-dot on"></span>Cidade online</span><span>Atualizado agora</span></div>
+          <div class="server">Sua Cidade RP<small>Servidor brasileiro · roleplay sério</small></div>
+          <div class="players">48<small>/128</small></div>
+          <div class="meter"><span></span></div>
+          <p class="caption">jogadores na cidade agora</p>
+          <div class="grid">
+            <div><small>Próximo RR</small><strong>em 2h 14min</strong></div>
+            <div><small>Ping</small><strong>32 ms</strong></div>
+            <div><small>Whitelist</small><strong>3 na fila</strong></div>
+          </div>
+          <div class="connect"><span>connect cfx.re/join/…</span><span>Conectar</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section alt" id="como">
+    <section class="section tight" id="stats">
       <div class="wrap">
-        <div class="head-center reveal">
-          <span class="kicker"><span data-icon="zap"></span>Como começar</span>
-          <h2>Pronto em poucos minutos</h2>
-          <p class="lead">Não precisa saber programar. É só seguir três passos.</p>
+        <div class="numbers reveal">
+          <div><span class="value" data-stat="guilds">—</span><span class="label-s">servidores usando</span></div>
+          <div><span class="value" data-stat="users">—</span><span class="label-s">pessoas alcançadas</span></div>
+          <div><span class="value" data-stat="tickets">—</span><span class="label-s">tickets atendidos</span></div>
+          <div><span class="value" data-stat="commands">—</span><span class="label-s">comandos</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="como">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><span class="label">Como começar</span><h2>Pronto em<br><em>3 passos.</em></h2></div>
+          <p class="lead">Não precisa saber programar. Em poucos minutos o bot já está rodando.</p>
         </div>
         <div class="steps reveal">
           <article><span class="num">1</span><h3>Adicione o bot</h3><p>Convide o bot para o seu servidor com um clique.</p></article>
@@ -179,27 +182,27 @@
 
     <section class="section" id="seguranca">
       <div class="wrap">
-        <div class="head-center reveal">
-          <span class="kicker"><span data-icon="lock"></span>Segurança</span>
-          <h2>Seguro por padrão</h2>
+        <div class="section-head reveal">
+          <div><span class="label">Segurança</span><h2>Blindado<br><em>de verdade.</em></h2></div>
           <p class="lead">Cuidamos do servidor e dos dados de quem usa.</p>
         </div>
-        <div class="features three reveal">
-          <article><div class="ico"><span data-icon="shield"></span></div><h3>Permissões conferidas no Discord</h3><p>Cada ação confere, direto no Discord, se você ainda tem permissão naquele servidor.</p></article>
-          <article><div class="ico"><span data-icon="lock"></span></div><h3>Proteções do site</h3><p>Sessões protegidas, tokens criptografados, proteção contra ataques e limite de tentativas.</p></article>
-          <article><div class="ico"><span data-icon="history"></span></div><h3>Tudo registrado</h3><p>Logins, acessos negados e mudanças no painel ficam guardados, com o valor antigo e o novo.</p></article>
+        <div class="trust-grid reveal">
+          <article><span data-icon="shield"></span><h3>Permissões conferidas</h3><p>Cada ação confere, direto no Discord, se você ainda tem permissão naquele servidor.</p></article>
+          <article><span data-icon="lock"></span><h3>Site protegido</h3><p>Sessões protegidas, tokens criptografados, proteção contra ataques e limite de tentativas.</p></article>
+          <article><span data-icon="history"></span><h3>Tudo registrado</h3><p>Logins, acessos negados e mudanças no painel ficam guardados, com o valor antigo e o novo.</p></article>
         </div>
       </div>
     </section>
 
-    <section class="section cta-band tight">
-      <div class="wrap">
-        <div class="cta-box reveal">
-          <h2>Bora deixar o seu servidor no automático?</h2>
-          <p class="lead">Adicione o bot e configure tudo pelo painel. Quer um bot com o seu nome e a sua foto? Veja os planos.</p>
-          <div class="cta center"><a class="btn btn-primary btn-lg" href="/auth/login">Entrar com Discord</a><a class="btn btn-ghost btn-lg" href="/vendas">Ver planos</a></div>
-          <p class="legal-note">Ao entrar, você concorda com a <a href="/privacidade">Política de privacidade</a>. Usamos só um cookie essencial de login.</p>
+    <section class="block-green final">
+      <div class="wrap reveal">
+        <span class="label">Comece hoje</span>
+        <h2 class="display">Bora<br><span class="stroke">pro jogo.</span></h2>
+        <div class="cta">
+          <a class="btn btn-dark btn-lg" href="/auth/login">Entrar com Discord <span data-icon="arrowRight"></span></a>
+          <a class="btn btn-ghost btn-lg" href="/vendas">Ver planos</a>
         </div>
+        <p class="legal-note">Ao entrar, você concorda com a <a href="/privacidade">Política de privacidade</a>. Usamos só um cookie essencial de login.</p>
       </div>
     </section>
   </main>
@@ -212,6 +215,7 @@
         <div><h4>Acesso</h4><nav><a href="/auth/login">Entrar com Discord</a><a href="/cliente">Área do cliente</a><a href="/dashboard">Painel</a></nav></div>
         <div><h4>Legal</h4><nav><a href="/privacidade">Privacidade</a></nav></div>
       </div>
+      <div class="footer-mark brand-text" aria-hidden="true">Bot</div>
       <div class="footer-bottom"><span>© <span id="year"></span> <span class="brand-text">Bot</span>. Todos os direitos reservados.</span><span>Não afiliado ao Discord Inc. nem à Cfx.re.</span></div>
     </div>
   </footer>
