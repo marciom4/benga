@@ -17,26 +17,26 @@ const PAGES = {
   forms: { title: 'Formulários', module: 'forms', icon: 'file', load: () => import('./pages/forms.js') },
   set: { title: 'Set', module: 'forms', icon: 'idcard', load: () => import('./pages/sets.js') },
   suggestions: { title: 'Sugestões', module: 'suggestions', icon: 'bulb', load: () => import('./pages/suggestions.js') },
-  moderation: { title: 'Moderação', module: 'moderation', icon: 'shield', load: () => import('./pages/moderation.js') },
-  levels: { title: 'Níveis', module: 'levels', icon: 'star', load: () => import('./pages/levels.js') },
+  moderation: { title: 'Moderação', module: 'moderation', icon: 'hammer', load: () => import('./pages/moderation.js') },
+  levels: { title: 'Níveis', module: 'levels', icon: 'trophy', load: () => import('./pages/levels.js') },
   giveaways: { title: 'Sorteios', module: 'giveaways', icon: 'gift', load: () => import('./pages/giveaways.js') },
   whitelist: { title: 'Whitelist', module: 'whitelist', icon: 'checklist', load: () => import('./pages/whitelist.js') },
-  fivem: { title: 'FiveM (cidade)', module: 'fivem', icon: 'gamepad', load: () => import('./pages/fivem.js') },
-  farm: { title: 'Farm', module: 'farm', icon: 'layers', load: () => import('./pages/farm.js') },
-  actions: { title: 'Ações', module: 'actions', icon: 'zap', load: () => import('./pages/actions.js') },
-  chest: { title: 'Baú', module: 'chest', icon: 'inbox', load: () => import('./pages/chest.js') },
-  sales: { title: 'Vendas da facção', module: 'sales', icon: 'star', load: () => import('./pages/sales.js') },
-  store: { title: 'Loja', module: 'store', icon: 'gift', load: () => import('./pages/store.js') },
-  voice: { title: 'Voz e contadores', module: 'voice', icon: 'server', load: () => import('./pages/voice.js') },
+  fivem: { title: 'FiveM (cidade)', module: 'fivem', icon: 'map', load: () => import('./pages/fivem.js') },
+  farm: { title: 'Farm', module: 'farm', icon: 'sprout', load: () => import('./pages/farm.js') },
+  actions: { title: 'Ações', module: 'actions', icon: 'sword', load: () => import('./pages/actions.js') },
+  chest: { title: 'Baú', module: 'chest', icon: 'box', load: () => import('./pages/chest.js') },
+  sales: { title: 'Vendas da facção', module: 'sales', icon: 'dollar', load: () => import('./pages/sales.js') },
+  store: { title: 'Loja', module: 'store', icon: 'cart', load: () => import('./pages/store.js') },
+  voice: { title: 'Voz e contadores', module: 'voice', icon: 'mic', load: () => import('./pages/voice.js') },
   activity: { title: 'Atividade e convites', module: 'activity', icon: 'activity', load: () => import('./pages/activity.js') },
-  'custom-commands': { title: 'Comandos personalizados', module: 'customCommands', icon: 'zap', load: () => import('./pages/customCommands.js') },
-  notifications: { title: 'Notificações', module: 'notifications', icon: 'megaphone', load: () => import('./pages/notifications.js') },
-  community: { title: 'Comunidade', module: 'community', icon: 'star', load: () => import('./pages/community.js') },
-  backups: { title: 'Backup do servidor', module: 'backups', icon: 'download', load: () => import('./pages/backups.js') },
-  protection: { title: 'Proteção', module: 'protection', icon: 'lock', load: () => import('./pages/protection.js') },
+  'custom-commands': { title: 'Comandos personalizados', module: 'customCommands', icon: 'terminal', load: () => import('./pages/customCommands.js') },
+  notifications: { title: 'Notificações', module: 'notifications', icon: 'bell', load: () => import('./pages/notifications.js') },
+  community: { title: 'Comunidade', module: 'community', icon: 'heart', load: () => import('./pages/community.js') },
+  backups: { title: 'Backup do servidor', module: 'backups', icon: 'archive', load: () => import('./pages/backups.js') },
+  protection: { title: 'Proteção', module: 'protection', icon: 'shield', load: () => import('./pages/protection.js') },
   roles: { title: 'Cargos', module: 'roles', icon: 'tag', load: () => import('./pages/roles.js') },
   messages: { title: 'Central de mensagens', module: 'messages', icon: 'message', load: () => import('./pages/messages.js') },
-  ai: { title: 'Inteligência artificial', module: 'ai', icon: 'bot', load: () => import('./pages/ai.js') },
+  ai: { title: 'Inteligência artificial', module: 'ai', icon: 'sparkles', load: () => import('./pages/ai.js') },
   'auto-messages': { title: 'Mensagens automáticas', module: 'messages', icon: 'clock', load: () => import('./pages/autoMessages.js') },
   announcements: { title: 'Anúncios', module: 'announcements', icon: 'megaphone', load: () => import('./pages/announcements.js') },
   logs: { title: 'Logs', module: 'logs', icon: 'list', load: () => import('./pages/logs.js') },
@@ -45,12 +45,20 @@ const PAGES = {
 };
 
 const NAV = [
-  ['Geral', ['overview', 'activity', 'settings']],
-  ['Módulos', ['tickets', 'store', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles', 'levels', 'giveaways', 'voice', 'community', 'custom-commands']],
-  ['Cidade (FiveM)', ['whitelist', 'fivem', 'farm', 'actions', 'chest', 'sales']],
-  ['Comunicação', ['messages', 'auto-messages', 'announcements', 'notifications', 'ai']],
-  ['Administração', ['logs', 'audit', 'backups', 'permissions']],
+  ['Início', 'grid', ['overview', 'activity', 'settings']],
+  ['Atendimento', 'headset', ['tickets', 'store', 'suggestions']],
+  ['Membros e cargos', 'users', ['registration', 'set', 'forms', 'roles']],
+  ['Segurança', 'shield', ['moderation', 'protection', 'backups']],
+  ['Engajamento', 'trophy', ['levels', 'giveaways', 'community', 'voice']],
+  ['Cidade (FiveM)', 'map', ['whitelist', 'fivem', 'actions']],
+  ['Facção', 'box', ['farm', 'chest', 'sales']],
+  ['Comunicação', 'megaphone', ['messages', 'announcements', 'auto-messages', 'notifications']],
+  ['Automação e IA', 'sparkles', ['ai', 'custom-commands']],
+  ['Administração', 'key', ['logs', 'audit', 'permissions']],
 ];
+const NAV_KEY = 'drn:nav-open';
+const openGroups = () => { try { return new Set(JSON.parse(localStorage.getItem(NAV_KEY) || '["Início"]')); } catch { return new Set(); } };
+const saveOpen = (set) => { try { localStorage.setItem(NAV_KEY, JSON.stringify([...set])); } catch { /* ignore */ } };
 
 const state = {
   me: null,
@@ -70,8 +78,8 @@ function renderShell() {
     <div class="app" id="shell">
       <aside class="sidebar">
         <a class="brand" href="/dashboard" data-link>
-          <div class="brand-logo">${brandName.slice(0, 1)}</div>
-          <div><div class="brand-name">${brandName}</div><div class="brand-sub">Painel administrativo</div></div>
+          <img class="brand-logo" src="/img/logo.svg" alt="" width="36" height="36">
+          <div class="brand-text"><div class="brand-name">${brandName}</div><div class="brand-sub">${isClient ? 'Área do cliente' : 'Painel de controle'}</div></div>
         </a>
         <div id="guild-switch"></div>
         <nav class="nav" id="nav"></nav>
@@ -90,6 +98,7 @@ function renderShell() {
           <button class="btn btn-ghost btn-sm btn-icon menu-toggle" id="menu-toggle" aria-label="Menu">${ic('menu')}</button>
           <div><div class="crumb" id="crumb"></div><h1 id="page-title">Painel</h1></div>
           <div class="spacer"></div>
+          <button class="topbar-search" id="open-palette" type="button" title="Busca rápida (Ctrl+K)">${ic('search')}<span>Buscar página</span><kbd class="kbd">Ctrl K</kbd></button>
           ${isOwner ? html`<a class="btn btn-ghost btn-sm" href="/dashboard/system" data-link title="Segurança">${ic('lock')}</a>` : ''}
           ${isClient ? '' : html`<a class="pill" href="/dashboard/status" data-link id="bot-pill"><span class="status-dot" id="bot-dot"></span><span class="lbl" id="bot-label">Conectando...</span></a>`}
         </header>
@@ -104,6 +113,7 @@ function renderShell() {
     window.location.href = res?.redirect || (state.me.isAdminLogin ? '/dono' : isClient ? '/cliente' : '/');
   });
   const shell = $('#shell');
+  $('#open-palette').addEventListener('click', openPalette);
   $('#menu-toggle').addEventListener('click', () => shell.classList.toggle('nav-open'));
   $('#backdrop').addEventListener('click', () => shell.classList.remove('nav-open'));
 }
@@ -113,33 +123,123 @@ function renderNav(pageKey) {
   const switcher = $('#guild-switch');
   if (!state.guild) {
     switcher.innerHTML = '';
+    const link = (key, href, icon, label) => html`<a href="${href}" data-link class="${pageKey === key ? 'active' : ''}">${ic(icon)}<span>${label}</span></a>`;
+    const section = (title, links) => html`<div class="nav-section open static"><div class="nav-title">${title}</div><div class="nav-items">${links}</div></div>`;
     if (state.me.isClient) {
-      nav.innerHTML = String(html`<div class="nav-section"><div class="nav-title">Início</div>
-        <a href="/dashboard" data-link class="${pageKey === 'portal' ? 'active' : ''}">${ic('idcard')}<span>Minha conta</span></a></div>`);
+      nav.innerHTML = String(section('Conta', link('portal', '/dashboard', 'idcard', 'Minha conta')));
       return;
     }
-    nav.innerHTML = String(html`<div class="nav-section"><div class="nav-title">Início</div>
-      <a href="/dashboard" data-link class="${pageKey === 'servers' ? 'active' : ''}">${ic('server')}<span>Servidores</span></a>
-      <a href="/dashboard/status" data-link class="${pageKey === 'status' ? 'active' : ''}">${ic('activity')}<span>Status do bot</span></a>
-      ${state.me.isOwner ? html`<a href="/dashboard/bot-servers" data-link class="${pageKey === 'bot-servers' ? 'active' : ''}">${ic('layers')}<span>Servidores do bot</span></a>
-        <a href="/dashboard/bots" data-link class="${pageKey === 'bots' ? 'active' : ''}">${ic('bot')}<span>Bots conectados</span></a>
-        <a href="/dashboard/clients" data-link class="${pageKey === 'clients' ? 'active' : ''}">${ic('users')}<span>Clientes</span></a>
-        <a href="/dashboard/sales-page" data-link class="${pageKey === 'sales-page' ? 'active' : ''}">${ic('star')}<span>Página de vendas</span></a>
-        <a href="/dashboard/system" data-link class="${pageKey === 'system' ? 'active' : ''}">${ic('lock')}<span>Segurança</span></a>` : ''}
-    </div>`);
+    nav.innerHTML = String(html`${section('Início', html`${link('servers', '/dashboard', 'server', 'Servidores')}${link('status', '/dashboard/status', 'activity', 'Status do bot')}`)}
+      ${state.me.isOwner ? html`${section('Bots e clientes', html`${link('bot-servers', '/dashboard/bot-servers', 'layers', 'Servidores do bot')}${link('bots', '/dashboard/bots', 'bot', 'Bots conectados')}${link('clients', '/dashboard/clients', 'users', 'Clientes')}`)}
+        ${section('Site e segurança', html`${link('sales-page', '/dashboard/sales-page', 'globe', 'Página de vendas')}${link('system', '/dashboard/system', 'lock', 'Segurança')}`)}` : ''}`);
     return;
   }
   const g = state.guild;
   switcher.innerHTML = String(html`<a class="guild-switch" href="/dashboard" data-link title="Trocar de servidor">
     ${avatar(g.icon, g.name, 'avatar square')}<span class="name truncate">${g.name}</span>${ic('chevron')}</a>`);
-  nav.innerHTML = NAV.map(([title, keys]) => {
-    const items = keys.filter((k) => g.access.modules.includes(PAGES[k].module));
-    if (!items.length) return '';
-    return String(html`<div class="nav-section"><div class="nav-title">${title}</div>${items.map((k) => html`
-      <a href="/dashboard/${g.id}/${k}" data-link class="${k === pageKey ? 'active' : ''}">${ic(PAGES[k].icon)}<span>${PAGES[k].title}</span>
-      ${k === 'tickets' || k === 'registration' || k === 'suggestions' ? html`<span class="badge hidden" data-badge="${k}"></span>` : ''}</a>`)}</div>`);
-  }).join('');
+  const opened = openGroups();
+  const groups = NAV.map(([title, icon, keys]) => ({ title, icon, keys: keys.filter((k) => PAGES[k] && g.access.modules.includes(PAGES[k].module)) })).filter((gr) => gr.keys.length);
+  nav.innerHTML = String(html`<div class="nav-search">${ic('search')}<input id="nav-filter" type="search" placeholder="Buscar no menu" autocomplete="off" aria-label="Buscar no menu"><kbd class="kbd" title="Atalho para buscar qualquer página">Ctrl K</kbd></div>
+    ${groups.map((gr) => {
+      const hasActive = gr.keys.includes(pageKey);
+      const isOpen = hasActive || opened.has(gr.title) || groups.length <= 2;
+      return html`<div class="nav-section ${isOpen ? 'open' : ''}" data-group="${gr.title}">
+        <button class="nav-title" type="button" aria-expanded="${isOpen ? 'true' : 'false'}">${ic(gr.icon)}<span>${gr.title}</span><span class="nav-count">${gr.keys.length}</span>${ic('chevron', 'icon chev')}</button>
+        <div class="nav-items">${gr.keys.map((k) => html`<a href="/dashboard/${g.id}/${k}" data-link data-key="${k}" class="${k === pageKey ? 'active' : ''}">${ic(PAGES[k].icon)}<span>${PAGES[k].title}</span>
+          ${k === 'tickets' || k === 'registration' || k === 'suggestions' ? html`<span class="badge hidden" data-badge="${k}"></span>` : ''}</a>`)}</div></div>`;
+    })}
+    <div class="nav-empty hidden" id="nav-none">Nada encontrado.</div>`);
+  nav.querySelectorAll('.nav-title').forEach((btn) => btn.addEventListener('click', () => {
+    const sec = btn.closest('.nav-section');
+    const open = !sec.classList.contains('open');
+    sec.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    const set = openGroups();
+    if (open) set.add(sec.dataset.group); else set.delete(sec.dataset.group);
+    saveOpen(set);
+  }));
+  const filter = $('#nav-filter');
+  filter.addEventListener('input', () => {
+    const q = norm(filter.value);
+    nav.classList.toggle('filtering', !!q);
+    let any = false;
+    nav.querySelectorAll('.nav-section').forEach((sec) => {
+      let shown = 0;
+      sec.querySelectorAll('a[data-key]').forEach((a) => {
+        const hit = !q || norm(a.textContent).includes(q) || norm(sec.dataset.group).includes(q);
+        a.classList.toggle('hidden', !hit);
+        if (hit) shown += 1;
+      });
+      sec.classList.toggle('hidden', !shown);
+      if (shown) any = true;
+    });
+    $('#nav-none').classList.toggle('hidden', any);
+  });
+  filter.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { const a = nav.querySelector('a[data-key]:not(.hidden)'); if (a) { filter.value = ''; navigate(a.getAttribute('href')); } }
+    if (e.key === 'Escape') { filter.value = ''; filter.dispatchEvent(new Event('input')); filter.blur(); }
+  });
+  nav.querySelector('a.active')?.scrollIntoView({ block: 'nearest' });
 }
+
+const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+// ───────────────────────────── Busca rápida (Ctrl+K) ─────────────────────────────
+
+function paletteItems() {
+  const items = [];
+  const g = state.guild;
+  if (g) {
+    for (const [title, , keys] of NAV) {
+      for (const k of keys) if (PAGES[k] && g.access.modules.includes(PAGES[k].module)) items.push({ label: PAGES[k].title, group: title, icon: PAGES[k].icon, href: `/dashboard/${g.id}/${k}` });
+    }
+  }
+  if (state.me.isClient) items.push({ label: 'Minha conta', group: 'Conta', icon: 'idcard', href: '/dashboard' });
+  else {
+    items.push({ label: 'Servidores', group: 'Geral', icon: 'server', href: '/dashboard' }, { label: 'Status do bot', group: 'Geral', icon: 'activity', href: '/dashboard/status' });
+    if (state.me.isOwner) {
+      items.push({ label: 'Servidores do bot', group: 'Dono', icon: 'layers', href: '/dashboard/bot-servers' }, { label: 'Bots conectados', group: 'Dono', icon: 'bot', href: '/dashboard/bots' },
+        { label: 'Clientes', group: 'Dono', icon: 'users', href: '/dashboard/clients' }, { label: 'Página de vendas', group: 'Dono', icon: 'globe', href: '/dashboard/sales-page' },
+        { label: 'Segurança', group: 'Dono', icon: 'lock', href: '/dashboard/system' });
+    }
+  }
+  return items;
+}
+
+function openPalette() {
+  if ($('#palette')) return;
+  const items = paletteItems();
+  const wrap = el(html`<div class="palette-backdrop" id="palette"><div class="palette" role="dialog" aria-label="Busca rápida">
+    <div class="palette-input">${ic('search')}<input placeholder="Ir para…  (ex.: tickets, loja, farm)" autocomplete="off"><kbd class="kbd">Esc</kbd></div>
+    <div class="palette-list"></div>
+    <div class="palette-foot"><span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> navegar</span><span><kbd class="kbd">Enter</kbd> abrir</span></div></div></div>`);
+  document.body.appendChild(wrap);
+  const input = $('input', wrap);
+  const list = $('.palette-list', wrap);
+  let shown = items;
+  let idx = 0;
+  const draw = () => {
+    list.innerHTML = shown.length ? String(html`${shown.map((it, i) => html`<a href="${it.href}" class="palette-item ${i === idx ? 'focus' : ''}" data-i="${i}">${ic(it.icon || 'chevronRight')}<span>${it.label}</span><small>${it.group}</small></a>`)}`) : '<div class="palette-empty">Nenhuma página encontrada.</div>';
+    list.querySelector('.focus')?.scrollIntoView({ block: 'nearest' });
+  };
+  const close = () => wrap.remove();
+  const go = (it) => { close(); if (it) navigate(it.href); };
+  input.addEventListener('input', () => { const q = norm(input.value); shown = items.filter((it) => !q || norm(`${it.label} ${it.group}`).includes(q)); idx = 0; draw(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); idx = Math.min(shown.length - 1, idx + 1); draw(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(0, idx - 1); draw(); }
+    if (e.key === 'Enter') { e.preventDefault(); go(shown[idx]); }
+    if (e.key === 'Escape') close();
+  });
+  list.addEventListener('click', (e) => { const a = e.target.closest('[data-i]'); if (!a) return; e.preventDefault(); go(shown[Number(a.dataset.i)]); });
+  wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) close(); });
+  draw();
+  input.focus();
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && state.me) { e.preventDefault(); openPalette(); }
+});
 
 function updateBotPill(status) {
   state.botStatus = status;
@@ -253,6 +353,7 @@ async function route() {
     void content.offsetHeight; // restart entrance animation
     content.style.animation = '';
     await mod.render(content, buildContext(guildId));
+    if (token === navToken) decorateHead(content, def.icon || ({ servers: 'server', status: 'activity', system: 'lock', 'bot-servers': 'layers', bots: 'bot', clients: 'users', 'sales-page': 'globe', portal: 'idcard' })[page]);
   } catch (err) {
     if (token !== navToken) return null;
     if (err.status === 403 || err.status === 404) {
@@ -266,6 +367,15 @@ async function route() {
     }
   }
   return null;
+}
+
+/** Ícone do módulo ao lado do título da página. */
+function decorateHead(root, iconName) {
+  const head = root.querySelector('.page-head');
+  const title = head?.firstElementChild;
+  if (!iconName || !title || title.classList.contains('with-icon')) return;
+  title.classList.add('with-icon');
+  title.insertAdjacentHTML('afterbegin', `<span class="page-icon">${String(ic(iconName))}</span>`);
 }
 
 export function navigate(path, replace = false) {

@@ -3,8 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bot para Discord — Tickets, registro, moderação e painel web</title>
-  <meta name="description" content="Bot completo para Discord com painel web: tickets, registro, moderação, logs, cargos, sugestões, anúncios e mensagens personalizadas.">
+  <title>Bot completo para Discord e FiveM, com painel web</title>
+  <meta name="description" content="Bot para Discord e cidades de FiveM com painel web em português: tickets, loja, set, whitelist, farm, baú, vendas, ações, proteção contra raid, níveis, sorteios e IA.">
+  <meta name="theme-color" content="#040605">
+  <meta property="og:title" content="Bot completo para Discord e FiveM">
+  <meta property="og:description" content="Tickets, loja, set, whitelist, farm, proteção, níveis e IA, tudo num painel web em português.">
+  <meta property="og:image" content="/img/logo.svg">
   <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/landing.css">
@@ -13,83 +17,205 @@
   <header class="nav">
     <div class="wrap nav-inner">
       <a class="brand" href="/"><img id="brand-avatar" src="/img/logo.svg" alt="" width="34" height="34"><span id="brand-name">Bot</span></a>
-      <nav class="links"><a href="#recursos">Recursos</a><a href="#painel">Painel</a><a href="#seguranca">Segurança</a><a href="/vendas">Planos</a><a href="/cliente">Área do cliente</a></nav>
-      <div class="nav-cta"><a class="btn btn-ghost" id="invite" href="/auth/invite">Adicionar ao servidor</a><a class="btn btn-primary" href="/auth/login">Entrar com Discord</a></div>
+      <nav class="links" aria-label="Seções"><a href="#recursos">Recursos</a><a href="#painel">Painel</a><a href="#fivem">FiveM</a><a href="#seguranca">Segurança</a><a href="/vendas">Planos</a></nav>
+      <div class="nav-cta"><a class="btn btn-ghost" href="/cliente">Área do cliente</a><a class="btn btn-primary" href="/auth/login">Entrar com Discord</a></div>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <span class="eyebrow"><span class="status-dot" id="status-dot"></span><span id="status-text">Verificando status…</span></span>
-        <h1>Gerencie seu servidor do Discord <span class="grad">em um só lugar</span></h1>
-        <p>Tickets com transcript, registro com aprovação da equipe, moderação com histórico, logs detalhados, cargos por botão, sugestões e anúncios — tudo configurável por um painel web em tempo real.</p>
-        <div class="cta"><a class="btn btn-primary btn-lg" href="/auth/login">Acessar o painel</a><a class="btn btn-ghost btn-lg" href="#recursos">Ver recursos</a></div>
-        <p class="legal-note">Ao entrar, você concorda com a <a href="/privacidade">Política de privacidade</a>. Usamos só um cookie essencial de login.</p>
+  <main>
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="wrap hero-inner hero-center">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="status-dot" id="status-dot"></span><span id="status-text">Verificando status…</span></span>
+          <h1>O bot que cuida do seu servidor <span class="grad">e da sua cidade</span></h1>
+          <p class="sub">Tickets, loja, set automático, whitelist, farm, baú, vendas, proteção contra raid, níveis e IA. Tudo configurado por um painel web em português, sem precisar programar.</p>
+          <div class="cta">
+            <a class="btn btn-primary btn-lg" id="invite" href="/auth/invite"><span data-icon="bot"></span>Adicionar ao Discord</a>
+            <a class="btn btn-ghost btn-lg" href="/vendas">Ver planos <span data-icon="arrowRight"></span></a>
+          </div>
+          <div class="trust"><span><span data-icon="check"></span>Painel em português</span><span><span data-icon="check"></span>Muda na hora, sem reiniciar</span><span><span data-icon="check"></span>Dados protegidos (LGPD)</span></div>
+        </div>
+
+        <div class="showcase" aria-hidden="true">
+          <div class="float f1"><span class="ic"><span data-icon="ticket"></span></span><div><strong>Ticket #0042 aberto</strong><small>Suporte · agora</small></div></div>
+          <div class="float f2"><span class="ic"><span data-icon="idcard"></span></span><div><strong>Set aprovado</strong><small>PRO | Carlos · apelido trocado</small></div></div>
+          <div class="window">
+            <div class="window-bar"><i></i><i></i><i></i><span class="url">painel · visão geral</span></div>
+            <div class="app-mock">
+              <div class="mock-side">
+                <div class="t">Início</div>
+                <a class="on"><span data-icon="grid"></span>Visão geral</a><a><span data-icon="activity"></span>Atividade</a>
+                <div class="t">Atendimento</div>
+                <a><span data-icon="ticket"></span>Tickets</a><a><span data-icon="cart"></span>Loja</a>
+                <div class="t">Cidade e facção</div>
+                <a><span data-icon="map"></span>FiveM</a><a><span data-icon="sprout"></span>Farm</a><a><span data-icon="box"></span>Baú</a>
+                <div class="t">Segurança</div>
+                <a><span data-icon="shield"></span>Proteção</a>
+              </div>
+              <div class="mock-main">
+                <div class="mock-title"><span class="ic"><span data-icon="grid"></span></span>Visão geral</div>
+                <div class="mock-cards">
+                  <div class="mock-card"><span>Membros</span><b>1.284</b><em>+38 na semana</em></div>
+                  <div class="mock-card"><span>Mensagens</span><b>9.410</b><em>+12%</em></div>
+                  <div class="mock-card"><span>Tickets abertos</span><b>6</b><em>2 aguardando</em></div>
+                  <div class="mock-card"><span>Na cidade agora</span><b>48</b><em>de 128</em></div>
+                </div>
+                <div class="mock-row">
+                  <div class="mock-chart"><div class="h">Atividade do servidor</div>
+                    <svg viewBox="0 0 400 130" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".45"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>
+                      <path d="M0 98 C30 90 50 70 80 74 S130 96 160 80 210 40 240 46 290 70 320 52 370 20 400 26 V130 H0 Z" fill="url(#ga)"/>
+                      <path d="M0 98 C30 90 50 70 80 74 S130 96 160 80 210 40 240 46 290 70 320 52 370 20 400 26" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+                      <path d="M0 112 C40 108 70 100 100 104 S160 110 200 96 260 92 300 98 360 80 400 84" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".8"/></svg></div>
+                  <div class="mock-list"><div class="h">Atividade recente</div>
+                    <div><span class="av"></span>João entrou na cidade<span class="b">FiveM</span></div>
+                    <div><span class="av"></span>Ana comprou VIP Ouro<span class="b">Loja</span></div>
+                    <div><span class="av"></span>Pedro registrou farm<span class="b w">Pendente</span></div>
+                    <div><span class="av"></span>Raid bloqueado<span class="b">Proteção</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="hero-stats">
-        <div class="stat"><span class="value" data-stat="guilds">—</span><span class="label">Servidores</span></div>
-        <div class="stat"><span class="value" data-stat="users">—</span><span class="label">Usuários alcançados</span></div>
+    </section>
+
+    <section class="stats-band" id="stats">
+      <div class="wrap hero-stats reveal">
+        <div class="stat"><span class="value" data-stat="guilds">—</span><span class="label">Servidores usando</span></div>
+        <div class="stat"><span class="value" data-stat="users">—</span><span class="label">Pessoas alcançadas</span></div>
         <div class="stat"><span class="value" data-stat="tickets">—</span><span class="label">Tickets atendidos</span></div>
         <div class="stat"><span class="value" data-stat="commands">—</span><span class="label">Comandos</span></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="recursos">
+    <section class="section" id="recursos">
+      <div class="wrap">
+        <div class="head-center reveal">
+          <span class="kicker"><span data-icon="layers"></span>Recursos</span>
+          <h2>Tudo o que o seu servidor precisa, num bot só</h2>
+          <p class="lead">Você liga só o que vai usar. Escolha um tema para ver o que o bot faz.</p>
+        </div>
+        <div class="feature-tabs" id="feature-tabs" role="tablist"></div>
+        <div class="features" id="features"></div>
+      </div>
+    </section>
+
+    <section class="section alt" id="painel">
+      <div class="wrap split">
+        <div class="reveal">
+          <span class="kicker"><span data-icon="grid"></span>Painel web</span>
+          <h2>Um painel bonito, simples e em tempo real</h2>
+          <p class="lead">Tudo que você muda no painel vale na hora no Discord. Sem comandos complicados e sem reiniciar o bot.</p>
+          <ul class="checks">
+            <li>Menu organizado por temas<small>Atendimento, membros, segurança, cidade, facção e mais.</small></li>
+            <li>Editor de mensagens com prévia do Discord<small>Embeds, botões e menus, vendo como vai ficar.</small></li>
+            <li>Gráficos, rankings e planilhas<small>Atividade, vendas, farm, tempo em call e convites.</small></li>
+            <li>Acesso por cargo da equipe<small>Cada cargo vê só as páginas que você liberar.</small></li>
+          </ul>
+        </div>
+        <div class="dc-card reveal" aria-hidden="true">
+          <div class="dc-msg">
+            <img class="dc-av" src="/img/logo.svg" alt="">
+            <div style="min-width:0;flex:1">
+              <div class="dc-name"><span class="brand-text">Bot</span><span class="app">APP</span><time>Hoje às 14:32</time></div>
+              <div class="dc-embed">
+                <strong>🎫 Central do atendimento · #0042</strong>
+                <div class="dc-fields"><div><b>Atendente</b>@Marina</div><div><b>Categoria</b>Suporte</div><div><b>Aberto por</b>@Lucas</div></div>
+              </div>
+              <div class="dc-btns"><span class="g">✋ Assumir</span><span>🔁 Transferir</span><span>👋 Saudar</span><span class="r">🔒 Finalizar</span></div>
+              <div class="dc-btns"><span>📣 Chamar membro</span><span>🚨 Chamar equipe</span><span>✏️ Renomear</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="fivem">
+      <div class="wrap split rev">
+        <div class="reveal">
+          <span class="kicker"><span data-icon="map"></span>Cidades de FiveM</span>
+          <h2>Feito para quem tem cidade</h2>
+          <p class="lead">O bot conversa com o servidor da sua cidade e cuida da parte chata para a sua equipe.</p>
+          <ul class="checks">
+            <li>Whitelist com perguntas e correção automática<small>Aprovou no Discord, liberou na cidade.</small></li>
+            <li>Apelido automático ao entrar na cidade<small>ID e nome do personagem direto no Discord.</small></li>
+            <li>Status da cidade sempre atualizado<small>Jogadores online, connect e contagem para o próximo RR.</small></li>
+            <li>Farm, baú, vendas e ações da facção<small>Metas, estoque, faturamento e placar com ranking.</small></li>
+          </ul>
+        </div>
+        <div class="dc-card reveal" aria-hidden="true">
+          <div class="dc-msg">
+            <img class="dc-av" src="/img/logo.svg" alt="">
+            <div style="min-width:0;flex:1">
+              <div class="dc-name"><span class="brand-text">Bot</span><span class="app">APP</span><time>Atualizado agora</time></div>
+              <div class="dc-embed">
+                <strong><span class="dot-on"></span>Cidade online</strong>
+                <div class="dc-fields"><div><b>Jogadores</b>48/128</div><div><b>Próximo RR</b>em 2h 14min</div><div><b>Ping</b>32 ms</div></div>
+                <div class="dc-fields" style="grid-template-columns:1fr"><div><b>Connect</b>connect cfx.re/join/abc123</div></div>
+              </div>
+              <div class="dc-btns"><span class="b">🎮 Conectar</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="como">
+      <div class="wrap">
+        <div class="head-center reveal">
+          <span class="kicker"><span data-icon="zap"></span>Como começar</span>
+          <h2>Pronto em poucos minutos</h2>
+          <p class="lead">Não precisa saber programar. É só seguir três passos.</p>
+        </div>
+        <div class="steps reveal">
+          <article><span class="num">1</span><h3>Adicione o bot</h3><p>Convide o bot para o seu servidor com um clique.</p></article>
+          <article><span class="num">2</span><h3>Entre no painel</h3><p>Faça login com a sua conta do Discord e escolha o servidor.</p></article>
+          <article><span class="num">3</span><h3>Ligue o que quiser</h3><p>Ative os recursos, escolha os canais e publique as mensagens.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="seguranca">
+      <div class="wrap">
+        <div class="head-center reveal">
+          <span class="kicker"><span data-icon="lock"></span>Segurança</span>
+          <h2>Seguro por padrão</h2>
+          <p class="lead">Cuidamos do servidor e dos dados de quem usa.</p>
+        </div>
+        <div class="features three reveal">
+          <article><div class="ico"><span data-icon="shield"></span></div><h3>Permissões conferidas no Discord</h3><p>Cada ação confere, direto no Discord, se você ainda tem permissão naquele servidor.</p></article>
+          <article><div class="ico"><span data-icon="lock"></span></div><h3>Proteções do site</h3><p>Sessões protegidas, tokens criptografados, proteção contra ataques e limite de tentativas.</p></article>
+          <article><div class="ico"><span data-icon="history"></span></div><h3>Tudo registrado</h3><p>Logins, acessos negados e mudanças no painel ficam guardados, com o valor antigo e o novo.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section cta-band tight">
+      <div class="wrap">
+        <div class="cta-box reveal">
+          <h2>Bora deixar o seu servidor no automático?</h2>
+          <p class="lead">Adicione o bot e configure tudo pelo painel. Quer um bot com o seu nome e a sua foto? Veja os planos.</p>
+          <div class="cta center"><a class="btn btn-primary btn-lg" href="/auth/login">Entrar com Discord</a><a class="btn btn-ghost btn-lg" href="/vendas">Ver planos</a></div>
+          <p class="legal-note">Ao entrar, você concorda com a <a href="/privacidade">Política de privacidade</a>. Usamos só um cookie essencial de login.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
     <div class="wrap">
-      <h2>Tudo o que sua comunidade precisa</h2>
-      <p class="lead">Cada módulo pode ser ativado, desativado e personalizado individualmente por servidor.</p>
-      <div class="features">
-        <article><div class="ico">🎫</div><h3>Tickets</h3><p>Painéis com botões ou menu, várias categorias, perguntas iniciais, cargos responsáveis, reivindicação, transcript HTML e avaliação do atendimento.</p></article>
-        <article><div class="ico">📝</div><h3>Registro</h3><p>Formulário com até 10 perguntas, aprovação por um ou mais membros da equipe, cargos automáticos, cargo de visitante e histórico completo.</p></article>
-        <article><div class="ico">🛡️</div><h3>Moderação</h3><p>/ban, /kick, /timeout, /warn, /clear, /lock e mais, com casos numerados, punições automáticas por advertências e aviso por DM.</p></article>
-        <article><div class="ico">📜</div><h3>Logs</h3><p>Entradas, saídas, mensagens apagadas e editadas, cargos, apelidos, canais, punições e alterações do painel — cada tipo no canal que você escolher.</p></article>
-        <article><div class="ico">🏷️</div><h3>Cargos</h3><p>Cargos automáticos ao entrar, painéis de cargos por botão, menu ou reação, e cargos temporários com remoção automática.</p></article>
-        <article><div class="ico">💡</div><h3>Sugestões</h3><p>Formulário, votação positiva e negativa, tópicos de discussão, sugestões anônimas e decisões registradas.</p></article>
-        <article><div class="ico">📢</div><h3>Anúncios e mensagens</h3><p>Editor visual de embeds com prévia ao vivo, botões de link, modelos salvos, envio para vários canais e agendamento com repetição.</p></article>
-        <article><div class="ico">⚙️</div><h3>Configuração por servidor</h3><p>Prefixo, idioma (português/inglês), fuso horário, canais principais, cargos de administração e mensagens de boas-vindas.</p></article>
+      <div class="footer-grid">
+        <div><a class="brand" href="/"><img src="/img/logo.svg" alt="" width="30" height="30"><span class="brand-text">Bot</span></a><p>Bot completo para Discord e FiveM, com painel web em português.</p></div>
+        <div><h4>Produto</h4><nav><a href="#recursos">Recursos</a><a href="#fivem">FiveM</a><a href="/vendas">Planos</a></nav></div>
+        <div><h4>Acesso</h4><nav><a href="/auth/login">Entrar com Discord</a><a href="/cliente">Área do cliente</a><a href="/dashboard">Painel</a></nav></div>
+        <div><h4>Legal</h4><nav><a href="/privacidade">Privacidade</a></nav></div>
       </div>
+      <div class="footer-bottom"><span>© <span id="year"></span> <span class="brand-text">Bot</span>. Todos os direitos reservados.</span><span>Não afiliado ao Discord Inc. nem à Cfx.re.</span></div>
     </div>
-  </section>
-
-  <section class="section alt" id="painel">
-    <div class="wrap split">
-      <div>
-        <h2>Um painel que conversa com o bot</h2>
-        <p class="lead">O painel e o bot rodam juntos. Alterações valem na hora, sem reiniciar nada.</p>
-        <ul class="checks">
-          <li>Login seguro com sua conta do Discord</li>
-          <li>Somente servidores que você administra</li>
-          <li>Estatísticas e gráficos de atividade atualizados em tempo real</li>
-          <li>Acesso parcial para cargos da equipe, módulo por módulo</li>
-          <li>Auditoria completa: quem alterou o quê, com valor anterior e novo</li>
-        </ul>
-      </div>
-      <div class="mock" aria-hidden="true">
-        <div class="mock-side"><span></span><span class="on"></span><span></span><span></span><span></span></div>
-        <div class="mock-main"><div class="mock-cards"><i></i><i></i><i></i></div><div class="mock-chart"><b style="height:40%"></b><b style="height:65%"></b><b style="height:50%"></b><b style="height:80%"></b><b style="height:60%"></b><b style="height:90%"></b><b style="height:70%"></b></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="seguranca">
-    <div class="wrap">
-      <h2>Segurança em primeiro lugar</h2>
-      <div class="features three">
-        <article><h3>Permissões verificadas no servidor</h3><p>Cada requisição confere, direto no Discord, se você ainda tem permissão naquele servidor.</p></article>
-        <article><h3>Proteções web</h3><p>Sessões protegidas, tokens criptografados, proteção CSRF, limite de requisições e cabeçalhos de segurança.</p></article>
-        <article><h3>Registro de eventos</h3><p>Logins, acessos negados e ações sensíveis ficam registrados para consulta.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section cta-band">
-    <div class="wrap"><h2>Pronto para começar?</h2><p class="lead">Adicione o bot ao seu servidor e configure tudo pelo painel em poucos minutos.</p>
-      <div class="cta center"><a class="btn btn-primary btn-lg" href="/auth/login">Entrar com Discord</a></div></div>
-  </section>
-
-  <footer class="footer"><div class="wrap"><span>© <span id="year"></span> <span class="brand-text">Bot</span>. Não afiliado ao Discord Inc.</span><span class="footer-links"><a href="/vendas">Planos</a><a href="/privacidade">Privacidade</a><a href="/cliente">Área do cliente</a><a href="/dashboard">Painel</a></span></div></footer>
+  </footer>
+  <script type="module" src="/js/site.js"></script>
   <script type="module" src="/js/landing.js"></script>
 </body>
 </html>

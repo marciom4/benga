@@ -10,9 +10,22 @@
   <link rel="stylesheet" href="/css/landing.css">
 </head>
 <body class="client-login">
+  <aside class="login-side">
+    <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="36" height="36"><span class="brand-text">Bot</span></a>
+    <div>
+      <h2>Tudo do seu bot num painel só.</h2>
+      <ul class="checks">
+        <li>Configure tickets, set, whitelist e muito mais sem programar.</li>
+        <li>Acompanhe farm, baú, vendas e ações da sua facção.</li>
+        <li>Veja relatórios e planilhas atualizados em tempo real.</li>
+      </ul>
+    </div>
+    <p class="foot">Conexão protegida. Sua senha nunca é mostrada para ninguém.</p>
+  </aside>
   <main class="login-wrap">
     <a class="brand login-brand" href="/"><img src="/img/logo.svg" alt="" width="40" height="40"><span id="brand-name">Área do cliente</span></a>
     <form class="login-card" id="form" novalidate>
+      <div class="lock" data-icon="lock"></div>
       <h1 id="title">Área do cliente</h1>
       <p class="muted" id="subtitle">Entre com o usuário e a senha que você recebeu na compra do bot.</p>
       <label for="username">Usuário</label>
@@ -24,8 +37,9 @@
       <button class="btn btn-primary btn-lg" id="submit" type="submit">Entrar</button>
       <p class="login-foot" id="foot">Esqueceu a senha? Fale com quem vendeu o bot para criar uma nova.<br>É administrador do servidor? <a href="/auth/login">Entre com o Discord</a>.</p>
     </form>
-    <p class="legal-note"><a href="/privacidade">Política de privacidade</a></p>
+    <p class="legal-note"><a href="/">Voltar ao início</a> · <a href="/privacidade">Política de privacidade</a></p>
   </main>
+  <script type="module" src="/js/site.js"></script>
   <script type="module" src="/js/cliente.js"></script>
 </body>
 </html>

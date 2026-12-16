@@ -4,7 +4,6 @@ const fmt = (n) => new Intl.NumberFormat('pt-BR', { notation: n >= 10000 ? 'comp
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const safeUrl = (u) => (/^(https?:\/\/|\/|#)/.test(u || '') ? u : '');
 
-$('#year').textContent = new Date().getFullYear();
 
 function contactLinks(c) {
   const out = [];

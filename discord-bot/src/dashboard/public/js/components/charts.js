@@ -1,18 +1,26 @@
 // Chart.js helpers with the dashboard dark theme. Chart is loaded globally from /vendor/chart.js.
-const PALETTE = ['#22c55e', '#38bdf8', '#f59e0b', '#ef4444', '#3b82f6', '#ec4899', '#14b8a6', '#a855f7'];
+const PALETTE = ['#22c55e', '#38bdf8', '#f5a524', '#f05252', '#a78bfa', '#2dd4bf', '#f472b6', '#a3e635'];
 
 function setup() {
   const { Chart } = window;
   if (!Chart || Chart.__themed) return Chart;
-  Chart.defaults.color = '#9fb0a6';
+  Chart.defaults.color = '#8a9a90';
   Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
-  Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+  Chart.defaults.font.size = 11.5;
+  Chart.defaults.borderColor = 'rgba(160,255,200,0.06)';
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
-  Chart.defaults.plugins.legend.labels.boxWidth = 8;
-  Chart.defaults.plugins.tooltip.backgroundColor = '#1a1f2e';
-  Chart.defaults.plugins.tooltip.borderColor = 'rgba(255,255,255,0.12)';
+  Chart.defaults.plugins.legend.labels.boxWidth = 7;
+  Chart.defaults.plugins.legend.labels.boxHeight = 7;
+  Chart.defaults.plugins.legend.labels.padding = 16;
+  Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(13,18,15,0.96)';
+  Chart.defaults.plugins.tooltip.titleColor = '#ecf3ee';
+  Chart.defaults.plugins.tooltip.bodyColor = '#c6d3cb';
+  Chart.defaults.plugins.tooltip.borderColor = 'rgba(160,255,200,0.16)';
   Chart.defaults.plugins.tooltip.borderWidth = 1;
-  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.padding = 12;
+  Chart.defaults.plugins.tooltip.cornerRadius = 10;
+  Chart.defaults.plugins.tooltip.boxPadding = 5;
+  Chart.defaults.plugins.tooltip.usePointStyle = true;
   Chart.__themed = true;
   return Chart;
 }
@@ -45,7 +53,7 @@ export function lineChart(canvas, series, datasets, { stacked = false } = {}) {
     },
     options: {
       responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, stacked, ticks: { precision: 0 } } },
+      scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, stacked, ticks: { precision: 0 }, border: { display: false } } },
       plugins: { legend: { position: 'bottom' } },
     },
   });
@@ -58,9 +66,9 @@ export function barChart(canvas, series, datasets) {
     type: 'bar',
     data: {
       labels: series.map((r) => shortDate(r.date)),
-      datasets: datasets.map((d, i) => ({ label: d.label, data: series.map((r) => r[d.key] || 0), backgroundColor: d.color || PALETTE[i % PALETTE.length], borderRadius: 6, maxBarThickness: 22 })),
+      datasets: datasets.map((d, i) => ({ label: d.label, data: series.map((r) => r[d.key] || 0), backgroundColor: d.color || PALETTE[i % PALETTE.length], borderRadius: 5, borderSkipped: false, maxBarThickness: 22 })),
     },
-    options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false }, stacked: true }, y: { beginAtZero: true, stacked: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom' } } },
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false }, border: { display: false }, stacked: true }, y: { beginAtZero: true, stacked: true, ticks: { precision: 0 }, border: { display: false } } }, plugins: { legend: { position: 'bottom' } } },
   });
 }
 
@@ -69,7 +77,7 @@ export function doughnutChart(canvas, labels, values) {
   if (!Chart) return null;
   return new Chart(canvas.getContext('2d'), {
     type: 'doughnut',
-    data: { labels, datasets: [{ data: values, backgroundColor: PALETTE, borderWidth: 0, hoverOffset: 6 }] },
+    data: { labels, datasets: [{ data: values, backgroundColor: PALETTE, borderWidth: 2, borderColor: '#0c100e', hoverOffset: 6 }] },
     options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'right' } } },
   });
 }

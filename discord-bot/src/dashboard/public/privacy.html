@@ -12,12 +12,13 @@
   <header class="nav">
     <div class="wrap nav-inner">
       <a class="brand" href="/"><img src="/img/logo.svg" alt="" width="34" height="34"><span>{{BRAND}}</span></a>
-      <div class="nav-cta"><a class="btn btn-ghost" href="/">Início</a><a class="btn btn-primary" href="/dashboard">Painel</a></div>
+      <nav class="links" aria-label="Seções"><a href="/">Início</a><a href="/vendas">Planos</a></nav>
+      <div class="nav-cta"><a class="btn btn-ghost" href="/cliente">Área do cliente</a><a class="btn btn-primary" href="/dashboard">Painel</a></div>
     </div>
   </header>
 
   <main class="section legal">
-    <div class="wrap">
+    <div class="wrap narrow">
       <h1>Política de privacidade</h1>
       <p class="muted">Última atualização: {{UPDATED}}</p>
 
@@ -99,6 +100,17 @@
     </div>
   </main>
 
-  <footer class="footer"><div class="wrap"><span>{{BRAND}}</span><span class="footer-links"><a href="/">Início</a><a href="/dashboard">Painel</a></span></div></footer>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><a class="brand" href="/"><img src="/img/logo.svg" alt="" width="30" height="30"><span>{{BRAND}}</span></a><p>Bot completo para Discord e FiveM, com painel web em português.</p></div>
+        <div><h4>Produto</h4><nav><a href="/#recursos">Recursos</a><a href="/#fivem">FiveM</a><a href="/vendas">Planos</a></nav></div>
+        <div><h4>Acesso</h4><nav><a href="/auth/login">Entrar com Discord</a><a href="/cliente">Área do cliente</a><a href="/dashboard">Painel</a></nav></div>
+        <div><h4>Legal</h4><nav><a href="/privacidade">Privacidade</a></nav></div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="year"></span> <span>{{BRAND}}</span>. Todos os direitos reservados.</span><span>Não afiliado ao Discord Inc. nem à Cfx.re.</span></div>
+    </div>
+  </footer>
+  <script type="module" src="/js/site.js"></script>
 </body>
 </html>

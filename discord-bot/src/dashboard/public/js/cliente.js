@@ -21,6 +21,7 @@ if (isOwnerPage) {
 fetch('/api/public/stats').then((r) => r.json()).then((s) => {
   if (s.brandName) {
     document.getElementById('brand-name').textContent = s.brandName;
+    document.querySelectorAll('.brand-text').forEach((el) => { el.textContent = s.brandName; });
     document.title = `${pageName} — ${s.brandName}`;
   }
 }).catch(() => null);
