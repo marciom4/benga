@@ -230,13 +230,36 @@ export async function render(root, ctx) {
       ${toggleRow('allowMemberClose', s.allowMemberClose, 'Usuário pode fechar o próprio ticket')}
       ${toggleRow('pingSupport', s.pingSupport, 'Mencionar cargos responsáveis na abertura')}
       ${toggleRow('pingOpener', s.pingOpener, 'Mencionar o usuário na abertura')}
+      <div class="divider"></div>
+      <h4 style="margin:0 0 6px">Central do atendimento</h4>
+      <p class="help" style="margin:0 0 12px">Painel de botões que a equipe usa dentro de cada ticket (assumir, saudar, chamar, mover, renomear...).</p>
+      <div class="form-grid">
+        <div class="field full"><label>Mensagem do botão "Saudar"</label><textarea class="input" id="greet" rows="3" maxlength="1500">${s.greetMessage || ''}</textarea><span class="help">Use {user} (membro), {staff} (atendente), {server} e {number} (número do ticket).</span></div>
+        <div class="field"><label>Espera para chamar a equipe de novo (minutos)</label><input class="input" type="number" id="cooldown" min="1" max="240" value="${s.staffCallCooldownMinutes ?? 10}"></div>
+      </div>
+      <label style="display:block;margin:10px 0 6px;font-weight:600">Respostas prontas</label>
+      <div id="quick"></div>
+      <button class="btn btn-ghost btn-sm" id="addQuick" type="button">${ic('plus')} Adicionar resposta</button>
     </div><div class="modal-foot"><button class="btn btn-primary" id="save">${ic('save')} Salvar</button></div></div>`);
     const transcript = mount(body, '#transcript', await channelPicker(ctx, s.transcriptChannel));
     const rating = mount(body, '#rating', await channelPicker(ctx, s.ratingChannel));
     const blacklist = mount(body, '#blacklist', await rolePicker(ctx, s.blacklistRoles));
+    let quick = (s.quickReplies || []).map((q) => ({ ...q }));
+    const readQuick = () => { quick = $$('.qr-row', body).map((r) => ({ label: $('.qr-label', r).value.trim(), content: $('.qr-content', r).value.trim() })); };
+    const drawQuick = () => {
+      $('#quick', body).innerHTML = quick.length ? quick.map((q, i) => String(html`<div class="qr-row" style="display:grid;grid-template-columns:minmax(120px,200px) 1fr auto;gap:8px;margin-bottom:8px">
+        <input class="input qr-label" maxlength="80" placeholder="Nome (ex.: Pedir print)" value="${q.label}">
+        <textarea class="input qr-content" rows="2" maxlength="1500" placeholder="Texto enviado no ticket">${q.content}</textarea>
+        <button class="btn btn-ghost btn-sm" type="button" data-rm="${i}" title="Remover">${ic('trash')}</button></div>`)).join('') : '<p class="help">Nenhuma resposta pronta.</p>';
+    };
+    drawQuick();
+    $('#addQuick', body).addEventListener('click', () => { readQuick(); if (quick.length >= 25) return notify.error('Limite', 'Máximo de 25 respostas.'); quick.push({ label: '', content: '' }); drawQuick(); });
+    $('#quick', body).addEventListener('click', (e) => { const btn = e.target.closest('[data-rm]'); if (!btn) return; readQuick(); quick.splice(Number(btn.dataset.rm), 1); drawQuick(); });
     $('#save', body).addEventListener('click', (e) => withLoading(e.currentTarget, () => ctx.saveSettings('tickets', {
       maxOpenPerUser: Number($('#max', body).value), closeDelaySeconds: Number($('#delay', body).value),
       transcriptChannel: transcript.getValue(), ratingChannel: rating.getValue(), blacklistRoles: blacklist.getValue(),
+      greetMessage: $('#greet', body).value, staffCallCooldownMinutes: Number($('#cooldown', body).value),
+      quickReplies: (readQuick(), quick.filter((q) => q.label && q.content)),
       ...Object.fromEntries($$('.toggle-row input', body).map((i) => [i.name, i.checked])),
     }), { success: 'Configurações de tickets salvas' }));
   }

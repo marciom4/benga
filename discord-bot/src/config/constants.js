@@ -28,7 +28,8 @@ const DASHBOARD_MODULES = {
   farm: 'Farm',
   actions: 'Ações',
   chest: 'Baú',
-  sales: 'Vendas',
+  sales: 'Vendas da facção',
+  store: 'Loja',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -68,7 +69,8 @@ const FEATURE_MODULES = {
   farm: 'Farm (contador e canais)',
   actions: 'Contador de ações',
   chest: 'Baú (estoque)',
-  sales: 'Registro de vendas',
+  sales: 'Vendas da facção',
+  store: 'Loja (compra por ticket)',
 };
 
 /** Páginas do painel que todo cliente tem (não dá para tirar). */
@@ -81,7 +83,7 @@ const FEATURE_PAGE = {
   automod: 'protection', antiraid: 'protection', antinuke: 'protection', verification: 'protection', levels: 'levels', giveaways: 'giveaways',
   tempVoice: 'voice', counters: 'voice', invites: 'activity', customCommands: 'customCommands', notifications: 'notifications',
   starboard: 'community', birthdays: 'community', economy: 'community', reminders: 'community', voiceStay: 'voice',
-  whitelist: 'whitelist', fivem: 'fivem', farm: 'farm', actions: 'actions', chest: 'chest', sales: 'sales',
+  whitelist: 'whitelist', fivem: 'fivem', farm: 'farm', actions: 'actions', chest: 'chest', sales: 'sales', store: 'store',
 };
 
 /** Log event types that can be routed to channels. */
@@ -111,7 +113,8 @@ const LOG_TYPES = {
   farm: 'Farm',
   actions: 'Ações',
   chest: 'Baú',
-  sales: 'Vendas',
+  sales: 'Vendas da facção',
+  store: 'Loja',
 };
 
 const LANGUAGES = { 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)' };
@@ -189,6 +192,7 @@ const DEFAULT_SETTINGS = {
     actions: false,
     chest: false,
     sales: false,
+    store: false,
   },
   welcome: {
     joinChannel: null,
@@ -222,6 +226,13 @@ const DEFAULT_SETTINGS = {
     pingSupport: true,
     pingOpener: true,
     blacklistRoles: [],
+    greetMessage: 'Olá {user}! Eu sou {staff} e vou cuidar do seu atendimento. Me conta: como posso te ajudar?',
+    staffCallCooldownMinutes: 10,
+    quickReplies: [
+      { label: 'Aguarde um momento', content: '{user}, já estou verificando. Aguarde um momento, por favor.' },
+      { label: 'Mande uma print', content: '{user}, pode mandar uma print (captura de tela) mostrando o problema?' },
+      { label: 'Resolvido?', content: '{user}, conseguimos resolver? Se estiver tudo certo, vou finalizar o atendimento.' },
+    ],
   },
   registration: {
     panelChannel: null,
@@ -484,6 +495,22 @@ const DEFAULT_SETTINGS = {
     requireValue: false,
     useChest: false,
     allowWithoutStock: false,
+  },
+  store: {
+    panelChannel: null,
+    panelMessageId: null,
+    panel: defaultEmbed('Loja', 'Escolha um produto no menu abaixo. Um canal de compra só seu será aberto com as instruções de pagamento.'),
+    category: null,
+    channelName: 'compra-{user}',
+    staffRoles: [],
+    logChannel: null,
+    currency: 'R$',
+    pixKey: '',
+    pixName: '',
+    instructions: 'Faça o Pix com o valor exato e envie o comprovante pelo botão **Enviar comprovante**. A equipe confere e libera o seu produto.',
+    customerRoles: [],
+    maxOpenPerUser: 1,
+    products: [],
   },
   verification: {
     channel: null,

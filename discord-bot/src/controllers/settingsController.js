@@ -35,6 +35,7 @@ const MODULE_ACCESS = {
   actions: 'actions',
   chest: 'chest',
   sales: 'sales',
+  store: 'store',
 };
 
 function getAll(req, res) {

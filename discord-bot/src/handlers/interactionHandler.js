@@ -2,6 +2,8 @@
 
 const { MessageFlags } = require('discord.js');
 const tickets = require('../systems/tickets');
+const central = require('../systems/ticketCentral');
+const store = require('../systems/store');
 const registration = require('../systems/registration');
 const forms = require('../systems/forms');
 const suggestions = require('../systems/suggestions');
@@ -29,6 +31,27 @@ const routes = {
   'tk:removesel': (i) => tickets.handleMemberSelect(i, 'remove'),
   'tk:rate': (i, id, stars) => tickets.handleRateButton(i, id, stars),
   'tk:ratec': (i, id, stars) => tickets.handleRateSubmit(i, id, stars),
+  'tk:leave': (i) => central.handleLeave(i),
+  'tk:leaveok': (i) => central.handleLeaveConfirm(i),
+  'tk:dmhelp': (i) => central.handleDmHelp(i),
+  'tk:callmember': (i) => central.handleCallMember(i),
+  'tk:callstaff': (i) => central.handleCallStaff(i),
+  'tk:greet': (i) => central.handleGreet(i),
+  'tk:quick': (i) => central.handleQuick(i),
+  'tk:transfer': (i) => central.handleTransfer(i),
+  'tk:transfersel': (i) => central.handleTransferSelect(i),
+  'tk:move': (i) => central.handleMove(i),
+  'tk:movesel': (i) => central.handleMoveSelect(i),
+  'tk:rename': (i) => central.handleRename(i),
+  'tk:renameform': (i) => central.handleRenameSubmit(i),
+  // Loja
+  'lj:pick': (i) => store.handlePick(i),
+  'lj:qty': (i, idx) => store.handleQtySubmit(i, idx),
+  'lj:proof': (i) => store.handleProof(i),
+  'lj:proofform': (i) => store.handleProofSubmit(i),
+  'lj:paid': (i, id) => store.handleDecision(i, id, 'paid'),
+  'lj:deliver': (i, id) => store.handleDecision(i, id, 'delivered'),
+  'lj:cancel': (i, id) => store.handleDecision(i, id, 'cancelled'),
   // Registration
   'rg:start': (i) => registration.handleStart(i),
   'rg:next': (i, page) => registration.handleNext(i, page),

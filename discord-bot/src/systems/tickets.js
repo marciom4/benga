@@ -99,6 +99,7 @@ async function deletePanelMessage(guild, panel) {
 // ───────────────────────────── Opening ─────────────────────────────
 
 function staffRolesFor(ticket) {
+  if (ticket.kind === 'store') return settings.get(ticket.guild_id, 'store').staffRoles || [];
   const category = ticket.category_id ? repo.categories.find(ticket.category_id) : null;
   return category?.support_roles || [];
 }
@@ -196,12 +197,13 @@ function controlRow(guildId, claimed = false) {
 }
 
 /** Creates the ticket channel and database record. */
-async function createTicket(guild, member, category, answers = []) {
+async function createTicket(guild, member, category, answers = [], opts = {}) {
   const cfg = settings.get(guild.id, 'tickets');
   const me = guild.members.me;
+  const kind = opts.kind || 'ticket';
   const ticket = repo.tickets.create({
-    guild_id: guild.id, category_id: category.id, category_name: category.name, panel_id: category.panel_id,
-    opener_id: member.id, opener_tag: member.user.username, answers,
+    guild_id: guild.id, category_id: category.id ?? null, category_name: category.name, panel_id: category.panel_id ?? null,
+    opener_id: member.id, opener_tag: member.user.username, answers, kind,
   });
 
   const name = sanitizeName(category.naming
@@ -235,7 +237,9 @@ async function createTicket(guild, member, category, answers = []) {
   ticket.channel_id = channel.id;
 
   const ctx = buildContext({ member, guild, channel, extra: { 'ticket.number': ticket.number, category: category.name } });
-  const welcome = buildMessage(category.welcome, ctx, { components: [controlRow(guild.id)] });
+  const central = require('./ticketCentral');
+  const welcome = buildMessage(category.welcome, ctx, { components: [central.memberRow(kind, opts.memberButtons || [])] });
+  if (opts.extraEmbeds?.length) welcome.embeds = [...(welcome.embeds || []), ...opts.extraEmbeds].slice(0, 10);
   if (answers.length) {
     const answersEmbed = new EmbedBuilder().setColor(0x22c55e).setTitle(t(guild.id, 'tickets.answers'))
       .addFields(answers.slice(0, 25).map((a) => ({ name: a.question.slice(0, 256), value: (a.answer || '—').slice(0, 1024) })));
@@ -250,6 +254,8 @@ async function createTicket(guild, member, category, answers = []) {
   }
   const sent = await channel.send(welcome);
   await sent.pin().catch(() => null);
+  const panelMsg = await channel.send(central.centralPayload(guild, ticket)).catch((err) => { logger.warn('Falha ao enviar a central do ticket', err.message); return null; });
+  if (panelMsg) { repo.tickets.setControl(ticket.id, panelMsg.id); ticket.control_message_id = panelMsg.id; }
 
   stats.increment(guild.id, 'tickets_opened');
   bus.realtime(guild.id, 'ticket:opened', { id: ticket.id, number: ticket.number, opener: member.user.username, category: category.name });
@@ -281,7 +287,10 @@ async function handleClaim(interaction) {
   if (ticket.claimed_by) return interaction.reply({ embeds: [quick.warning(t(interaction.guildId, 'tickets.error.alreadyClaimed', { user: `<@${ticket.claimed_by}>` }))], flags: MessageFlags.Ephemeral });
 
   repo.tickets.claim(ticket.id, interaction.user.id);
-  if (interaction.isButton()) {
+  if (interaction.isButton() && interaction.message.id === ticket.control_message_id) {
+    await interaction.update(require('./ticketCentral').centralPayload(interaction.guild, repo.tickets.find(ticket.id))).catch(() => null);
+    await interaction.channel.send({ embeds: [quick.success(t(interaction.guildId, 'tickets.claimed', { user: `<@${interaction.user.id}>` }))] });
+  } else if (interaction.isButton()) {
     await interaction.update({ components: [controlRow(interaction.guildId, true), ...interaction.message.components.slice(1)] }).catch(() => null);
     await interaction.channel.send({ embeds: [quick.success(t(interaction.guildId, 'tickets.claimed', { user: `<@${interaction.user.id}>` }))] });
   } else {
@@ -335,6 +344,7 @@ async function changeMembers(guild, channel, ticket, userIds, mode, actor) {
 }
 
 async function handleMemberSelect(interaction, mode) {
+  const refresh = () => { const tk = ticketFromInteraction(interaction); if (tk) require('./ticketCentral').refresh(interaction.guild, tk).catch(() => null); };
   const ticket = ticketFromInteraction(interaction);
   if (!ticket) return interaction.update({ content: t(interaction.guildId, 'tickets.error.notTicket'), components: [] });
   if (!isStaff(interaction.member, ticket)) return interaction.update({ content: t(interaction.guildId, 'tickets.error.staffOnly'), components: [] });
@@ -346,6 +356,7 @@ async function handleMemberSelect(interaction, mode) {
         users: changed.map((id) => `<@${id}>`).join(', '), by: `<@${interaction.user.id}>`,
       }))],
     });
+    refresh();
   }
 }
 
@@ -401,6 +412,7 @@ async function closeTicket(guild, ticket, closer, reason = null) {
     }
 
     repo.tickets.close(ticket.id, { closedBy: closer.id, reason, transcriptFile, messageCount });
+    if (ticket.kind === 'store') await require('./store').onTicketClosed(guild, ticket, closer).catch(() => null);
     stats.increment(guild.id, 'tickets_closed');
     bus.realtime(guild.id, 'ticket:closed', { id: ticket.id, number: ticket.number, by: closer.username });
 
@@ -526,6 +538,7 @@ async function onChannelDeleted(channel) {
   const ticket = repo.tickets.findByChannel(channel.id);
   if (!ticket || ticket.status !== 'open' || closing.has(ticket.id)) return;
   repo.tickets.close(ticket.id, { closedBy: null, reason: t(channel.guild.id, 'tickets.channelDeleted'), transcriptFile: null, messageCount: 0 });
+  if (ticket.kind === 'store') await require('./store').onTicketClosed(channel.guild, ticket, null).catch(() => null);
   stats.increment(channel.guild.id, 'tickets_closed');
   bus.realtime(channel.guild.id, 'ticket:closed', { id: ticket.id, number: ticket.number });
   await logs.log(channel.guild, 'tickets', {
@@ -543,6 +556,7 @@ const ticketInfo = (ticket, guildId) => [
 ];
 
 module.exports = {
+  sanitizeName, staffRolesFor,
   buildPanelMessage, publishPanel, deletePanelMessage, createTicket, closeTicket, changeMembers, isStaff, canClose,
   handleOpenRequest, handleFormSubmit, handleClaim, handleMemberPrompt, handleMemberSelect, handleCloseButton,
   handleCloseSubmit, handleRateButton, handleRateSubmit, onChannelDeleted, ticketFromInteraction, ticketInfo,

@@ -866,4 +866,37 @@ module.exports = [
       );
     `,
   },
+  {
+    version: 15,
+    name: 'ticket_central_store',
+    sql: `
+      ALTER TABLE tickets ADD COLUMN kind TEXT NOT NULL DEFAULT 'ticket';
+      ALTER TABLE tickets ADD COLUMN control_message_id TEXT;
+      ALTER TABLE tickets ADD COLUMN staff_called_at INTEGER;
+      CREATE TABLE store_orders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        product TEXT NOT NULL,
+        quantity INTEGER NOT NULL DEFAULT 1,
+        unit_price REAL NOT NULL DEFAULT 0,
+        total REAL NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'pending',
+        note TEXT,
+        proof_url TEXT,
+        ticket_id INTEGER,
+        channel_id TEXT,
+        message_id TEXT,
+        handled_by TEXT,
+        handled_tag TEXT,
+        created_at INTEGER NOT NULL,
+        paid_at INTEGER,
+        delivered_at INTEGER,
+        cancelled_at INTEGER
+      );
+      CREATE INDEX idx_store_orders_guild ON store_orders(guild_id, created_at DESC);
+      CREATE INDEX idx_store_orders_ticket ON store_orders(ticket_id);
+    `,
+  },
 ];

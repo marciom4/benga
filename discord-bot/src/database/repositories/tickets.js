@@ -75,8 +75,8 @@ const tickets = {
     return db.transaction(() => {
       const next = db.prepare('SELECT COALESCE(MAX(number), 0) + 1 AS n FROM tickets WHERE guild_id = ?').get(d.guild_id).n;
       const info = db.prepare(`INSERT INTO tickets (guild_id, number, channel_id, category_id, category_name, panel_id, opener_id, opener_tag,
-        status, opened_at, answers, members) VALUES (?,?,?,?,?,?,?,?, 'open', ?, ?, '[]')`)
-        .run(d.guild_id, next, d.channel_id || null, d.category_id, d.category_name, d.panel_id, d.opener_id, d.opener_tag, Date.now(), json(d.answers || []));
+        status, opened_at, answers, members, kind) VALUES (?,?,?,?,?,?,?,?, 'open', ?, ?, '[]', ?)`)
+        .run(d.guild_id, next, d.channel_id || null, d.category_id ?? null, d.category_name, d.panel_id ?? null, d.opener_id, d.opener_tag, Date.now(), json(d.answers || []), d.kind || 'ticket');
       return tickets.find(info.lastInsertRowid);
     })();
   },
@@ -93,7 +93,16 @@ const tickets = {
     get().prepare('DELETE FROM tickets WHERE id = ?').run(id);
   },
   countOpenByUser(guildId, userId) {
-    return get().prepare("SELECT COUNT(*) AS c FROM tickets WHERE guild_id = ? AND opener_id = ? AND status = 'open'").get(guildId, userId).c;
+    return get().prepare("SELECT COUNT(*) AS c FROM tickets WHERE guild_id = ? AND opener_id = ? AND status = 'open' AND kind != 'store'").get(guildId, userId).c;
+  },
+  setControl(id, messageId) {
+    get().prepare('UPDATE tickets SET control_message_id = ? WHERE id = ?').run(messageId, id);
+  },
+  setCategory(id, categoryId, categoryName) {
+    get().prepare('UPDATE tickets SET category_id = ?, category_name = ? WHERE id = ?').run(categoryId, categoryName, id);
+  },
+  staffCalled(id, at = Date.now()) {
+    get().prepare('UPDATE tickets SET staff_called_at = ? WHERE id = ?').run(at, id);
   },
   claim(id, userId) {
     get().prepare('UPDATE tickets SET claimed_by = ? WHERE id = ?').run(userId, id);

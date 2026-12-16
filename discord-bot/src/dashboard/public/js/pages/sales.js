@@ -6,7 +6,7 @@ import { qs } from '../api.js';
 const RANGES = { today: 'Hoje', week: 'Esta semana', month: 'Este mês', '7d': 'Últimos 7 dias', '30d': 'Últimos 30 dias', '90d': 'Últimos 90 dias', all: 'Tudo' };
 
 export async function render(root, ctx) {
-  root.innerHTML = String(html`${pageHead('Vendas', 'A equipe registra cada venda no Discord. Aqui você vê o faturamento, quem mais vende, os produtos mais vendidos, os compradores e todo o histórico.')}
+  root.innerHTML = String(html`${pageHead('Vendas da facção', 'A equipe registra cada venda no Discord. Aqui você vê o faturamento, quem mais vende, os produtos mais vendidos, os compradores e todo o histórico.')}
     <div id="switch"></div><div id="tabs"></div><div id="tab-body"></div>`);
   const body = $('#tab-body', root);
   const charts = [];

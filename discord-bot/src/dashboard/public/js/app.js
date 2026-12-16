@@ -25,7 +25,8 @@ const PAGES = {
   farm: { title: 'Farm', module: 'farm', icon: 'layers', load: () => import('./pages/farm.js') },
   actions: { title: 'Ações', module: 'actions', icon: 'zap', load: () => import('./pages/actions.js') },
   chest: { title: 'Baú', module: 'chest', icon: 'inbox', load: () => import('./pages/chest.js') },
-  sales: { title: 'Vendas', module: 'sales', icon: 'star', load: () => import('./pages/sales.js') },
+  sales: { title: 'Vendas da facção', module: 'sales', icon: 'star', load: () => import('./pages/sales.js') },
+  store: { title: 'Loja', module: 'store', icon: 'gift', load: () => import('./pages/store.js') },
   voice: { title: 'Voz e contadores', module: 'voice', icon: 'server', load: () => import('./pages/voice.js') },
   activity: { title: 'Atividade e convites', module: 'activity', icon: 'activity', load: () => import('./pages/activity.js') },
   'custom-commands': { title: 'Comandos personalizados', module: 'customCommands', icon: 'zap', load: () => import('./pages/customCommands.js') },
@@ -45,7 +46,7 @@ const PAGES = {
 
 const NAV = [
   ['Geral', ['overview', 'activity', 'settings']],
-  ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles', 'levels', 'giveaways', 'voice', 'community', 'custom-commands']],
+  ['Módulos', ['tickets', 'store', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles', 'levels', 'giveaways', 'voice', 'community', 'custom-commands']],
   ['Cidade (FiveM)', ['whitelist', 'fivem', 'farm', 'actions', 'chest', 'sales']],
   ['Comunicação', ['messages', 'auto-messages', 'announcements', 'notifications', 'ai']],
   ['Administração', ['logs', 'audit', 'backups', 'permissions']],
