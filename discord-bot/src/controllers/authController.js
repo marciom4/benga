@@ -26,13 +26,21 @@ async function callback(req, res) {
   try {
     const token = await oauth.exchangeCode(String(code));
     const [user, guilds] = await Promise.all([oauth.fetchUser(token.access_token), oauth.fetchGuilds(token.access_token)]);
+    // Só o dono do bot pode entrar com o Discord. Clientes entram com usuário e senha.
+    const { isOwnerId } = require('../dashboard/middleware/auth');
+    if (!(await isOwnerId(req, user.id).catch(() => false))) {
+      oauth.revokeToken(token.access_token);
+      securityEvent('login_denied_not_owner', req, { userId: user.id, username: user.username });
+      logger.warn(`Login com Discord recusado: ${user.username} (${user.id}) não é o dono do bot.`);
+      return res.redirect('/?login=denied');
+    }
     // Regenerate the session to prevent session fixation.
     req.session.regenerate((err) => {
       if (err) {
         logger.error('Falha ao regenerar sessão', err);
         return res.redirect('/?login=error');
       }
-      req.session.user = { id: user.id, username: user.username, global_name: user.global_name, avatar: user.avatar };
+      req.session.user = { id: user.id, username: user.username, global_name: user.global_name, avatar: user.avatar, ownerOk: true };
       req.session.tokens = {
         access: encrypt(token.access_token),
         refresh: token.refresh_token ? encrypt(token.refresh_token) : null,

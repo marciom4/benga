@@ -490,3 +490,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
   .feed-row, .topic-body { animation: none; opacity: 1; transform: none; }
   .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* Aviso de login recusado */
+.login-notice { margin-bottom: 28px; padding: 14px 18px; clip-path: var(--cut); background: rgba(255, 77, 109, .12); box-shadow: inset 3px 0 0 var(--red); color: #ffc2cc; font: 600 14px var(--hud); grid-column: 1 / -1; }

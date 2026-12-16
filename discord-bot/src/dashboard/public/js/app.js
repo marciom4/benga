@@ -398,7 +398,7 @@ function connectSocket() {
   if (typeof window.io !== 'function') return null;
   const socket = window.io({ transports: ['websocket', 'polling'] });
   socket.on('connect', () => { if (state.guild) socket.emit('guild:join', state.guild.id, () => null); });
-  socket.on('connect_error', (err) => { if (err.message === 'unauthorized') window.location.href = '/auth/login'; });
+  socket.on('connect_error', (err) => { if (err.message === 'unauthorized') window.location.href = window.__loginPage || '/cliente'; });
   socket.on('disconnect', () => updateBotPill({ ...(state.botStatus || {}), online: false }));
   socket.on('bot:status', updateBotPill);
   socket.on('settings:updated', (p) => {

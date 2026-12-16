@@ -157,7 +157,7 @@ npm run check
 | `HOST` | não | Interface do painel. Use `127.0.0.1` quando o acesso externo for por túnel (o script do Raspberry Pi já faz isso). |
 | `DEV_GUILD_ID` | não | Se definido, os comandos slash são registrados só nesse servidor (aparecem na hora). Vazio = registro global (pode levar alguns minutos). |
 | `AUTO_DEPLOY_COMMANDS` | não | Registrar os comandos ao iniciar (padrão `true`). |
-| `OWNER_IDS` | não | IDs de usuário (separados por vírgula) que também são donos do bot. O dono da aplicação no Developer Portal (ou os membros do time dono dela) já é reconhecido automaticamente. Os donos veem as páginas **Servidores do bot** (todos os servidores em que o bot está) e **Segurança**. |
+| `OWNER_IDS` | recomendado | IDs de usuário (separados por vírgula) dos donos do bot. **Só os donos conseguem entrar no painel com o Discord**; clientes entram com usuário e senha. O dono da aplicação no Developer Portal também é reconhecido, mas no Render isso só funciona com o bot ligado, por isso coloque o seu ID aqui também. |
 | `SESSION_TTL_HOURS` | não | Duração da sessão (padrão 168 h). |
 | `TRUST_PROXY` | não | `true` atrás de Nginx/Cloudflare/etc., para IP real e cookies seguros. |
 | `DATABASE_PATH` | não | Arquivo SQLite (padrão `./data/bot.sqlite`). |

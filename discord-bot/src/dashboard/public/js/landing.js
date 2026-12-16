@@ -94,3 +94,19 @@ async function loadStats() {
 
 loadStats();
 setInterval(loadStats, 60_000);
+
+// Aviso quando alguém tenta entrar com o Discord sem ser o dono.
+const loginMsg = {
+  denied: 'Só o dono do bot pode entrar com o Discord. Se você é cliente, use a Área do cliente com o seu usuário e senha.',
+  cancelled: 'Login cancelado.',
+  invalid: 'O login expirou. Tente de novo.',
+  error: 'Não foi possível entrar agora. Tente de novo em alguns minutos.',
+}[new URLSearchParams(window.location.search).get('login')];
+if (loginMsg) {
+  const bar = document.createElement('div');
+  bar.className = 'login-notice';
+  bar.setAttribute('role', 'alert');
+  bar.textContent = loginMsg;
+  document.querySelector('.hero .wrap')?.prepend(bar);
+  history.replaceState(null, '', window.location.pathname);
+}

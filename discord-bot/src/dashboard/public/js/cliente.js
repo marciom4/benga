@@ -14,7 +14,7 @@ const pageName = isOwnerPage ? 'Painel do dono' : 'Área do cliente';
 if (isOwnerPage) {
   document.getElementById('title').textContent = pageName;
   document.getElementById('subtitle').textContent = 'Entre com o usuário e a senha do dono do bot.';
-  document.getElementById('foot').innerHTML = 'Também dá para entrar <a href="/auth/login">com o Discord</a>.';
+  document.getElementById('foot').innerHTML = 'Você também pode entrar <a href="/auth/login">com o Discord</a>, se a conta for a do dono.';
   document.title = pageName;
 }
 

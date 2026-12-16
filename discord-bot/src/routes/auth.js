@@ -10,7 +10,10 @@ const router = express.Router();
 
 router.get('/login', authLimiter, auth.login);
 router.get('/callback', authLimiter, asyncHandler(auth.callback));
-// Public shortcut to add the bot to a server (used by the landing page).
-router.get('/invite', (req, res) => res.redirect(botInviteUrl()));
+// Link para adicionar o bot: só para o dono logado (o site público não mostra mais).
+router.get('/invite', (req, res) => {
+  if (req.session?.admin || req.session?.user?.ownerOk) return res.redirect(botInviteUrl());
+  return res.redirect('/');
+});
 
 module.exports = router;

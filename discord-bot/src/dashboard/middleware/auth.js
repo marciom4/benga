@@ -9,6 +9,12 @@ const viewerId = (req) => req.session?.user?.id || (req.session?.admin ? 'admin'
 
 function requireAuth(req, res, next) {
   if (req.session?.user) {
+    // Só o dono entra com o Discord. Sessões antigas (de antes dessa regra) saem.
+    if (!req.session.user.ownerOk) {
+      securityEvent('non_owner_session_blocked', req, { userId: req.session.user.id });
+      req.session.destroy(() => {});
+      return res.status(401).json({ error: 'Só o dono do bot pode entrar com o Discord.' });
+    }
     req.actor = { id: req.session.user.id, tag: req.session.user.username, ip: req.ip };
     return next();
   }
@@ -26,7 +32,11 @@ function requireAuth(req, res, next) {
 /** OWNER_IDS, or the application owner as reported by the bot (locally or through the bridge). */
 async function isOwnerRequest(req) {
   if (req.session?.admin) return true; // login do dono com usuário e senha
-  const id = req.session?.user?.id;
+  return isOwnerId(req, req.session?.user?.id);
+}
+
+/** Confere se um ID do Discord é do dono: OWNER_IDS ou o dono da aplicação no Developer Portal. */
+async function isOwnerId(req, id) {
   if (!id) return false;
   if (config.discord.ownerIds.includes(id)) return true;
   const client = req.app.get('client');
@@ -49,4 +59,4 @@ function requireClient(req, res, next) {
   return res.status(403).json({ error: 'Área só para clientes.' });
 }
 
-module.exports = { requireAuth, requireOwner, requireClient, isOwnerRequest, viewerId };
+module.exports = { isOwnerId, requireAuth, requireOwner, requireClient, isOwnerRequest, viewerId };
