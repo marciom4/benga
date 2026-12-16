@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planos — Bot para Discord e FiveM</title>
+  <meta name="description" content="Bot completo para Discord e FiveM com painel web: tickets, set, whitelist, farm, baú, vendas, ações, proteção, níveis, sorteios e IA.">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body class="sales">
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/"><img id="brand-avatar" src="/img/logo.svg" alt="" width="34" height="34"><span id="brand-name">Bot</span></a>
+      <nav class="links"><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a></nav>
+      <div class="nav-cta"><a class="btn btn-ghost" href="/cliente">Área do cliente</a><a class="btn btn-primary" data-cta href="#planos">Quero o meu bot</a></div>
+    </div>
+  </header>
+
+  <main id="page" aria-busy="true">
+    <section class="hero">
+      <div class="wrap hero-inner one">
+        <div class="hero-copy">
+          <span class="eyebrow" id="badge"><span class="status-dot on"></span><span></span></span>
+          <h1 id="headline">Carregando…</h1>
+          <p id="subtitle"></p>
+          <div class="cta"><a class="btn btn-primary btn-lg" data-cta href="#planos">Quero o meu bot</a><a class="btn btn-ghost btn-lg" href="#recursos">Ver recursos</a></div>
+          <ul class="pills" id="highlights"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stats-band"><div class="wrap"><div class="hero-stats row">
+      <div class="stat"><span class="value" data-stat="guilds">—</span><span class="label">Servidores usando</span></div>
+      <div class="stat"><span class="value" data-stat="users">—</span><span class="label">Pessoas alcançadas</span></div>
+      <div class="stat"><span class="value" data-stat="tickets">—</span><span class="label">Tickets atendidos</span></div>
+      <div class="stat"><span class="value" data-stat="commands">—</span><span class="label">Comandos</span></div>
+    </div></div></section>
+
+    <section class="section" id="recursos"><div class="wrap">
+      <h2>Tudo num bot só</h2><p class="lead">Você liga só o que vai usar. Cada recurso é configurado pelo painel, sem precisar saber programar.</p>
+      <div class="features" id="features"></div></div></section>
+
+    <section class="section alt" id="planos"><div class="wrap">
+      <h2>Planos</h2><p class="lead">Escolha o plano e chame a gente. O bot sai com o nome e a foto que você quiser.</p>
+      <div class="plans" id="plans"></div></div></section>
+
+    <section class="section" id="como"><div class="wrap">
+      <h2>Como funciona</h2><div class="steps" id="steps"></div></div></section>
+
+    <section class="section alt" id="duvidas"><div class="wrap narrow">
+      <h2>Perguntas frequentes</h2><div class="faq" id="faq"></div></div></section>
+
+    <section class="section cta-band" id="contato"><div class="wrap">
+      <h2>Vamos montar o seu bot?</h2><p class="lead">Chame a gente e tire todas as dúvidas antes de comprar.</p>
+      <div class="cta center" id="contacts"></div><p class="legal-note" id="footer-note"></p></div></section>
+  </main>
+
+  <section class="section hidden" id="off"><div class="wrap narrow" style="text-align:center"><h2>Página indisponível</h2><p class="lead" style="margin-inline:auto">As vendas estão fechadas no momento. Volte mais tarde.</p><div class="cta center"><a class="btn btn-ghost" href="/">Voltar ao início</a></div></div></section>
+
+  <footer class="footer"><div class="wrap"><span>© <span id="year"></span> <span class="brand-text">Bot</span>. Não afiliado ao Discord Inc. nem à Cfx.re.</span><span class="footer-links"><a href="/">Início</a><a href="/privacidade">Privacidade</a><a href="/cliente">Área do cliente</a></span></div></footer>
+  <script type="module" src="/js/vendas.js"></script>
+</body>
+</html>

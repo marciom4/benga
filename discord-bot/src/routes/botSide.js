@@ -25,6 +25,18 @@ const idOf = (req) => {
 };
 
 function mountBotSide(router) {
+  // Página de vendas do site (dono)
+  const salesPage = require('../services/salesPage');
+  router.get('/system/sales-page', requireOwner, h((req, res) => res.json({ content: salesPage.load(), defaults: salesPage.DEFAULT })));
+  router.put('/system/sales-page', requireOwner, h((req, res) => {
+    try {
+      res.json({ content: salesPage.save(req.body) });
+    } catch (err) {
+      if (err instanceof salesPage.SalesPageError) throw new HttpError(400, err.message);
+      throw err;
+    }
+  }));
+
   // Bots extras (dono)
   router.get('/system/bots', requireOwner, h(bots.list));
   router.post('/system/bots', requireOwner, h(bots.add));

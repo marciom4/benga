@@ -114,6 +114,10 @@ function createServer(client, { bridge = null } = {}) {
     return res.sendFile(path.join(PUBLIC_DIR, 'app.html'));
   });
   // Login do dono com usuário e senha (ADMIN_USERNAME / ADMIN_PASSWORD): mesma tela da área do cliente.
+  app.get(['/vendas', '/planos', '/comprar'], (req, res) => {
+    if (req.path !== '/vendas') return res.redirect(301, '/vendas');
+    return res.sendFile(path.join(PUBLIC_DIR, 'vendas.html'));
+  });
   app.get('/dono', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'cliente.html')));
   app.get(['/cliente', '/clientes'], (req, res) => {
     if (req.path !== '/cliente') return res.redirect(301, '/cliente');

@@ -812,4 +812,58 @@ module.exports = [
       CREATE INDEX idx_action_part_user ON action_participants(user_id);
     `,
   },
+  {
+    version: 14,
+    name: 'chest_sales_site',
+    sql: `
+      CREATE TABLE chest_items (
+        guild_id TEXT NOT NULL,
+        name_key TEXT NOT NULL,
+        name TEXT NOT NULL,
+        quantity INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (guild_id, name_key)
+      );
+      CREATE TABLE chest_moves (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT,
+        user_tag TEXT,
+        type TEXT NOT NULL,
+        item TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        balance INTEGER NOT NULL,
+        note TEXT,
+        sale_id INTEGER,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_chest_moves_guild ON chest_moves(guild_id, created_at DESC);
+      CREATE TABLE sales (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        seller_id TEXT NOT NULL,
+        seller_tag TEXT,
+        buyer TEXT,
+        item TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        unit_price INTEGER NOT NULL DEFAULT 0,
+        total INTEGER NOT NULL DEFAULT 0,
+        commission INTEGER NOT NULL DEFAULT 0,
+        note TEXT,
+        status TEXT NOT NULL DEFAULT 'done',
+        from_chest INTEGER NOT NULL DEFAULT 0,
+        cancelled_by TEXT,
+        cancelled_at INTEGER,
+        channel_id TEXT,
+        message_id TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_sales_guild ON sales(guild_id, created_at DESC);
+      CREATE TABLE site_content (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+    `,
+  },
 ];

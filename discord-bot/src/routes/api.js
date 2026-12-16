@@ -20,6 +20,7 @@ function createApiRouter(client, bridge = null) {
 
   // Public
   router.get('/public/stats', h(bot.publicStats));
+  router.get('/public/sales-page', h((req, res) => res.json(require('../services/salesPage').publicContent())));
   router.get('/public/leaderboard/:guildId', h(require('../controllers/levelsController').publicLeaderboard));
   router.post('/client-auth/login', clientLoginLimiter, h((req, res) => clientLogin(req, res, (body) => require('./botSide').verifyClientLogin(body))));
   // Script da cidade (FiveM): autenticado pela chave no corpo do pedido.
@@ -81,6 +82,11 @@ function createPanelRouter(bridge) {
     if (!bridge.connected()) return res.json({ ...OFFLINE_STATUS, tickets: 0, brandName: config.brandName });
     return forward(req, res);
   }));
+  // Sem o bot, a página de vendas mostra o texto padrão (o salvo fica no banco do bot).
+  router.get('/public/sales-page', h(async (req, res) => {
+    if (!bridge.connected()) return res.json(require('../services/salesPage').DEFAULT);
+    return forward(req, res);
+  }));
   router.get('/public/leaderboard/:guildId', h(async (req, res) => {
     if (!/^\d{15,25}$/.test(req.params.guildId)) return res.status(404).json({ error: 'Ranking não encontrado.' });
     if (!bridge.connected()) return res.status(503).json({ error: 'O bot está iniciando. Tente de novo em alguns segundos.' });
@@ -136,7 +142,7 @@ function createPanelRouter(bridge) {
     if (res.statusCode === 200) require('../services/securityLog').securityEvent('bot_left_guild', req, { guildId: req.params.guildId, name: req.body?.confirm });
   }));
   // Bots extras: só o dono. A ação acontece no bot; o registro de segurança fica aqui no painel.
-  router.all(/^\/system\/(bots|clients)(\/.*)?$/, requireOwner, h(async (req, res) => {
+  router.all(/^\/system\/(bots|clients|sales-page)(\/.*)?$/, requireOwner, h(async (req, res) => {
     if (!bridge.connected()) throw new HttpError(503, 'O bot não está conectado ao painel no momento.');
     await forward(req, res);
     if (req.method !== 'GET' && res.statusCode < 300) {

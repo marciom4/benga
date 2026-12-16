@@ -33,6 +33,8 @@ const MODULE_ACCESS = {
   fivem: 'fivem',
   farm: 'farm',
   actions: 'actions',
+  chest: 'chest',
+  sales: 'sales',
 };
 
 function getAll(req, res) {

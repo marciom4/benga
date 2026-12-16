@@ -8,6 +8,7 @@ const PAGES = {
   'bot-servers': { title: 'Servidores do bot', load: () => import('./pages/botServers.js') },
   bots: { title: 'Bots conectados', load: () => import('./pages/bots.js') },
   clients: { title: 'Clientes', load: () => import('./pages/clients.js') },
+  'sales-page': { title: 'Página de vendas', load: () => import('./pages/salespage.js') },
   portal: { title: 'Minha conta', load: () => import('./pages/portal.js') },
   overview: { title: 'Visão geral', module: 'overview', icon: 'grid', load: () => import('./pages/overview.js') },
   settings: { title: 'Configurações', module: 'settings', icon: 'settings', load: () => import('./pages/settings.js') },
@@ -23,6 +24,8 @@ const PAGES = {
   fivem: { title: 'FiveM (cidade)', module: 'fivem', icon: 'gamepad', load: () => import('./pages/fivem.js') },
   farm: { title: 'Farm', module: 'farm', icon: 'layers', load: () => import('./pages/farm.js') },
   actions: { title: 'Ações', module: 'actions', icon: 'zap', load: () => import('./pages/actions.js') },
+  chest: { title: 'Baú', module: 'chest', icon: 'inbox', load: () => import('./pages/chest.js') },
+  sales: { title: 'Vendas', module: 'sales', icon: 'star', load: () => import('./pages/sales.js') },
   voice: { title: 'Voz e contadores', module: 'voice', icon: 'server', load: () => import('./pages/voice.js') },
   activity: { title: 'Atividade e convites', module: 'activity', icon: 'activity', load: () => import('./pages/activity.js') },
   'custom-commands': { title: 'Comandos personalizados', module: 'customCommands', icon: 'zap', load: () => import('./pages/customCommands.js') },
@@ -43,7 +46,7 @@ const PAGES = {
 const NAV = [
   ['Geral', ['overview', 'activity', 'settings']],
   ['Módulos', ['tickets', 'registration', 'forms', 'set', 'suggestions', 'moderation', 'protection', 'roles', 'levels', 'giveaways', 'voice', 'community', 'custom-commands']],
-  ['Cidade (FiveM)', ['whitelist', 'fivem', 'farm', 'actions']],
+  ['Cidade (FiveM)', ['whitelist', 'fivem', 'farm', 'actions', 'chest', 'sales']],
   ['Comunicação', ['messages', 'auto-messages', 'announcements', 'notifications', 'ai']],
   ['Administração', ['logs', 'audit', 'backups', 'permissions']],
 ];
@@ -120,6 +123,7 @@ function renderNav(pageKey) {
       ${state.me.isOwner ? html`<a href="/dashboard/bot-servers" data-link class="${pageKey === 'bot-servers' ? 'active' : ''}">${ic('layers')}<span>Servidores do bot</span></a>
         <a href="/dashboard/bots" data-link class="${pageKey === 'bots' ? 'active' : ''}">${ic('bot')}<span>Bots conectados</span></a>
         <a href="/dashboard/clients" data-link class="${pageKey === 'clients' ? 'active' : ''}">${ic('users')}<span>Clientes</span></a>
+        <a href="/dashboard/sales-page" data-link class="${pageKey === 'sales-page' ? 'active' : ''}">${ic('star')}<span>Página de vendas</span></a>
         <a href="/dashboard/system" data-link class="${pageKey === 'system' ? 'active' : ''}">${ic('lock')}<span>Segurança</span></a>` : ''}
     </div>`);
     return;
@@ -201,10 +205,10 @@ function setTitle(title, crumb) {
 function parsePath() {
   const parts = window.location.pathname.replace(/^\/dashboard\/?/, '').split('/').filter(Boolean);
   if (!parts.length) return { page: state.me?.isClient ? 'portal' : 'servers' };
-  if (state.me?.isClient && ['status', 'system', 'bot-servers', 'bots', 'clients'].includes(parts[0])) return { page: 'portal' };
+  if (state.me?.isClient && ['status', 'system', 'bot-servers', 'bots', 'clients', 'sales-page'].includes(parts[0])) return { page: 'portal' };
   if (parts[0] === 'status') return { page: 'status' };
   if (parts[0] === 'system') return { page: 'system' };
-  if (['bot-servers', 'bots', 'clients'].includes(parts[0])) return { page: parts[0] };
+  if (['bot-servers', 'bots', 'clients', 'sales-page'].includes(parts[0])) return { page: parts[0] };
   return { guildId: parts[0], page: parts[1] || 'overview' };
 }
 
@@ -238,7 +242,7 @@ async function route() {
       content.innerHTML = String(html`<div class="card card-body empty">${ic('lock')}<div>Você não tem acesso a este módulo.</div></div>`);
       return null;
     }
-    if (['system', 'bot-servers', 'bots', 'clients'].includes(page) && !state.me.isOwner) return navigate('/dashboard', true);
+    if (['system', 'bot-servers', 'bots', 'clients', 'sales-page'].includes(page) && !state.me.isOwner) return navigate('/dashboard', true);
     renderNav(page);
     setTitle(def.title);
     const mod = await def.load();

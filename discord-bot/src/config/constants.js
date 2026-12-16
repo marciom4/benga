@@ -27,6 +27,8 @@ const DASHBOARD_MODULES = {
   fivem: 'FiveM (cidade)',
   farm: 'Farm',
   actions: 'Ações',
+  chest: 'Baú',
+  sales: 'Vendas',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -65,6 +67,8 @@ const FEATURE_MODULES = {
   fivem: 'Integração FiveM',
   farm: 'Farm (contador e canais)',
   actions: 'Contador de ações',
+  chest: 'Baú (estoque)',
+  sales: 'Registro de vendas',
 };
 
 /** Páginas do painel que todo cliente tem (não dá para tirar). */
@@ -77,7 +81,7 @@ const FEATURE_PAGE = {
   automod: 'protection', antiraid: 'protection', antinuke: 'protection', verification: 'protection', levels: 'levels', giveaways: 'giveaways',
   tempVoice: 'voice', counters: 'voice', invites: 'activity', customCommands: 'customCommands', notifications: 'notifications',
   starboard: 'community', birthdays: 'community', economy: 'community', reminders: 'community', voiceStay: 'voice',
-  whitelist: 'whitelist', fivem: 'fivem', farm: 'farm', actions: 'actions',
+  whitelist: 'whitelist', fivem: 'fivem', farm: 'farm', actions: 'actions', chest: 'chest', sales: 'sales',
 };
 
 /** Log event types that can be routed to channels. */
@@ -106,6 +110,8 @@ const LOG_TYPES = {
   fivem: 'FiveM (cidade)',
   farm: 'Farm',
   actions: 'Ações',
+  chest: 'Baú',
+  sales: 'Vendas',
 };
 
 const LANGUAGES = { 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)' };
@@ -181,6 +187,8 @@ const DEFAULT_SETTINGS = {
     fivem: false,
     farm: false,
     actions: false,
+    chest: false,
+    sales: false,
   },
   welcome: {
     joinChannel: null,
@@ -446,6 +454,36 @@ const DEFAULT_SETTINGS = {
       medium: { label: 'Média', max: 8, names: [] },
       large: { label: 'Grande', max: 15, names: [] },
     },
+  },
+  chest: {
+    panelChannel: null,
+    panelMessageId: null,
+    panel: defaultEmbed('Baú da facção', 'Colocou ou tirou alguma coisa do baú? Registre aqui pelos botões abaixo.'),
+    showStock: true,
+    logChannel: null,
+    allowedRoles: [],
+    withdrawRoles: [],
+    managerRoles: [],
+    withdrawNeedsNote: false,
+    allowNegative: false,
+  },
+  sales: {
+    panelChannel: null,
+    panelMessageId: null,
+    panel: defaultEmbed('Vendas', 'Fez uma venda? Clique em **Registrar venda** e preencha o produto, a quantidade, o valor e o comprador.'),
+    buttonLabel: 'Registrar venda',
+    buttonEmoji: '💰',
+    logChannel: null,
+    allowedRoles: [],
+    managerRoles: [],
+    currency: '$',
+    commissionPercent: 0,
+    products: [],
+    allowCustomProduct: true,
+    requireBuyer: false,
+    requireValue: false,
+    useChest: false,
+    allowWithoutStock: false,
   },
   verification: {
     channel: null,

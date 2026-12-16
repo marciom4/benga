@@ -79,6 +79,17 @@ const routes = {
   'ac:win': (i, id) => require('../systems/actions').handleFinish(i, id, 'won'),
   'ac:lose': (i, id) => require('../systems/actions').handleFinish(i, id, 'lost'),
   'ac:cancel': (i, id) => require('../systems/actions').handleFinish(i, id, 'cancelled'),
+  // Baú
+  'bau:in': (i) => require('../systems/chest').handleIn(i),
+  'bau:out': (i) => require('../systems/chest').handleOut(i),
+  'bau:hist': (i) => require('../systems/chest').handleHistory(i),
+  'bau:inform': (i) => require('../systems/chest').handleSubmit(i, 'in'),
+  'bau:outform': (i) => require('../systems/chest').handleSubmit(i, 'out'),
+  // Vendas
+  'vd:new': (i) => require('../systems/sales').handleNew(i),
+  'vd:form': (i) => require('../systems/sales').handleSubmit(i),
+  'vd:mine': (i) => require('../systems/sales').handleMine(i),
+  'vd:cancel': (i, id) => require('../systems/sales').handleCancel(i, id),
   // Role panels
   'rp:sel': (i, panelId) => roles.handleSelect(i, panelId),
 };
