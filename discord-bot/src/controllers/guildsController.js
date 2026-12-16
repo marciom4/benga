@@ -71,7 +71,7 @@ function info(req, res) {
     access: { full: req.access.full, modules: req.access.modules },
     features: settings.get(g.id, 'modules'),
     timezone: settings.get(g.id, 'general').timezone,
-    meta: { dashboardModules: DASHBOARD_MODULES, featureModules: FEATURE_MODULES, logTypes: LOG_TYPES, languages: LANGUAGES },
+    meta: { dashboardModules: DASHBOARD_MODULES, featureModules: Object.fromEntries(Object.entries(FEATURE_MODULES).filter(([k]) => require('../services/plans').featureAllowed(g.id, k))), logTypes: LOG_TYPES, languages: LANGUAGES },
     botPermissions: g.members.me.permissions.toArray(),
   });
 }

@@ -77,12 +77,14 @@ const accountSchema = z.object({
   notice: text(1000),
   support: text(200),
   enabled: z.boolean().default(true),
+  modules: z.array(z.string()).nullable().default(null),
 });
 const passwordSchema = z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres.').max(128, 'A senha pode ter no máximo 128 caracteres.');
 
 function parse(schema, data) {
   const r = schema.safeParse(data);
   if (!r.success) throw new ClientError(r.error.issues[0].message);
+  if (r.data && typeof r.data === 'object' && 'modules' in r.data) r.data.modules = require('./plans').parseModules(r.data.modules);
   return r.data;
 }
 
@@ -93,7 +95,7 @@ function botExists(botId) {
 
 const publicAccount = (a) => a && ({
   id: a.id, username: a.username, display_name: a.display_name, bot_id: a.bot_id, plan: a.plan, expires_at: a.expires_at, notice: a.notice, support: a.support,
-  enabled: a.enabled, expired: isExpired(a), last_login_at: a.last_login_at, locked: !!(a.locked_until && a.locked_until > Date.now()), created_at: a.created_at,
+  enabled: a.enabled, modules: require('./plans').parseModules(a.modules), expired: isExpired(a), last_login_at: a.last_login_at, locked: !!(a.locked_until && a.locked_until > Date.now()), created_at: a.created_at,
 });
 
 async function create(body, actor) {
@@ -101,7 +103,9 @@ async function create(body, actor) {
   const password = parse(passwordSchema, String(body?.password || ''));
   if (!botExists(data.bot_id)) throw new ClientError('O bot escolhido não existe mais.');
   if (repo.findByUsername(data.username)) throw new ClientError('Já existe um cliente com esse usuário.');
-  return publicAccount(repo.create({ ...data, password_hash: await hashPassword(password), created_by: actor?.id || null }));
+  const created = repo.create({ ...data, password_hash: await hashPassword(password), created_by: actor?.id || null });
+  require('./plans').invalidate();
+  return publicAccount(created);
 }
 
 async function update(id, body) {
@@ -114,13 +118,16 @@ async function update(id, body) {
   const fields = { ...data };
   if (body?.password) fields.password_hash = await hashPassword(parse(passwordSchema, String(body.password)));
   if (body?.unlock) Object.assign(fields, { locked_until: null, failed_logins: 0 });
-  return publicAccount(repo.update(id, fields));
+  const updated = repo.update(id, fields);
+  require('./plans').invalidate();
+  return publicAccount(updated);
 }
 
 function remove(id) {
   const current = repo.find(id);
   if (!current) throw new ClientError('Cliente não encontrado.', 404);
   repo.remove(id);
+  require('./plans').invalidate();
   return publicAccount(current);
 }
 
@@ -152,7 +159,10 @@ function portal(accountId) {
     .map((g) => ({ id: g.id, name: g.name, icon: g.iconURL({ size: 128 }), memberCount: g.memberCount }))
     .sort((x, y) => y.memberCount - x.memberCount) : [];
   const daysLeft = a.expires_at ? Math.ceil((a.expires_at - Date.now()) / DAY) : null;
-  return { account: publicAccount(a), active: isActive(a), daysLeft, bot, guilds };
+  const { DASHBOARD_MODULES } = require('../config/constants');
+  const mods = require('./plans').parseModules(a.modules);
+  const features = (mods || require('./plans').SELLABLE).map((m) => DASHBOARD_MODULES[m]);
+  return { account: publicAccount(a), active: isActive(a), daysLeft, bot, guilds, features, allFeatures: !mods };
 }
 
 /** Acesso de um cliente a um servidor: só servidores atendidos pelo bot que ele comprou, com o plano em dia. */

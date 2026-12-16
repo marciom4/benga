@@ -19,6 +19,7 @@ export async function render(root, ctx) {
         <div><span>Usuário</span><strong>${a.username}</strong></div>
         <div><span>Plano</span>${a.plan || '—'}</div>
         <div><span>Validade</span><div>${a.expires_at ? html`${fmtDate(a.expires_at).split(/[ ,]/)[0]} ` : ''}${validity}</div></div>
+        <div><span>Recursos</span>${p.allFeatures ? 'Todos os recursos' : (p.features || []).join(', ') || '—'}</div>
         <div><span>Suporte</span>${a.support ? (/^https?:\/\//i.test(a.support) ? html`<a href="${a.support}" target="_blank" rel="noopener">${a.support} ${ic('external')}</a>` : a.support) : '—'}</div>
       </div></div></div>
       <div class="card"><div class="card-head"><div><h3>Seu bot</h3></div></div><div class="card-body">

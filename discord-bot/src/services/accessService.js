@@ -17,6 +17,18 @@ async function getAccess(client, guildId, userId) {
   if (!guild) return null;
   // Dono com usuário e senha: acesso total a todos os servidores dos bots.
   if (userId === 'admin') return { full: true, modules: ALL_MODULES, member: guild.members.me, admin: true };
+  const access = await baseAccess(client, guild, userId);
+  if (!access) return null;
+  // Recursos que o cliente comprou: o resto some do painel (o dono do bot vê tudo).
+  const allowed = require('./plans').allowedPages(guildId);
+  if (!allowed || access.client === undefined && await isBotOwner(client, userId)) return access;
+  return { ...access, modules: access.modules.filter((m) => allowed.has(m)) };
+}
+
+const isBotOwner = (client, userId) => require('./ownerService').isOwner(require('../bot/registry').primary() || client, userId).catch(() => false);
+
+async function baseAccess(client, guild, userId) {
+  const guildId = guild.id;
   // Cliente (login por usuário e senha): administra os servidores do bot que comprou.
   const clientId = String(userId || '').match(/^client:(\d+)$/)?.[1];
   if (clientId) {

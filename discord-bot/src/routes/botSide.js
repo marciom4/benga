@@ -37,7 +37,9 @@ function mountBotSide(router) {
   router.get('/system/clients', requireOwner, wrap((req, res) => {
     const list = require('../bot/manager').list();
     const botOptions = [list.main, ...list.bots].filter(Boolean).map((b) => ({ id: String(b.id), name: b.name, main: b.main }));
-    res.json({ clients: accounts.list(), bots: botOptions });
+    const { DASHBOARD_MODULES } = require('../config/constants');
+    const modules = require('../services/plans').SELLABLE.map((id) => ({ id, label: DASHBOARD_MODULES[id] }));
+    res.json({ clients: accounts.list(), bots: botOptions, modules });
   }));
   router.post('/system/clients', requireOwner, wrap(async (req, res) => {
     const a = await accounts.create(req.body, req.actor);

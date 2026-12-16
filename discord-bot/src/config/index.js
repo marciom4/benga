@@ -62,6 +62,8 @@ const config = {
     databasePath: path.resolve(ROOT, process.env.DATABASE_PATH || './data/bot.sqlite'),
     transcriptsDir: path.resolve(ROOT, process.env.TRANSCRIPTS_DIR || './data/transcripts'),
     logRetentionDays: Number(process.env.LOG_RETENTION_DAYS ?? 90),
+    // Cópia automática do banco na DM do dono (restaura sozinha depois de uma atualização). CLOUD_BACKUP=false desliga.
+    cloudBackup: !/^(0|false|no|nao|não)$/i.test(process.env.CLOUD_BACKUP || ''),
   },
   ai: {
     // Chave da API do Claude (console.anthropic.com). Sem ela a IA fica desligada.

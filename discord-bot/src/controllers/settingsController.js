@@ -31,6 +31,8 @@ const MODULE_ACCESS = {
   voiceStay: 'voice',
   whitelist: 'whitelist',
   fivem: 'fivem',
+  farm: 'farm',
+  actions: 'actions',
 };
 
 function getAll(req, res) {
@@ -68,6 +70,7 @@ function update(req, res) {
   // Internal bookkeeping fields cannot be changed from the dashboard.
   const body = { ...req.body };
   delete body.panelMessageId;
+  delete body.lastPeriodStart;
   try {
     const { data, changes } = settings.update(req.guild.id, module, body, req.actor);
     res.json({ data, changed: changes.map((c) => c.key) });

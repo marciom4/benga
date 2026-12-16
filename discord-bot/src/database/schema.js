@@ -756,4 +756,60 @@ module.exports = [
       CREATE INDEX idx_fivem_actions_pending ON fivem_actions(guild_id, done_at);
     `,
   },
+  {
+    version: 13,
+    name: 'client_modules_farm_actions',
+    sql: `
+      ALTER TABLE client_accounts ADD COLUMN modules TEXT;
+      CREATE TABLE farm_channels (
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        channel_id TEXT NOT NULL,
+        status_message_id TEXT,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (guild_id, user_id)
+      );
+      CREATE TABLE farm_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        item TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        note TEXT,
+        status TEXT NOT NULL,
+        reviewer_id TEXT,
+        reviewer_tag TEXT,
+        channel_id TEXT,
+        message_id TEXT,
+        created_at INTEGER NOT NULL,
+        decided_at INTEGER
+      );
+      CREATE INDEX idx_farm_guild ON farm_entries(guild_id, created_at DESC);
+      CREATE INDEX idx_farm_user ON farm_entries(guild_id, user_id, created_at DESC);
+      CREATE TABLE actions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        size TEXT NOT NULL,
+        creator_id TEXT NOT NULL,
+        creator_tag TEXT,
+        status TEXT NOT NULL,
+        channel_id TEXT,
+        message_id TEXT,
+        ended_by TEXT,
+        created_at INTEGER NOT NULL,
+        ended_at INTEGER
+      );
+      CREATE INDEX idx_actions_guild ON actions(guild_id, created_at DESC);
+      CREATE TABLE action_participants (
+        action_id INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        joined_at INTEGER NOT NULL,
+        PRIMARY KEY (action_id, user_id)
+      );
+      CREATE INDEX idx_action_part_user ON action_participants(user_id);
+    `,
+  },
 ];

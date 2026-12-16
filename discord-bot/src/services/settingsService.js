@@ -33,7 +33,7 @@ function getAll(guildId) {
   return Object.fromEntries(Object.keys(DEFAULT_SETTINGS).map((m) => [m, get(guildId, m)]));
 }
 
-const isEnabled = (guildId, feature) => !!get(guildId, 'modules')[feature];
+const isEnabled = (guildId, feature) => !!get(guildId, 'modules')[feature] && require('./plans').featureAllowed(guildId, feature);
 
 /** Computes a flat list of changed keys between two objects. */
 function diff(before, after, prefix = '') {

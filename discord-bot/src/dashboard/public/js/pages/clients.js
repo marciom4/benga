@@ -34,11 +34,12 @@ export async function render(root, ctx) {
   const list = $('#list', root);
   if (!data.clients.length) list.innerHTML = String(emptyState('Nenhum cliente ainda. Clique em "Novo cliente".', 'users'));
   else {
-    list.innerHTML = String(html`<div class="table-wrap"><table class="table"><thead><tr><th>Cliente</th><th>Bot</th><th>Plano</th><th>Validade</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody>
+    list.innerHTML = String(html`<div class="table-wrap"><table class="table"><thead><tr><th>Cliente</th><th>Bot</th><th>Plano</th><th>Recursos</th><th>Validade</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody>
       ${data.clients.map((c) => html`<tr>
         <td><strong>${c.display_name || c.username}</strong><div class="subtle small">usuário: <span class="mono">${c.username}</span></div></td>
         <td>${botName(c.bot_id)}</td>
         <td>${c.plan || '—'}</td>
+        <td>${c.modules ? html`<span title="${c.modules.map((id) => data.modules.find((mo) => mo.id === id)?.label || id).join(', ')}">${c.modules.length} de ${data.modules.length}</span>` : 'Tudo'}</td>
         <td>${c.expires_at ? fmtDate(c.expires_at).split(/[ ,]/)[0] : 'Sem vencimento'}</td>
         <td>${validity(c)}</td>
         <td>${c.last_login_at ? html`<span title="${fmtDate(c.last_login_at)}">${fmtRelative(c.last_login_at)}</span>` : html`<span class="subtle">Nunca</span>`}</td>
@@ -79,6 +80,12 @@ export async function render(root, ctx) {
         </div>
         <div class="field" style="margin-top:14px"><label>Contato de suporte</label><input class="input" id="support" maxlength="200" value="${c?.support || ''}" placeholder="Ex.: link do seu servidor, WhatsApp ou e-mail"></div>
         <div class="field" style="margin-top:14px"><label>Aviso para o cliente</label><textarea class="textarea" id="notice" rows="3" maxlength="1000" placeholder="Aparece no topo da área do cliente. Ex.: Manutenção domingo às 22h.">${c?.notice || ''}</textarea></div>
+        <div class="field" style="margin-top:14px"><label>O que o cliente pode usar</label>
+          <div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn btn-ghost btn-xs" type="button" id="modAll">Marcar tudo</button><button class="btn btn-ghost btn-xs" type="button" id="modNone">Desmarcar tudo</button></div>
+          <div id="mods" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px">
+            ${data.modules.map((mo) => html`<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" value="${mo.id}" ${!c?.modules || c.modules.includes(mo.id) ? 'checked' : ''}> ${mo.label}</label>`)}
+          </div>
+          <span class="help">O que ficar desmarcado some do painel e para de funcionar no Discord, em todos os servidores do bot deste cliente. Visão geral, Configurações, Permissões e Auditoria ficam sempre liberadas.</span></div>
         <div style="margin-top:14px">${toggleRow('enabled', c ? c.enabled : true, 'Conta ativa', 'Desativada, o cliente não consegue entrar.')}
           ${c?.locked ? toggleRow('unlock', true, 'Desbloquear agora', 'A conta foi bloqueada por 15 minutos depois de várias senhas erradas.') : ''}</div>`,
       actions: [{ label: 'Cancelar' }, {
@@ -90,6 +97,9 @@ export async function render(root, ctx) {
             expires_at: fromDateInput(v('expires_at')), support: v('support'), notice: v('notice'),
             enabled: $('[name=enabled]', m.root).checked,
           };
+          const boxes = [...m.root.querySelectorAll('#mods input')];
+          const picked = boxes.filter((b) => b.checked).map((b) => b.value);
+          body.modules = picked.length === boxes.length ? null : picked;
           const password = $('#password', m.root).value;
           if (password) body.password = password;
           if ($('[name=unlock]', m.root)?.checked) body.unlock = true;
@@ -106,6 +116,9 @@ export async function render(root, ctx) {
         },
       }],
     });
+    const setAll = (v) => m.root.querySelectorAll('#mods input').forEach((b) => { b.checked = v; });
+    $('#modAll', m.root).addEventListener('click', () => setAll(true));
+    $('#modNone', m.root).addEventListener('click', () => setAll(false));
     $('#gen', m.root).addEventListener('click', () => { $('#password', m.root).value = randomPassword(); });
     m.root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-add]');

@@ -12,6 +12,10 @@ async function main() {
     process.exit(1);
   }
 
+  // Antes de abrir o banco: se ele sumiu ou é mais antigo que a cópia da DM do dono, restaura a cópia.
+  const cloudBackup = require('./services/cloudBackup');
+  if (config.mode !== 'panel') await cloudBackup.restoreIfNeeded();
+
   database.init(config.storage.databasePath);
   logger.info(`Banco de dados: ${config.storage.databasePath}`);
   logger.info(`Versão do código: ${require('./config/version').label}`);
@@ -56,9 +60,13 @@ async function main() {
   const registry = require('./bot/registry');
   await manager.startAll().catch((err) => logger.error('Falha ao iniciar bots extras', err));
   registry.markBooted();
+  cloudBackup.start();
 
   registerShutdown(async () => {
     scheduler.stop();
+    cloudBackup.stop();
+    // Última cópia antes de desligar (no máximo 8 s, para não travar o desligamento).
+    await Promise.race([cloudBackup.backupNow(), new Promise((r) => setTimeout(r, 8000))]).catch(() => null);
     await require('./bot/manager').stopAll().catch(() => null);
     stats.stop();
     bridge?.close();

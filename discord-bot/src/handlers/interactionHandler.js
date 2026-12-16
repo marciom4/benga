@@ -64,6 +64,21 @@ const routes = {
   'wl:approve': (i, id) => require('../systems/whitelist').handleApprove(i, id),
   'wl:reject': (i, id) => require('../systems/whitelist').handleRejectButton(i, id),
   'wl:rejectform': (i, id) => require('../systems/whitelist').handleRejectSubmit(i, id),
+  // Farm
+  'fa:open': (i) => require('../systems/farm').handleOpen(i),
+  'fa:reg': (i) => require('../systems/farm').handleRegister(i),
+  'fa:refresh': (i) => require('../systems/farm').handleRefresh(i),
+  'fa:submit': (i, userId) => require('../systems/farm').handleSubmit(i, userId),
+  'fa:ok': (i, id) => require('../systems/farm').handleDecide(i, id, true),
+  'fa:no': (i, id) => require('../systems/farm').handleDecide(i, id, false),
+  // Ações
+  'ac:new': (i) => require('../systems/actions').handleNew(i),
+  'ac:size': (i, size) => require('../systems/actions').handleSize(i, size),
+  'ac:create': (i, size) => require('../systems/actions').handleCreate(i, size),
+  'ac:join': (i, id) => require('../systems/actions').handleJoin(i, id),
+  'ac:win': (i, id) => require('../systems/actions').handleFinish(i, id, 'won'),
+  'ac:lose': (i, id) => require('../systems/actions').handleFinish(i, id, 'lost'),
+  'ac:cancel': (i, id) => require('../systems/actions').handleFinish(i, id, 'cancelled'),
   // Role panels
   'rp:sel': (i, panelId) => roles.handleSelect(i, panelId),
 };

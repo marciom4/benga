@@ -52,6 +52,7 @@ function start(client) {
   every(10 * 60_000, 'calls temporárias', () => require('./tempVoice').sweep(handledGuilds()));
   every(2 * 60_000, 'bot na call', () => require('./voiceStay').sweep(handledGuilds()));
   every(60_000, 'status FiveM', () => require('./fivem').sweep(handledGuilds()));
+  every(5 * 60_000, 'virada do farm', async () => { for (const g of handledGuilds()) await require('./farm').sweep(g).catch(() => null); });
   // Grava no arquivo principal do banco o que está no diário (-wal): o backup da hospedagem sai sempre completo.
   every(5 * 60_000, 'gravar banco', () => { get().pragma('wal_checkpoint(PASSIVE)'); });
   const findGuild = (id) => require('../bot/registry').findGuild(id);

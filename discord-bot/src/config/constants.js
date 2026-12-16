@@ -25,6 +25,8 @@ const DASHBOARD_MODULES = {
   backups: 'Backup do servidor',
   whitelist: 'Whitelist',
   fivem: 'FiveM (cidade)',
+  farm: 'Farm',
+  actions: 'Ações',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -61,6 +63,21 @@ const FEATURE_MODULES = {
   voiceStay: 'Bot parado na call',
   whitelist: 'Whitelist',
   fivem: 'Integração FiveM',
+  farm: 'Farm (contador e canais)',
+  actions: 'Contador de ações',
+};
+
+/** Páginas do painel que todo cliente tem (não dá para tirar). */
+const ALWAYS_PAGES = ['overview', 'settings', 'permissions', 'audit'];
+
+/** Página do painel de cada funcionalidade (usada para bloquear o que o cliente não comprou). */
+const FEATURE_PAGE = {
+  tickets: 'tickets', registration: 'registration', forms: 'forms', suggestions: 'suggestions', moderation: 'moderation', logs: 'logs',
+  welcome: 'settings', autoroles: 'roles', rolePanels: 'roles', tempRoles: 'roles', prefixCommands: 'settings', ai: 'ai',
+  automod: 'protection', antiraid: 'protection', antinuke: 'protection', verification: 'protection', levels: 'levels', giveaways: 'giveaways',
+  tempVoice: 'voice', counters: 'voice', invites: 'activity', customCommands: 'customCommands', notifications: 'notifications',
+  starboard: 'community', birthdays: 'community', economy: 'community', reminders: 'community', voiceStay: 'voice',
+  whitelist: 'whitelist', fivem: 'fivem', farm: 'farm', actions: 'actions',
 };
 
 /** Log event types that can be routed to channels. */
@@ -87,6 +104,8 @@ const LOG_TYPES = {
   invites: 'Convites',
   whitelist: 'Whitelist',
   fivem: 'FiveM (cidade)',
+  farm: 'Farm',
+  actions: 'Ações',
 };
 
 const LANGUAGES = { 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)' };
@@ -160,6 +179,8 @@ const DEFAULT_SETTINGS = {
     voiceStay: false,
     whitelist: false,
     fivem: false,
+    farm: false,
+    actions: false,
   },
   welcome: {
     joinChannel: null,
@@ -393,6 +414,39 @@ const DEFAULT_SETTINGS = {
     deniedMessage: 'Você ainda não foi aprovado na whitelist. Faça a whitelist no nosso Discord.',
     whitelistSync: true,
   },
+  farm: {
+    panelChannel: null,
+    panelMessageId: null,
+    panel: defaultEmbed('Farm', 'Clique em **Abrir meu farm** para ganhar seu canal de farm. Lá você registra tudo o que farmar e acompanha a sua meta.'),
+    buttonLabel: 'Abrir meu farm',
+    buttonEmoji: '🌾',
+    category: null,
+    channelName: 'farm-{nome}',
+    staffRoles: [],
+    logChannel: null,
+    requireApproval: true,
+    period: 'weekly',
+    resetDay: 1,
+    items: [{ name: 'Farm', emoji: '📦', goal: 100 }],
+    lastPeriodStart: null,
+  },
+  actions: {
+    panelChannel: null,
+    panelMessageId: null,
+    panel: defaultEmbed('Ações', 'Vai sair para uma ação? Clique em **Registrar ação**, escolha o tamanho e chame a equipe.'),
+    buttonLabel: 'Registrar ação',
+    buttonEmoji: '🔫',
+    actionsChannel: null,
+    logChannel: null,
+    creatorRoles: [],
+    managerRoles: [],
+    mentionRole: null,
+    sizes: {
+      small: { label: 'Pequena', max: 4, names: [] },
+      medium: { label: 'Média', max: 8, names: [] },
+      large: { label: 'Grande', max: 15, names: [] },
+    },
+  },
   verification: {
     channel: null,
     panelMessageId: null,
@@ -409,6 +463,8 @@ const DEFAULT_SETTINGS = {
 module.exports = {
   DASHBOARD_MODULES,
   FEATURE_MODULES,
+  ALWAYS_PAGES,
+  FEATURE_PAGE,
   LOG_TYPES,
   LANGUAGES,
   COLORS,
