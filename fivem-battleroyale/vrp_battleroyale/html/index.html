@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Battle Royale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================= HUD DA PARTIDA ======================= -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="tb-box"><span class="tb-label">VIVOS</span><span id="aliveCount" class="tb-val">0</span></div>
+    <div class="tb-zone">
+      <div id="zoneTitle" class="tb-label">ZONA</div>
+      <div id="zoneTimer" class="tb-timer">--:--</div>
+      <div id="zonePhase" class="tb-sub">FASE 0/0</div>
+    </div>
+    <div class="tb-box"><span class="tb-label">KILLS</span><span id="killCount" class="tb-val green">0</span></div>
+  </div>
+  <div id="compass"><div id="compassStrip"></div><div class="compass-needle"></div><div id="compassDeg">0°</div></div>
+
+  <div id="killfeed"></div>
+
+  <div id="outsideWarn" class="hidden">⚠ FORA DA ZONA <span id="outsideDist"></span></div>
+
+  <div id="consumables">
+    <div class="cons" data-kind="bandage"><span class="key">5</span><span class="ico">🩹</span><span class="cnt" id="c_bandage">0</span></div>
+    <div class="cons" data-kind="medkit"><span class="key">6</span><span class="ico">💉</span><span class="cnt" id="c_medkit">0</span></div>
+    <div class="cons" data-kind="armor"><span class="key">7</span><span class="ico">🛡</span><span class="cnt" id="c_armor">0</span></div>
+  </div>
+
+  <div id="status">
+    <div id="ammoBox" class="hidden"><span id="ammoClip">0</span><span class="sep">/</span><span id="ammoTotal">0</span></div>
+    <div class="bar-row"><span class="bar-ico hp">✚</span><div class="bar"><div id="hpFill" class="fill hp"></div></div><span id="hpVal">100</span></div>
+    <div class="bar-row"><span class="bar-ico ar">⛨</span><div class="bar"><div id="arFill" class="fill ar"></div></div><span id="arVal">0</span></div>
+  </div>
+
+  <div id="hint" class="hidden"><span class="key">F7</span> VOLTAR AO LOBBY</div>
+  <div id="spectate" class="hidden">ASSISTINDO <b id="specName"></b> <small>← → trocar jogador</small></div>
+
+  <div id="planeHud" class="hidden">
+    <div class="plane-title">✈ VOCÊ ESTÁ NO AVIÃO</div>
+    <div class="plane-sub">Aperte <span class="key">E</span> para saltar · Mouse para girar a câmera</div>
+    <div class="plane-track"><div id="planeFill"></div></div>
+  </div>
+  <div id="dropHud" class="hidden">Abra o paraquedas com <span class="key">F</span> ou <span class="key">LMB</span></div>
+
+  <div id="progress" class="hidden"><div id="progressLabel"></div><div class="bar"><div id="progressFill" class="fill"></div></div><small>X para cancelar</small></div>
+</div>
+
+<!-- telas grandes -->
+<div id="splash" class="hidden"><div id="splashTitle"></div><div id="splashSub"></div></div>
+
+<div id="endScreen" class="hidden">
+  <div id="endPlace">#1</div>
+  <div id="endTitle">VITÓRIA ROYALE!</div>
+  <div id="endStats"></div>
+  <div id="endHint"><span class="key">F7</span> voltar ao lobby</div>
+</div>
+
+<div id="announce" class="hidden"></div>
+<div id="toasts"></div>
+
+<!-- ======================= LOBBY ======================= -->
+<div id="lobby" class="modal hidden">
+  <div class="panel">
+    <header>
+      <div class="brand"><span class="logo">BR</span><div><b>BATTLE ROYALE</b><small>Sandy Shores · Solo</small></div></div>
+      <nav>
+        <button class="tab active" data-tab="play">JOGAR</button>
+        <button class="tab" data-tab="crates">CAIXAS</button>
+        <button class="tab" data-tab="inventory">SKINS</button>
+        <button class="tab" data-tab="ranking">RANKING</button>
+      </nav>
+      <div class="coins">🪙 <span id="coinVal">0</span></div>
+      <button class="close" data-close>✕</button>
+    </header>
+
+    <section id="tab-play" class="tabpage active">
+      <div class="play-grid">
+        <div class="queue-card">
+          <div id="queueState" class="queue-state">AGUARDANDO JOGADORES</div>
+          <div class="queue-count"><span id="queueNum">0</span><small>/ <span id="queueMax">100</span> na fila</small></div>
+          <div id="queueTimer" class="queue-timer hidden">00:45</div>
+          <div class="queue-min">Mínimo para iniciar: <b id="queueMin">2</b></div>
+          <button id="btnJoin" class="btn primary big">ENTRAR NA FILA</button>
+          <button id="btnLeave" class="btn ghost hidden">SAIR DA FILA</button>
+          <button id="btnLeaveMatch" class="btn danger hidden">ABANDONAR PARTIDA</button>
+        </div>
+        <div class="stats-card">
+          <h3 id="pName">Jogador</h3>
+          <div class="stats">
+            <div><b id="sWins">0</b><span>Vitórias</span></div>
+            <div><b id="sKills">0</b><span>Kills</span></div>
+            <div><b id="sKD">0.00</b><span>K/D</span></div>
+            <div><b id="sMatches">0</b><span>Partidas</span></div>
+          </div>
+          <div class="tips">
+            <p>✈ Salte do avião onde quiser e caia de paraquedas.</p>
+            <p>📦 Airdrops trazem armas míticas.</p>
+            <p>🚗 Veículos aparecem em horários diferentes pelo mapa.</p>
+            <p>🔵 Fique dentro da zona azul!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-crates" class="tabpage"><div id="crateGrid" class="grid"></div></section>
+    <section id="tab-inventory" class="tabpage"><div id="skinGrid" class="grid small"></div></section>
+    <section id="tab-ranking" class="tabpage"><table id="rankTable"><thead><tr><th>#</th><th>Jogador</th><th>Vitórias</th><th>Kills</th><th>Partidas</th></tr></thead><tbody></tbody></table></section>
+  </div>
+</div>
+
+<!-- roleta de caixa -->
+<div id="roulette" class="modal hidden">
+  <div class="roulette-box">
+    <h2 id="rouletteTitle">Abrindo caixa...</h2>
+    <div class="reel-window"><div id="reel"></div><div class="reel-marker"></div></div>
+    <div id="rouletteResult" class="hidden"></div>
+    <button id="rouletteClose" class="btn primary hidden">CONTINUAR</button>
+  </div>
+</div>
+
+<!-- ======================= ADMIN ======================= -->
+<div id="admin" class="modal hidden">
+  <div class="panel admin">
+    <header>
+      <div class="brand"><span class="logo red">ADM</span><div><b>PAINEL ADMIN</b><small id="admState">estado: idle</small></div></div>
+      <button class="btn ghost small" data-admin="refresh">↻ Atualizar</button>
+      <button class="close" data-close>✕</button>
+    </header>
+    <div class="admin-grid">
+      <div class="adm-col">
+        <h4>Partida</h4>
+        <button class="btn primary" data-act="start">▶ Iniciar partida agora</button>
+        <button class="btn" data-act="forceQueueAll">👥 Colocar todos na fila</button>
+        <button class="btn" data-act="skipZone">⏩ Pular etapa da zona</button>
+        <button class="btn" data-act="airdrop">📦 Airdrop aleatório</button>
+        <button class="btn" data-act="airdropHere">📍 Airdrop na minha posição</button>
+        <button class="btn danger" data-act="stop">■ Encerrar partida</button>
+        <h4>Anúncio</h4>
+        <input id="admAnnounce" placeholder="Mensagem para todos">
+        <button class="btn" data-act="announce">📢 Enviar</button>
+      </div>
+      <div class="adm-col">
+        <h4>Mapa / Spawns</h4>
+        <button class="btn" data-act="saveLoot">➕ Salvar ponto de loot aqui</button>
+        <input id="admVehModel" placeholder="modelo (ex: sanchez)" value="sanchez">
+        <input id="admVehAt" type="number" placeholder="aparece aos X segundos" value="0">
+        <button class="btn" data-act="saveVehicle">🚗 Salvar spawn de veículo aqui</button>
+        <button class="btn" data-act="spawnVehicle">🚙 Spawnar veículo agora</button>
+        <button class="btn ghost" data-act="copyCoords">📋 Copiar minhas coords</button>
+        <div id="admCoords" class="coords"></div>
+        <div id="admInfo" class="adm-info"></div>
+      </div>
+      <div class="adm-col wide">
+        <h4>Jogadores <small id="admCount"></small></h4>
+        <div id="admPlayers"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
