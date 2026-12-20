@@ -8,6 +8,7 @@ const registry = require('./registry');
 const logs = require('../systems/logs');
 const { t } = require('../utils/i18n');
 const logger = require('../utils/logger')('bot');
+require('../utils/embedStyle').install();
 
 function createClient({ id = 'main' } = {}) {
   const client = new Client({

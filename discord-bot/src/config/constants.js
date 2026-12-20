@@ -167,6 +167,7 @@ const DEFAULT_SETTINGS = {
     modRoles: [],
     mainChannel: null,
     rulesChannel: null,
+    embedStyle: { enabled: true, header: true, footerText: '', timestamp: true, thumbnail: false },
   },
   modules: {
     tickets: true,

@@ -32,14 +32,25 @@ function teamOf(member, list) {
 
 function onDutyText(guild) {
   const list = repo.onDuty(guild.id);
-  if (!list.length) return '*Ninguém em serviço agora.*';
+  if (!list.length) return '> *Ninguém em serviço agora.*';
   const all = teams.list(guild.id);
-  const lines = list.slice(0, 40).map((s) => {
+  const now = Date.now();
+  const groups = new Map();
+  for (const s of list) {
     const t = teamOf(guild.members.cache.get(s.user_id), all);
-    return `🟢 <@${s.user_id}>${t ? ` · ${t.emoji ? `${t.emoji} ` : ''}${t.name}` : ''} · desde <t:${Math.floor(s.started_at / 1000)}:t>`;
-  });
-  if (list.length > 40) lines.push(`*… e mais ${list.length - 40}.*`);
-  return lines.join('\n');
+    const key = t ? `${t.emoji ? `${t.emoji} ` : ''}**${t.name}**` : '👤 **Sem equipe**';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(`> 🟢 <@${s.user_id}> · há **${fmtMs(now - s.started_at)}** · desde <t:${Math.floor(s.started_at / 1000)}:t>`);
+  }
+  const out = [];
+  let shown = 0;
+  for (const [team, lines] of groups) {
+    if (shown >= 40) break;
+    out.push(`${team} · ${lines.length}`, ...lines.slice(0, 40 - shown), '');
+    shown += lines.length;
+  }
+  if (list.length > 40) out.push(`*… e mais ${list.length - 40}.*`);
+  return out.join('\n').trim();
 }
 
 function panelPayload(guild, cfg = settings.get(guild.id, 'teams')) {
@@ -50,8 +61,8 @@ function panelPayload(guild, cfg = settings.get(guild.id, 'teams')) {
   );
   const payload = buildMessage(cfg.panel, buildContext({ guild }), { components: [row] });
   if (cfg.showOnDuty) {
-    payload.embeds = [...(payload.embeds || []), new EmbedBuilder().setColor(0x22c55e).setTitle(`👥 Em serviço agora (${repo.onDuty(guild.id).length})`)
-      .setDescription(onDutyText(guild).slice(0, 4096)).setFooter({ text: 'Atualizado' }).setTimestamp(new Date())].slice(0, 10);
+    payload.embeds = [...(payload.embeds || []), new EmbedBuilder().setColor(0x22c55e).setTitle(`👥 Em serviço agora · ${repo.onDuty(guild.id).length}`)
+      .setDescription(onDutyText(guild).slice(0, 4096)).setFooter({ text: 'Atualiza sozinho' }).setTimestamp(new Date())].slice(0, 10);
   }
   return payload;
 }
