@@ -48,6 +48,10 @@ function render(p) {
     return card;
   }));
   plans.dataset.count = String(p.plans?.length || 0);
+  $('#extras').replaceChildren(...(p.extras || []).map((x) => { const li = make('li'); li.append(make('span', '', x.name), make('strong', '', x.price || 'Consulte')); return li; }));
+  $('#extras-box').classList.toggle('hidden', !p.extras?.length);
+  $('#terms').replaceChildren(...(p.terms || []).map((t) => make('li', '', t)));
+  $('#terms-box').classList.toggle('hidden', !p.terms?.length);
   $('#planos').classList.toggle('hidden', !p.plans?.length);
 
   $('#steps').replaceChildren(...(p.steps || []).map((s, i) => { const a = make('article'); a.append(make('span', 'num', String(i + 1)), make('h3', '', s.title), make('p', '', s.text)); return a; }));
