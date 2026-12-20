@@ -90,7 +90,7 @@ export async function render(root, ctx) {
       editor.refreshPreview();
     };
 
-    const editor = await editorFor(ctx, panel?.message || { content: '', embeds: [{ title: 'Escolha seus cargos', description: 'Clique nos botões abaixo para receber ou remover cargos.', color: '#22c55e', fields: [] }], buttons: [] }, {
+    const editor = await editorFor(ctx, panel?.message || { content: '', embeds: [{ title: '🎭 Escolha os seus cargos', description: 'Personalize o seu perfil no servidor.\n\n> ➕ Clique para receber um cargo\n> ➖ Clique de novo para tirar\n\n-# Você pode mudar quando quiser.', color: '#22c55e', fields: [] }], buttons: [] }, {
       showButtons: false,
       extraPreview: () => {
         if (!m) return '';

@@ -7,7 +7,7 @@ const INTERVALS = [[30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [180, '
 const NEW = {
   name: '', channel_ids: [], mention: '', enabled: true, delete_previous: false,
   schedule: { type: 'weekly', days: [1, 2, 3, 4, 5, 6, 7], times: ['20:00'] },
-  payload: { content: '', embeds: [{ title: 'Lembrete', description: 'Escreva aqui a mensagem que será enviada automaticamente.', color: '#22c55e', fields: [] }], buttons: [] },
+  payload: { content: '', embeds: [{ title: '🔔 Lembrete', description: 'Escreva aqui a mensagem que será enviada automaticamente.', color: '#22c55e', fields: [] }], buttons: [] },
 };
 
 export async function render(root, ctx) {

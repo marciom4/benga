@@ -21,7 +21,7 @@ const ABSENCE_TEMPLATE = {
     { label: 'Motivo', placeholder: 'Opcional', style: 'paragraph', required: false, min_length: 0, max_length: 300 },
   ],
   button: { label: 'Registrar ausência', emoji: '🏖️', style: 'Secondary' },
-  message: { content: '', embeds: [{ title: 'Vai ficar ausente?', description: 'Clique no botão abaixo e informe a data de início e a data de retorno.\nNo dia do início você recebe o cargo de ausente, e no dia do retorno ele é removido automaticamente.', color: '#22c55e', fields: [] }], buttons: [] },
+  message: { content: '', embeds: [{ title: '🌙 Vai ficar ausente?', description: 'Avise a equipe antes de sumir.\n\n> 📅 Clique no botão e informe a ida e a volta\n> 🏷️ No dia da ida você recebe o cargo de ausente\n> 🔁 No dia da volta ele sai sozinho', color: '#22c55e', fields: [] }], buttons: [] },
   reviewer_roles: [], approved_roles: [], removed_roles: [], mention_reviewers: false, dm_result: true, cooldown_minutes: 0, enabled: true,
   absence: { enabled: true, role_id: null, start_question: 0, end_question: 1, return_message: DEFAULT_RETURN_MESSAGE },
 };
@@ -136,7 +136,7 @@ export async function render(root, ctx) {
     const f = form || structuredClone(preset) || {
       name: '', mode: 'notify', questions: [{ label: 'Qual é o seu nome?', style: 'short', required: true }],
       button: { label: 'Preencher formulário', emoji: '📝', style: 'Primary' },
-      message: { content: '', embeds: [{ title: 'Formulário', description: 'Clique no botão abaixo para preencher o formulário.', color: '#22c55e', fields: [] }], buttons: [] },
+      message: { content: '', embeds: [{ title: '📝 Formulário', description: 'Clique no botão abaixo para preencher o formulário.\n\n-# Responda com atenção.', color: '#22c55e', fields: [] }], buttons: [] },
       reviewer_roles: [], approved_roles: [], removed_roles: [], mention_reviewers: true, dm_result: true, cooldown_minutes: 0, enabled: true,
     };
     f.absence = { ...NO_ABSENCE, ...(f.absence || {}) };

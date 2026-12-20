@@ -24,7 +24,7 @@ export async function render(root, ctx) {
   const views = {
     async general() {
       const s = all.general;
-      const st = { enabled: true, header: true, footerText: '', timestamp: true, thumbnail: false, ...(s.embedStyle || {}) };
+      const st = { enabled: true, header: true, footerText: '', timestamp: true, thumbnail: true, banner: true, ...(s.embedStyle || {}) };
       const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [s.timezone]);
       body.innerHTML = String(html`<div class="card"><div class="card-head"><div><h3>Geral</h3><p>Idioma das respostas do bot, fuso horário usado em logs e agendamentos, e cargos administrativos.</p></div></div>
         <div class="card-body"><div class="form-grid">
@@ -43,7 +43,8 @@ export async function render(root, ctx) {
           ${toggleRow('es-enabled', st.enabled, 'Deixar as mensagens mais completas', 'Desligado, as mensagens saem só com o que você escreveu.')}
           ${toggleRow('es-header', st.header, 'Nome e ícone do servidor no topo', '')}
           ${toggleRow('es-timestamp', st.timestamp, 'Horário no rodapé', '')}
-          ${toggleRow('es-thumbnail', st.thumbnail, 'Ícone do servidor grande à direita', 'Só na primeira mensagem do painel e quando ela não tem imagem.')}
+          ${toggleRow('es-thumbnail', st.thumbnail, 'Foto do servidor à direita', 'Em todas as mensagens. Se a mensagem já tiver uma foto, a dela fica.')}
+          ${toggleRow('es-banner', st.banner, 'Banner do servidor nos painéis', 'Só nos painéis com botões, e só se o servidor tiver banner (nível 2 de impulso).')}
           <div class="field" style="margin-top:12px"><label>Texto do rodapé</label><input class="input" id="es-footer" maxlength="80" value="${st.footerText}" placeholder="Vazio = nome do bot"><span class="help">Aparece embaixo, ao lado da foto do bot.</span></div>
         </div><div id="es-preview"></div></div></div>
         <div class="modal-foot"><button class="btn btn-primary" id="save-style">${ic('save')} Salvar aparência</button></div></div>`);
@@ -54,7 +55,7 @@ export async function render(root, ctx) {
         modRoles: mount(body, '#modRoles', await rolePicker(ctx, s.modRoles)),
       };
       const readStyle = () => ({ enabled: $('[name=es-enabled]', body).checked, header: $('[name=es-header]', body).checked, timestamp: $('[name=es-timestamp]', body).checked,
-        thumbnail: $('[name=es-thumbnail]', body).checked, footerText: $('#es-footer', body).value.trim() });
+        thumbnail: $('[name=es-thumbnail]', body).checked, banner: $('[name=es-banner]', body).checked, footerText: $('#es-footer', body).value.trim() });
       const drawPreview = () => {
         const v = readStyle(); const g = ctx.guild; const on = v.enabled;
         const icon = g.icon ? html`<img src="${g.icon}" alt="">` : '';
@@ -62,8 +63,9 @@ export async function render(root, ctx) {
         $('#es-preview', body).innerHTML = String(html`<div class="dc-preview" style="background:#313338;padding:14px 16px;border-radius:8px">
           <div class="dc-embed ${on && v.thumbnail && g.icon ? 'has-thumb' : ''}" style="border-left-color:${$('#color', body).value || '#22c55e'}">
             ${on && v.header ? html`<div class="dc-author">${icon}<span>${g.name}</span></div>` : ''}
-            <div class="dc-title" style="font-weight:700;color:#f2f3f5">Bate-ponto</div>
-            <div class="dc-desc" style="color:#dbdee1;font-size:14px">Começou o turno? Clique em <b>Entrar em serviço</b>. Terminou? Clique em <b>Sair de serviço</b>.</div>
+            <div class="dc-title" style="font-weight:700;color:#f2f3f5">⏱️ Bate-ponto</div>
+            <div class="dc-desc" style="color:#dbdee1;font-size:14px;display:grid;gap:4px">Controle de horas da equipe.
+              <span class="dc-quote" style="margin-top:6px">🟢 <b>Entrar em serviço</b> · começa a contar</span><span class="dc-quote">🔴 <b>Sair de serviço</b> · para de contar</span><span class="dc-quote">⏱️ <b>Minhas horas</b> · veja o seu total</span></div>
             ${on && v.thumbnail && g.icon ? html`<img src="${g.icon}" alt="" style="position:absolute;top:12px;right:14px;width:72px;height:72px;border-radius:6px">` : ''}
             ${on ? html`<div class="dc-footer"><span style="width:20px;height:20px;border-radius:50%;background:#22c55e;display:inline-block"></span><span>${v.footerText || 'Nome do bot'}${v.timestamp ? ` • Hoje às ${time}` : ''}</span></div>` : ''}
           </div></div>`);

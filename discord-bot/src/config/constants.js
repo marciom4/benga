@@ -152,8 +152,8 @@ const MAX = {
 
 const EMPTY_MESSAGE = () => ({ content: '', embeds: [], buttons: [] });
 
-function defaultEmbed(title, description, color = '#22c55e') {
-  return { content: '', embeds: [{ title, description, color, fields: [] }], buttons: [] };
+function defaultEmbed(title, description, color = '#22c55e', extra = {}) {
+  return { content: '', embeds: [{ title, description, color, fields: [], ...extra }], buttons: [] };
 }
 
 /** Default settings for every module. Stored per guild in guild_settings. */
@@ -167,7 +167,7 @@ const DEFAULT_SETTINGS = {
     modRoles: [],
     mainChannel: null,
     rulesChannel: null,
-    embedStyle: { enabled: true, header: true, footerText: '', timestamp: true, thumbnail: false },
+    embedStyle: { enabled: true, header: true, footerText: '', timestamp: true, thumbnail: true, banner: true },
   },
   modules: {
     tickets: true,
@@ -213,11 +213,11 @@ const DEFAULT_SETTINGS = {
   },
   welcome: {
     joinChannel: null,
-    joinMessage: defaultEmbed('Bem-vindo(a), {user.name}!', 'Olá {user}, seja bem-vindo(a) ao **{server}**! Agora somos **{memberCount}** membros.'),
+    joinMessage: defaultEmbed('👋 Bem-vindo(a), {user.name}!', 'Que bom ter você aqui, {user}!\n\n> 📜 Leia as regras antes de tudo\n> 💬 Apresente-se e chame a galera\n> 🎉 Aproveite o **{server}**\n\n-# Você é o membro nº **{memberCount}**.', '#22c55e', { thumbnail: '{user.avatar}' }),
     leaveChannel: null,
-    leaveMessage: defaultEmbed('Até logo!', '**{user.tag}** saiu do servidor. Agora somos **{memberCount}** membros.', '#64748b'),
+    leaveMessage: defaultEmbed('🚪 Até logo, {user.name}', '**{user.tag}** saiu do servidor.\n\n-# Agora somos **{memberCount}** membros.', '#64748b', { thumbnail: '{user.avatar}' }),
     dmEnabled: false,
-    dmMessage: defaultEmbed('Bem-vindo(a) ao {server}!', 'Leia as regras e aproveite sua estadia.'),
+    dmMessage: defaultEmbed('👋 Bem-vindo(a) ao {server}!', 'Oi, {user.name}! Que bom ter você com a gente.\n\n> 📜 Leia as regras\n> 🪪 Faça o seu registro\n> 💬 Qualquer dúvida, abra um ticket'),
   },
   logs: {
     channels: {},
@@ -254,7 +254,7 @@ const DEFAULT_SETTINGS = {
   registration: {
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Registro', 'Clique no botão abaixo para iniciar seu registro no servidor.'),
+    panel: defaultEmbed('🪪 Registro', 'Para liberar o servidor, faça o seu registro.\n\n> 1️⃣ Clique no botão abaixo\n> 2️⃣ Preencha os seus dados\n> 3️⃣ Pronto, o acesso é liberado\n\n-# Leva menos de um minuto.'),
     buttonLabel: 'Iniciar registro',
     buttonEmoji: '📝',
     reviewChannel: null,
@@ -274,7 +274,7 @@ const DEFAULT_SETTINGS = {
     channel: null,
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Sugestões', 'Tem uma ideia para melhorar o servidor? Clique no botão abaixo!'),
+    panel: defaultEmbed('💡 Sugestões', 'Tem uma ideia para deixar o servidor ainda melhor?\n\n> ✍️ Clique no botão abaixo e escreva\n> 👍 A comunidade vota\n> ✅ A equipe analisa e responde\n\n-# Toda ideia é bem-vinda.'),
     buttonLabel: 'Enviar sugestão',
     buttonEmoji: '💡',
     reviewerRoles: [],
@@ -412,7 +412,7 @@ const DEFAULT_SETTINGS = {
   whitelist: {
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Whitelist', 'Quer jogar na cidade? Clique em **Fazer whitelist** e responda as perguntas com atenção.'),
+    panel: defaultEmbed('🏙️ Whitelist', 'Quer jogar na cidade? Faça a sua whitelist.\n\n> 📝 Clique em **Fazer whitelist**\n> 🧠 Responda as perguntas com atenção\n> ⏳ Aguarde a análise da equipe\n\n-# Respostas copiadas ou incompletas são recusadas.'),
     buttonLabel: 'Fazer whitelist',
     buttonEmoji: '📝',
     reviewChannel: null,
@@ -453,7 +453,7 @@ const DEFAULT_SETTINGS = {
   farm: {
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Farm', 'Clique em **Abrir meu farm** para ganhar seu canal de farm. Lá você registra tudo o que farmar e acompanha a sua meta.'),
+    panel: defaultEmbed('🌿 Farm', 'Registre o seu farm e acompanhe a sua meta.\n\n> 📂 Clique em **Abrir meu farm** para ganhar o seu canal\n> 📸 Registre cada entrega com print\n> 🎯 Acompanhe a meta do período\n\n-# A gerência aprova cada registro.'),
     buttonLabel: 'Abrir meu farm',
     buttonEmoji: '🌾',
     category: null,
@@ -469,7 +469,7 @@ const DEFAULT_SETTINGS = {
   actions: {
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Ações', 'Vai sair para uma ação? Clique em **Registrar ação**, escolha o tamanho e chame a equipe.'),
+    panel: defaultEmbed('⚔️ Ações', 'Vai sair para uma ação? Registre aqui.\n\n> 🟢 **Pequena** · 🟡 **Média** · 🔴 **Grande**\n> 👥 A equipe entra pelos botões\n> 🏆 No fim, marque vitória ou derrota\n\n-# O placar fica salvo no painel.'),
     buttonLabel: 'Registrar ação',
     buttonEmoji: '🔫',
     actionsChannel: null,
@@ -486,7 +486,7 @@ const DEFAULT_SETTINGS = {
   chest: {
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Baú da facção', 'Colocou ou tirou alguma coisa do baú? Registre aqui pelos botões abaixo.'),
+    panel: defaultEmbed('📦 Baú da facção', 'Tudo o que entra e sai do baú fica registrado.\n\n> 📥 **Colocar** · registre o que guardou\n> 📤 **Retirar** · registre o que tirou\n> 📜 **Histórico** · veja quem mexeu\n\n-# Sempre registre, sem exceção.'),
     showStock: true,
     logChannel: null,
     allowedRoles: [],
@@ -498,7 +498,7 @@ const DEFAULT_SETTINGS = {
   sales: {
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Vendas', 'Fez uma venda? Clique em **Registrar venda** e preencha o produto, a quantidade, o valor e o comprador.'),
+    panel: defaultEmbed('💰 Vendas', 'Fez uma venda? Registre aqui.\n\n> 🧾 Clique em **Registrar venda**\n> 📦 Produto, quantidade e comprador\n> 💵 O valor e a comissão são calculados\n\n-# Cada venda entra no ranking de vendedores.'),
     buttonLabel: 'Registrar venda',
     buttonEmoji: '💰',
     logChannel: null,
@@ -516,7 +516,7 @@ const DEFAULT_SETTINGS = {
   store: {
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Loja', 'Escolha um produto no menu abaixo. Um canal de compra só seu será aberto com as instruções de pagamento.'),
+    panel: defaultEmbed('🛒 Loja', 'Escolha um produto no menu abaixo.\n\n> 🔒 Um canal de compra só seu é aberto\n> 💠 Pague por Pix e envie o comprovante\n> 🎁 A equipe confirma e entrega\n\n-# Pagamento seguro e atendimento rápido.'),
     category: null,
     channelName: 'compra-{user}',
     staffRoles: [],
@@ -547,7 +547,7 @@ const DEFAULT_SETTINGS = {
   teams: {
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Bate-ponto', 'Começou o turno? Clique em **Entrar em serviço**. Terminou? Clique em **Sair de serviço**. O bot conta as suas horas.'),
+    panel: defaultEmbed('⏱️ Bate-ponto', 'Controle de horas da equipe.\n\n> 🟢 **Entrar em serviço** · começa a contar\n> 🔴 **Sair de serviço** · para de contar\n> ⏱️ **Minhas horas** · veja o seu total\n\n-# Esqueceu de sair? O bot fecha sozinho depois de um tempo.'),
     showOnDuty: true,
     allowedRoles: [],
     managerRoles: [],
@@ -558,7 +558,7 @@ const DEFAULT_SETTINGS = {
   reviews: {
     panelChannel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Avalie a gente', 'Gostou do atendimento? Clique em **Avaliar** e deixe a sua nota de 1 a 5 estrelas.'),
+    panel: defaultEmbed('⭐ Avalie a gente', 'Como foi o seu atendimento?\n\n> ⭐ Dê uma nota de 1 a 5 estrelas\n> 💬 Deixe um comentário, se quiser\n\n-# A sua opinião ajuda a gente a melhorar.'),
     buttonLabel: 'Avaliar',
     showAverage: true,
     reviewsChannel: null,
@@ -580,7 +580,7 @@ const DEFAULT_SETTINGS = {
   verification: {
     channel: null,
     panelMessageId: null,
-    panel: defaultEmbed('Verificação', 'Para ter acesso ao servidor, clique em **Verificar** e digite o código da imagem.'),
+    panel: defaultEmbed('🛡️ Verificação', 'Confirme que você é humano para liberar o servidor.\n\n> 🔘 Clique em **Verificar**\n> 🔢 Digite o código da imagem\n> ✅ Pronto, acesso liberado\n\n-# Isso protege o servidor contra bots e raids.'),
     buttonLabel: 'Verificar',
     buttonEmoji: '✅',
     captcha: true,

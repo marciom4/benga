@@ -9,7 +9,7 @@ const { MessagePayload } = require('discord.js');
  * Cada servidor liga, desliga e escolhe o texto do rodapé em Configurações.
  */
 
-const DEFAULT = Object.freeze({ enabled: true, header: true, footerText: '', timestamp: true, thumbnail: false });
+const DEFAULT = Object.freeze({ enabled: true, header: true, footerText: '', timestamp: true, thumbnail: true, banner: true });
 
 function styleFor(guildId) {
   try {
@@ -19,11 +19,12 @@ function styleFor(guildId) {
 }
 
 /** Decora uma lista de embeds (JSON da API). Não mexe no que já foi preenchido. */
-function decorate(embeds, guild, client) {
+function decorate(embeds, guild, client, { panel = false } = {}) {
   if (!Array.isArray(embeds) || !embeds.length || !guild?.id) return embeds;
   const s = styleFor(guild.id);
   if (!s.enabled) return embeds;
   const guildIcon = typeof guild.iconURL === 'function' ? guild.iconURL({ size: 128 }) : null;
+  const guildBanner = typeof guild.bannerURL === 'function' ? guild.bannerURL({ size: 1024 }) : null;
   const botName = client?.user?.username || 'Bot';
   const botIcon = client?.user?.displayAvatarURL?.({ size: 128 }) || undefined;
   // Várias mensagens empilhadas parecem uma só: topo só na primeira, rodapé só na última.
@@ -36,8 +37,10 @@ function decorate(embeds, guild, client) {
     const out = { ...e };
     if (i === firstI) {
       if (s.header && !out.author) out.author = { name: guild.name.slice(0, 256), ...(guildIcon ? { icon_url: guildIcon } : {}) };
-      if (s.thumbnail && guildIcon && !out.thumbnail && !out.image) out.thumbnail = { url: guildIcon };
+      if (s.thumbnail && guildIcon && !out.thumbnail) out.thumbnail = { url: guild.iconURL({ size: 256 }) };
     }
+    // Painéis (mensagens com botões ou menus) ganham o banner do servidor embaixo, se ele tiver um.
+    if (i === lastI && panel && s.banner && guildBanner && !embeds.some((x) => x?.image)) out.image = { url: guildBanner };
     if (i === lastI) {
       if (!out.footer) out.footer = { text: (s.footerText || botName).slice(0, 2048), ...(botIcon ? { icon_url: botIcon } : {}) };
       else if (!out.footer.icon_url && botIcon) out.footer = { ...out.footer, icon_url: botIcon };
@@ -59,7 +62,7 @@ function install() {
       try {
         const t = this.target;
         const guild = t?.guild || t?.channel?.guild || null;
-        this.body.embeds = decorate(this.body.embeds, guild, t?.client);
+        this.body.embeds = decorate(this.body.embeds, guild, t?.client, { panel: (this.body.components?.length || 0) > 0 });
       } catch { /* aparência é opcional: nunca impede a mensagem */ }
     }
     return r;

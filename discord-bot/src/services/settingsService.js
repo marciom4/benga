@@ -12,11 +12,20 @@ const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 const isPlainObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
 /** Merges stored data over defaults (one level deep for nested plain objects). */
+const LEGACY = require('../config/legacyPanels.json');
+/** Mensagem salva igual ao modelo antigo (nunca editada) passa a usar o modelo novo, mais bonito. */
+function isLegacy(module, key, v) {
+  const old = LEGACY[`${module}.${key}`];
+  const e = v?.embeds;
+  return !!old && Array.isArray(e) && e.length === 1 && !v.content && e[0]?.title === old[0] && e[0]?.description === old[1];
+}
+
 function withDefaults(module, stored) {
   const defaults = clone(DEFAULT_SETTINGS[module] || {});
   if (!stored) return defaults;
   const out = { ...defaults };
   for (const [k, v] of Object.entries(stored)) {
+    if (isLegacy(module, k, v)) { out[k] = { ...defaults[k], buttons: v.buttons || [] }; continue; }
     out[k] = isPlainObject(v) && isPlainObject(defaults[k]) && !('embeds' in v) ? { ...defaults[k], ...v } : v;
   }
   return out;

@@ -43,8 +43,17 @@ function buildEmbed(e) {
  * @param {object} ctx placeholder context (see placeholders.buildContext)
  * @param {object} opts { components: extra ActionRows (appended), mention: 'everyone'|'here'|roleId }
  */
+const LEGACY_UI = Object.values(require('../config/legacyPanels.json')._ui || {});
+/** Painéis que ainda estão com o texto padrão antigo (nunca editado) saem com o texto novo. */
+function upgradeLegacy(payload) {
+  const e = payload?.embeds;
+  if (!Array.isArray(e) || e.length !== 1 || payload.content) return payload;
+  const hit = LEGACY_UI.find(([t, d]) => e[0]?.title === t && e[0]?.description === d);
+  return hit ? { ...payload, embeds: [{ ...e[0], title: hit[2], description: hit[3] }] } : payload;
+}
+
 function buildMessage(payload, ctx = {}, opts = {}) {
-  const p = applyDeep(payload || {}, ctx);
+  const p = applyDeep(upgradeLegacy(payload || {}), ctx);
   const out = { content: (p.content || '').slice(0, 2000), embeds: [], components: [] };
 
   for (const e of (p.embeds || []).slice(0, 10)) {

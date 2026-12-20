@@ -1,0 +1,96 @@
+{
+ "welcome.joinMessage": [
+  "Bem-vindo(a), {user.name}!",
+  "Olá {user}, seja bem-vindo(a) ao **{server}**! Agora somos **{memberCount}** membros."
+ ],
+ "welcome.leaveMessage": [
+  "Até logo!",
+  "**{user.tag}** saiu do servidor. Agora somos **{memberCount}** membros."
+ ],
+ "welcome.dmMessage": [
+  "Bem-vindo(a) ao {server}!",
+  "Leia as regras e aproveite sua estadia."
+ ],
+ "registration.panel": [
+  "Registro",
+  "Clique no botão abaixo para iniciar seu registro no servidor."
+ ],
+ "suggestions.panel": [
+  "Sugestões",
+  "Tem uma ideia para melhorar o servidor? Clique no botão abaixo!"
+ ],
+ "whitelist.panel": [
+  "Whitelist",
+  "Quer jogar na cidade? Clique em **Fazer whitelist** e responda as perguntas com atenção."
+ ],
+ "farm.panel": [
+  "Farm",
+  "Clique em **Abrir meu farm** para ganhar seu canal de farm. Lá você registra tudo o que farmar e acompanha a sua meta."
+ ],
+ "actions.panel": [
+  "Ações",
+  "Vai sair para uma ação? Clique em **Registrar ação**, escolha o tamanho e chame a equipe."
+ ],
+ "chest.panel": [
+  "Baú da facção",
+  "Colocou ou tirou alguma coisa do baú? Registre aqui pelos botões abaixo."
+ ],
+ "sales.panel": [
+  "Vendas",
+  "Fez uma venda? Clique em **Registrar venda** e preencha o produto, a quantidade, o valor e o comprador."
+ ],
+ "store.panel": [
+  "Loja",
+  "Escolha um produto no menu abaixo. Um canal de compra só seu será aberto com as instruções de pagamento."
+ ],
+ "teams.panel": [
+  "Bate-ponto",
+  "Começou o turno? Clique em **Entrar em serviço**. Terminou? Clique em **Sair de serviço**. O bot conta as suas horas."
+ ],
+ "reviews.panel": [
+  "Avalie a gente",
+  "Gostou do atendimento? Clique em **Avaliar** e deixe a sua nota de 1 a 5 estrelas."
+ ],
+ "verification.panel": [
+  "Verificação",
+  "Para ter acesso ao servidor, clique em **Verificar** e digite o código da imagem."
+ ],
+ "_ui": {
+  "tickets.panel": [
+   "🎫 Central de atendimento",
+   "Precisa de ajuda? Escolha uma categoria abaixo para abrir um ticket.\nNossa equipe responderá o mais rápido possível.",
+   "🎫 Central de atendimento",
+   "Precisa de ajuda? Fale com a nossa equipe.\n\n> 📂 Escolha a categoria abaixo\n> 🔒 Um canal só seu é aberto\n> ⚡ A equipe responde o mais rápido possível\n\n-# Não abra tickets sem motivo."
+  ],
+  "tickets.welcome": [
+   "Ticket #{ticket.number} — {category}",
+   "Olá {user}! Obrigado por entrar em contato.\nDescreva sua solicitação com detalhes e aguarde um membro da equipe.",
+   "🎫 Ticket #{ticket.number} · {category}",
+   "Olá {user}, obrigado por entrar em contato!\n\n> ✍️ Conte com detalhes o que você precisa\n> 📎 Mande prints, se tiver\n> ⏳ Aguarde, a equipe já foi avisada\n\n-# Use os botões abaixo para chamar a equipe ou fechar o ticket."
+  ],
+  "set": [
+   "Faça seu set",
+   "Clique no botão abaixo e informe seu **nome**, seu **ID**, o **cargo** e **quem te recrutou**.\nDepois que a equipe aprovar, você recebe o cargo e seu apelido é ajustado automaticamente.",
+   "📋 Faça o seu set",
+   "Entrou para a equipe? Faça o seu set.\n\n> 📝 Clique no botão abaixo\n> 🪪 Informe **nome**, **ID**, **cargo** e **quem te recrutou**\n> ✅ Aprovado, você recebe o cargo e o apelido certo\n\n-# Exemplo de apelido: PRO | Seu Nome"
+  ],
+  "roles": [
+   "Escolha seus cargos",
+   "Clique nos botões abaixo para receber ou remover cargos.",
+   "🎭 Escolha os seus cargos",
+   "Personalize o seu perfil no servidor.\n\n> ➕ Clique para receber um cargo\n> ➖ Clique de novo para tirar\n\n-# Você pode mudar quando quiser."
+  ],
+  "absence": [
+   "Vai ficar ausente?",
+   "Clique no botão abaixo e informe a data de início e a data de retorno.\nNo dia do início você recebe o cargo de ausente, e no dia do retorno ele é removido automaticamente.",
+   "🌙 Vai ficar ausente?",
+   "Avise a equipe antes de sumir.\n\n> 📅 Clique no botão e informe a ida e a volta\n> 🏷️ No dia da ida você recebe o cargo de ausente\n> 🔁 No dia da volta ele sai sozinho"
+  ],
+  "form": [
+   "Formulário",
+   "Clique no botão abaixo para preencher o formulário.",
+   "📝 Formulário",
+   "Clique no botão abaixo para preencher o formulário.\n\n-# Responda com atenção."
+  ]
+ }
+}

@@ -16,7 +16,7 @@ const DEFAULT_SETUP = {
 const NEW_SET = {
   kind: 'set', name: 'Set', mode: 'approval', questions: [],
   button: { label: 'Fazer meu set', emoji: '📋', style: 'Success' },
-  message: { content: '', embeds: [{ title: 'Faça seu set', description: 'Clique no botão abaixo e informe seu **nome**, seu **ID**, o **cargo** e **quem te recrutou**.\nDepois que a equipe aprovar, você recebe o cargo e seu apelido é ajustado automaticamente.', color: '#22c55e', fields: [] }], buttons: [] },
+  message: { content: '', embeds: [{ title: '📋 Faça o seu set', description: 'Entrou para a equipe? Faça o seu set.\n\n> 📝 Clique no botão abaixo\n> 🪪 Informe **nome**, **ID**, **cargo** e **quem te recrutou**\n> ✅ Aprovado, você recebe o cargo e o apelido certo\n\n-# Exemplo de apelido: PRO | Seu Nome', color: '#22c55e', fields: [] }], buttons: [] },
   reviewer_roles: [], approved_roles: [], removed_roles: [], mention_reviewers: true, dm_result: true, cooldown_minutes: 0, enabled: true,
 };
 
