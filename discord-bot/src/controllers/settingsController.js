@@ -36,6 +36,11 @@ const MODULE_ACCESS = {
   chest: 'chest',
   sales: 'sales',
   store: 'store',
+  polls: 'polls',
+  events: 'events',
+  teams: 'teams',
+  reviews: 'reviews',
+  reports: 'reports',
 };
 
 function getAll(req, res) {

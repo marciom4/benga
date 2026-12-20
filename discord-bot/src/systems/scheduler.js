@@ -59,6 +59,10 @@ function start(client) {
   every(5 * 60_000, 'YouTube', () => require('./feeds').tick(findGuild, 'youtube'));
   every(2 * 60_000, 'Twitch', () => require('./feeds').tick(findGuild, 'twitch'));
   every(5 * 60_000, 'aniversários', () => require('./birthdays').tick(handledGuilds(), findGuild));
+  every(20_000, 'enquetes', () => require('./polls').processDue(findGuild));
+  every(30_000, 'eventos', () => require('./events').processDue(findGuild));
+  every(5 * 60_000, 'bate-ponto', () => require('./duty').sweep(findGuild));
+  every(10 * 60_000, 'relatórios', () => require('./reports').tick(handledGuilds()));
   every(20_000, 'lembretes', () => require('./reminders').tick(findGuild, client));
   every(20_000, 'mensagens automáticas', () => autoMessages.processDue((id) => require('../bot/registry').findGuild(id)));
   every(6 * 3600_000, 'limpeza', () => {

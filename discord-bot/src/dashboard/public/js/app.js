@@ -27,6 +27,11 @@ const PAGES = {
   chest: { title: 'Baú', module: 'chest', icon: 'box', load: () => import('./pages/chest.js') },
   sales: { title: 'Vendas da facção', module: 'sales', icon: 'dollar', load: () => import('./pages/sales.js') },
   store: { title: 'Loja', module: 'store', icon: 'cart', load: () => import('./pages/store.js') },
+  polls: { title: 'Enquetes', module: 'polls', icon: 'list', load: () => import('./pages/polls.js') },
+  events: { title: 'Eventos', module: 'events', icon: 'calendar', load: () => import('./pages/events.js') },
+  teams: { title: 'Equipes e bate-ponto', module: 'teams', icon: 'clock', load: () => import('./pages/teams.js') },
+  reviews: { title: 'Avaliações', module: 'reviews', icon: 'star', load: () => import('./pages/reviews.js') },
+  reports: { title: 'Relatórios', module: 'reports', icon: 'activity', load: () => import('./pages/reports.js') },
   voice: { title: 'Voz e contadores', module: 'voice', icon: 'mic', load: () => import('./pages/voice.js') },
   activity: { title: 'Atividade e convites', module: 'activity', icon: 'activity', load: () => import('./pages/activity.js') },
   'custom-commands': { title: 'Comandos personalizados', module: 'customCommands', icon: 'terminal', load: () => import('./pages/customCommands.js') },
@@ -45,11 +50,11 @@ const PAGES = {
 };
 
 const NAV = [
-  ['Início', 'grid', ['overview', 'activity', 'settings']],
-  ['Atendimento', 'headset', ['tickets', 'store', 'suggestions']],
-  ['Membros e cargos', 'users', ['registration', 'set', 'forms', 'roles']],
+  ['Início', 'grid', ['overview', 'activity', 'reports', 'settings']],
+  ['Atendimento', 'headset', ['tickets', 'store', 'reviews', 'suggestions']],
+  ['Membros e cargos', 'users', ['registration', 'set', 'forms', 'roles', 'teams']],
   ['Segurança', 'shield', ['moderation', 'protection', 'backups']],
-  ['Engajamento', 'trophy', ['levels', 'giveaways', 'community', 'voice']],
+  ['Engajamento', 'trophy', ['levels', 'giveaways', 'polls', 'events', 'community', 'voice']],
   ['Cidade (FiveM)', 'map', ['whitelist', 'fivem', 'actions']],
   ['Facção', 'box', ['farm', 'chest', 'sales']],
   ['Comunicação', 'megaphone', ['messages', 'announcements', 'auto-messages', 'notifications']],

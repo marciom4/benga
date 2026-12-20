@@ -113,6 +113,16 @@ const routes = {
   'vd:form': (i) => require('../systems/sales').handleSubmit(i),
   'vd:mine': (i) => require('../systems/sales').handleMine(i),
   'vd:cancel': (i, id) => require('../systems/sales').handleCancel(i, id),
+  // Enquetes, eventos, bate-ponto e avaliações
+  'pl:v': (i, id, opt) => require('../systems/polls').handleVote(i, id, opt),
+  'ev:yes': (i, id) => require('../systems/events').handleRsvp(i, 'yes', id),
+  'ev:maybe': (i, id) => require('../systems/events').handleRsvp(i, 'maybe', id),
+  'ev:no': (i, id) => require('../systems/events').handleRsvp(i, 'no', id),
+  'pt:in': (i) => require('../systems/duty').handleIn(i),
+  'pt:out': (i) => require('../systems/duty').handleOut(i),
+  'pt:me': (i) => require('../systems/duty').handleMe(i),
+  'rv:new': (i) => require('../systems/reviews').openModal(i),
+  'rv:form': (i) => require('../systems/reviews').handleSubmit(i),
   // Role panels
   'rp:sel': (i, panelId) => roles.handleSelect(i, panelId),
 };

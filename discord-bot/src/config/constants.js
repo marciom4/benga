@@ -30,6 +30,11 @@ const DASHBOARD_MODULES = {
   chest: 'Baú',
   sales: 'Vendas da facção',
   store: 'Loja',
+  polls: 'Enquetes',
+  events: 'Eventos',
+  teams: 'Equipes e bate-ponto',
+  reviews: 'Avaliações',
+  reports: 'Relatórios',
   permissions: 'Permissões do painel',
   audit: 'Auditoria',
 };
@@ -71,6 +76,11 @@ const FEATURE_MODULES = {
   chest: 'Baú (estoque)',
   sales: 'Vendas da facção',
   store: 'Loja (compra por ticket)',
+  polls: 'Enquetes',
+  events: 'Eventos com inscrição',
+  teams: 'Equipes e bate-ponto',
+  reviews: 'Avaliações',
+  reports: 'Relatórios automáticos',
 };
 
 /** Páginas do painel que todo cliente tem (não dá para tirar). */
@@ -84,6 +94,7 @@ const FEATURE_PAGE = {
   tempVoice: 'voice', counters: 'voice', invites: 'activity', customCommands: 'customCommands', notifications: 'notifications',
   starboard: 'community', birthdays: 'community', economy: 'community', reminders: 'community', voiceStay: 'voice',
   whitelist: 'whitelist', fivem: 'fivem', farm: 'farm', actions: 'actions', chest: 'chest', sales: 'sales', store: 'store',
+  polls: 'polls', events: 'events', teams: 'teams', reviews: 'reviews', reports: 'reports',
 };
 
 /** Log event types that can be routed to channels. */
@@ -193,6 +204,11 @@ const DEFAULT_SETTINGS = {
     chest: false,
     sales: false,
     store: false,
+    polls: true,
+    events: true,
+    teams: false,
+    reviews: false,
+    reports: false,
   },
   welcome: {
     joinChannel: null,
@@ -511,6 +527,54 @@ const DEFAULT_SETTINGS = {
     customerRoles: [],
     maxOpenPerUser: 1,
     products: [],
+  },
+  polls: {
+    managerRoles: [],
+    voterRoles: [],
+    pingRole: null,
+    color: '#22c55e',
+  },
+  events: {
+    managerRoles: [],
+    allowedRoles: [],
+    pingRole: null,
+    color: '#22c55e',
+    reminderMinutes: 30,
+    dmReminder: false,
+    removeRoleAtEnd: true,
+  },
+  teams: {
+    panelChannel: null,
+    panelMessageId: null,
+    panel: defaultEmbed('Bate-ponto', 'Começou o turno? Clique em **Entrar em serviço**. Terminou? Clique em **Sair de serviço**. O bot conta as suas horas.'),
+    showOnDuty: true,
+    allowedRoles: [],
+    managerRoles: [],
+    onDutyRole: null,
+    logChannel: null,
+    maxHours: 12,
+  },
+  reviews: {
+    panelChannel: null,
+    panelMessageId: null,
+    panel: defaultEmbed('Avalie a gente', 'Gostou do atendimento? Clique em **Avaliar** e deixe a sua nota de 1 a 5 estrelas.'),
+    buttonLabel: 'Avaliar',
+    showAverage: true,
+    reviewsChannel: null,
+    requireComment: false,
+    askAbout: false,
+    aboutLabel: 'Quem te atendeu? (opcional)',
+    cooldownDays: 7,
+    rewardRole: null,
+  },
+  reports: {
+    channel: null,
+    frequency: 'weekly',
+    weekday: 1,
+    hour: 9,
+    mentionRole: null,
+    attachCsv: true,
+    lastSentKey: null,
   },
   verification: {
     channel: null,

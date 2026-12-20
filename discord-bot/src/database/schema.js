@@ -899,4 +899,97 @@ module.exports = [
       CREATE INDEX idx_store_orders_ticket ON store_orders(ticket_id);
     `,
   },
+  {
+    version: 16,
+    name: 'polls_events_teams_reviews',
+    sql: `
+      CREATE TABLE polls (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        channel_id TEXT NOT NULL,
+        message_id TEXT,
+        question TEXT NOT NULL,
+        options TEXT NOT NULL,
+        multi INTEGER NOT NULL DEFAULT 0,
+        hide_results INTEGER NOT NULL DEFAULT 0,
+        ends_at INTEGER,
+        status TEXT NOT NULL DEFAULT 'open',
+        host_id TEXT,
+        host_tag TEXT,
+        created_at INTEGER NOT NULL,
+        ended_at INTEGER
+      );
+      CREATE INDEX idx_polls_guild ON polls(guild_id, id DESC);
+      CREATE TABLE poll_votes (
+        poll_id INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        option INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (poll_id, user_id, option)
+      );
+      CREATE TABLE events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        channel_id TEXT NOT NULL,
+        message_id TEXT,
+        title TEXT NOT NULL,
+        description TEXT,
+        location TEXT,
+        image TEXT,
+        starts_at INTEGER NOT NULL,
+        slots INTEGER NOT NULL DEFAULT 0,
+        role_id TEXT,
+        status TEXT NOT NULL DEFAULT 'open',
+        reminded INTEGER NOT NULL DEFAULT 0,
+        host_id TEXT,
+        host_tag TEXT,
+        created_at INTEGER NOT NULL,
+        ended_at INTEGER
+      );
+      CREATE INDEX idx_events_guild ON events(guild_id, starts_at DESC);
+      CREATE TABLE event_rsvps (
+        event_id INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        status TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (event_id, user_id)
+      );
+      CREATE TABLE teams (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        emoji TEXT,
+        role_id TEXT,
+        leader_id TEXT,
+        description TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_teams_guild ON teams(guild_id);
+      CREATE TABLE duty_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        started_at INTEGER NOT NULL,
+        ended_at INTEGER,
+        ended_by TEXT
+      );
+      CREATE INDEX idx_duty_guild ON duty_sessions(guild_id, started_at DESC);
+      CREATE INDEX idx_duty_open ON duty_sessions(guild_id, user_id, ended_at);
+      CREATE TABLE reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        stars INTEGER NOT NULL,
+        comment TEXT,
+        about TEXT,
+        message_id TEXT,
+        channel_id TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_reviews_guild ON reviews(guild_id, created_at DESC);
+    `,
+  },
 ];

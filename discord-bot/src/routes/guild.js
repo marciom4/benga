@@ -31,6 +31,7 @@ const actionsCtl = require('../controllers/actionsController');
 const fivemCtl = require('../controllers/fivemController');
 const activityCtl = require('../controllers/activityController');
 const communityCtl = require('../controllers/communityController');
+const engageCtl = require('../controllers/engageController');
 
 // Mounted at /api/guilds/:guildId (after loadGuild).
 const router = express.Router({ mergeParams: true });
@@ -97,6 +98,36 @@ router.get('/farm/entries', mod('farm'), h(farmCtl.list));
 router.get('/farm/ranking', mod('farm'), h(farmCtl.ranking));
 router.post('/farm/entries/:entryId/decide', mod('farm'), actionLimiter, h(farmCtl.decide));
 router.post('/farm/publish', mod('farm'), actionLimiter, h(farmCtl.publish));
+// Enquetes
+router.get('/polls', mod('polls'), h(engageCtl.pollList));
+router.post('/polls', mod('polls'), actionLimiter, h(engageCtl.pollCreate));
+router.post('/polls/:id/close', mod('polls'), actionLimiter, h(engageCtl.pollClose));
+router.delete('/polls/:id', mod('polls'), actionLimiter, h(engageCtl.pollRemove));
+// Eventos
+router.get('/events', mod('events'), h(engageCtl.eventList));
+router.post('/events', mod('events'), actionLimiter, h(engageCtl.eventCreate));
+router.get('/events/:id/attendees', mod('events'), h(engageCtl.eventAttendees));
+router.post('/events/:id/close', mod('events'), actionLimiter, h(engageCtl.eventClose));
+router.post('/events/:id/open', mod('events'), actionLimiter, h(engageCtl.eventOpen));
+router.post('/events/:id/end', mod('events'), actionLimiter, h(engageCtl.eventEnd));
+router.post('/events/:id/cancel', mod('events'), actionLimiter, h(engageCtl.eventCancel));
+router.delete('/events/:id', mod('events'), actionLimiter, h(engageCtl.eventRemove));
+// Equipes e bate-ponto
+router.get('/teams', mod('teams'), h(engageCtl.teamsOverview));
+router.get('/teams/history', mod('teams'), h(engageCtl.dutyHistory));
+router.post('/teams', mod('teams'), actionLimiter, h(engageCtl.teamCreate));
+router.put('/teams/:id', mod('teams'), actionLimiter, h(engageCtl.teamUpdate));
+router.delete('/teams/:id', mod('teams'), actionLimiter, h(engageCtl.teamRemove));
+router.post('/duty/out', mod('teams'), actionLimiter, h(engageCtl.dutyForceOut));
+router.post('/duty/publish', mod('teams'), actionLimiter, h(engageCtl.dutyPublish));
+// Avaliações
+router.get('/reviews', mod('reviews'), h(engageCtl.reviewList));
+router.delete('/reviews/:id', mod('reviews'), actionLimiter, h(engageCtl.reviewRemove));
+router.post('/reviews/publish', mod('reviews'), actionLimiter, h(engageCtl.reviewPublish));
+// Relatórios
+router.get('/reports', mod('reports'), h(engageCtl.reportView));
+router.get('/reports/csv', mod('reports'), h(engageCtl.reportCsv));
+router.post('/reports/send', mod('reports'), actionLimiter, h(engageCtl.reportSend));
 router.get('/chest', mod('chest'), h(chestCtl.overview));
 router.get('/chest/moves', mod('chest'), h(chestCtl.moves));
 router.post('/chest/move', mod('chest'), actionLimiter, h(chestCtl.move));
