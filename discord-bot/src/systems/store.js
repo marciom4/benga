@@ -301,7 +301,7 @@ async function sendPix(guild, orderId, email) {
   } catch (err) {
     logger.warn(`Pedido #${o.id}: não consegui gerar o Pix automático (${err.message})`);
     if (channel?.isTextBased()) {
-      await channel.send({ embeds: [quick.warning(`Não consegui gerar o Pix automático agora.${cfg.pixKey ? ` Pague pela chave Pix \`${cfg.pixKey}\`` : ' Fale com a equipe'} e envie o comprovante pelo botão **Enviar comprovante**.`)] }).catch(() => null);
+      await channel.send({ embeds: [quick.warning(`Não consegui gerar o Pix automático agora.${cfg.pixKey ? ` Pague pela chave Pix \`${cfg.pixKey}\`` : ' Fale com a equipe'} e envie o comprovante pelo botão **Enviar comprovante**.\n-# Motivo: ${err.message.slice(0, 300)}`)] }).catch(() => null);
     }
     await sendLog(guild, cfg, `⚠️ Pix automático falhou • Pedido #${o.id}`, err.message, COLOR.pending);
     return null;

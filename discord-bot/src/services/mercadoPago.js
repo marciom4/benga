@@ -15,6 +15,17 @@ const NAME = 'mercadopago';
 
 class PixError extends Error {}
 
+/** Os erros mais comuns do Mercado Pago, explicados em português. */
+function explain(cause) {
+  const c = cause.toLowerCase();
+  if (c.includes('key enabled for qr') || c.includes('without key') || c.includes('pix key')) return 'a conta do Mercado Pago não tem chave Pix cadastrada. Cadastre uma no app (Pix → Minhas chaves).';
+  if (c.includes('payer email forbidden') || c.includes('invalid users involved') || c.includes('cannot pay to yourself') || c.includes('same user')) return 'o e-mail do comprador é o mesmo da conta que recebe. Para testar, use outro e-mail na compra.';
+  if (c.includes('unauthorized use of live credentials') || c.includes('live credentials')) return 'as credenciais de produção ainda não foram ativadas na aplicação do Mercado Pago.';
+  if (c.includes('date_of_expiration')) return `data de vencimento recusada (${cause}).`;
+  if (c.includes('transaction_amount')) return 'valor inválido (o mínimo costuma ser R$ 0,01).';
+  return cause;
+}
+
 async function call(token, path, { method = 'GET', body, idempotency } = {}) {
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   if (idempotency) headers['X-Idempotency-Key'] = idempotency;
@@ -27,8 +38,8 @@ async function call(token, path, { method = 'GET', body, idempotency } = {}) {
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 || res.status === 403) throw new PixError('A chave do Mercado Pago foi recusada. Confira se copiou o Access Token de produção certo.');
   if (!res.ok) {
-    const cause = data?.cause?.[0]?.description || data?.message || `erro ${res.status}`;
-    throw new PixError(`Mercado Pago recusou: ${cause}`);
+    const cause = String(data?.cause?.[0]?.description || data?.message || `erro ${res.status}`);
+    throw new PixError(`Mercado Pago recusou: ${explain(cause)}`);
   }
   return data;
 }
