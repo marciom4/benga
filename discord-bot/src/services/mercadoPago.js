@@ -18,6 +18,7 @@ class PixError extends Error {}
 /** Os erros mais comuns do Mercado Pago, explicados em português. */
 function explain(cause) {
   const c = cause.toLowerCase();
+  if (c.includes('financial identity')) return 'a conta do Mercado Pago que recebe não está liberada para cobrar por Pix: falta cadastrar uma chave Pix ou terminar a verificação de identidade da conta (no app do Mercado Pago).';
   if (c.includes('key enabled for qr') || c.includes('without key') || c.includes('pix key')) return 'a conta do Mercado Pago não tem chave Pix cadastrada. Cadastre uma no app (Pix → Minhas chaves).';
   if (c.includes('payer email forbidden') || c.includes('invalid users involved') || c.includes('cannot pay to yourself') || c.includes('same user')) return 'o e-mail do comprador é o mesmo da conta que recebe. Para testar, use outro e-mail na compra.';
   if (c.includes('unauthorized use of live credentials') || c.includes('live credentials')) return 'as credenciais de produção ainda não foram ativadas na aplicação do Mercado Pago.';
