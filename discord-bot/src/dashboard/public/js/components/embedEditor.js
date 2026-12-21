@@ -88,13 +88,41 @@ export function renderPreview(payload, { botName = 'Bot', botAvatar = '', lookup
     </div>`;
   });
   const buttons = p.buttons.filter((b) => b.label);
+  const btnHtml = buttons.length ? html`<div class="dc-buttons">${buttons.map((b) => html`<span class="dc-btn link">${b.emoji ? html`<span>${md(b.emoji)}</span>` : ''}${b.label}</span>`)}</div>` : '';
+  // Painel com botões: no Discord sai no formato novo, numa caixa só (texto, linha e botões dentro).
+  if (p.embeds.length && (buttons.length || String(extraComponents || '').trim()) && !window.__classicLayout) {
+    const first = p.embeds.find((e) => /^#[0-9a-f]{6}$/i.test(e.color));
+    const parts = p.embeds.map((e, i) => {
+      const thumb = isUrl(e.thumbnail) ? e.thumbnail : null;
+      const fields = e.fields.filter((f) => f.name || f.value);
+      return html`${i ? html`<div class="dc-sep"></div>` : ''}<div class="dc-box-head">
+        <div style="min-width:0;flex:1;display:grid;gap:4px">
+          ${e.author?.name ? html`<div class="dc-box-sub">${e.author.name}</div>` : ''}
+          ${e.title ? html`<div class="dc-box-title">${md(e.title)}</div>` : ''}
+          ${e.description ? html`<div class="dc-desc">${md(e.description)}</div>` : ''}
+          ${fields.length ? html`<div class="dc-desc">${fields.map((f) => html`<div><strong>${md(f.name)}</strong><br>${md(f.value)}</div>`)}</div>` : ''}
+        </div>${thumb ? html`<img class="dc-box-thumb" src="${thumb}" alt="">` : ''}</div>
+        ${isUrl(e.image) ? html`<img class="dc-image" src="${e.image}" alt="">` : ''}`;
+    });
+    const foot = p.embeds.map((e) => e.footer?.text).filter(Boolean).pop();
+    return html`<div class="discord"><div class="dc-msg">
+      ${botAvatar ? html`<img class="dc-avatar" src="${botAvatar}" alt="">` : html`<div class="dc-avatar"></div>`}
+      <div style="min-width:0;flex:1">
+        <div class="dc-head"><span class="dc-name">${botName}</span><span class="dc-tag">App</span><span class="dc-time">Hoje às 12:00</span></div>
+        ${p.content ? html`<div class="dc-content">${md(p.content)}</div>` : ''}
+        <div class="dc-box" style="border-left-color:${first ? first.color : '#22c55e'}">
+          ${parts}<div class="dc-sep"></div>${btnHtml}${raw(String(extraComponents || ''))}
+          ${foot || p.embeds.some((e) => e.timestamp) ? html`<div class="dc-box-sub">${foot || ''}${foot && p.embeds.some((e) => e.timestamp) ? ' • ' : ''}${p.embeds.some((e) => e.timestamp) ? 'Hoje às 12:00' : ''}</div>` : ''}
+        </div>
+      </div></div></div>`;
+  }
   return html`<div class="discord"><div class="dc-msg">
     ${botAvatar ? html`<img class="dc-avatar" src="${botAvatar}" alt="">` : html`<div class="dc-avatar"></div>`}
     <div style="min-width:0;flex:1">
       <div class="dc-head"><span class="dc-name">${botName}</span><span class="dc-tag">App</span><span class="dc-time">Hoje às 12:00</span></div>
       ${p.content ? html`<div class="dc-content">${md(p.content)}</div>` : ''}
       ${embeds}
-      ${buttons.length ? html`<div class="dc-buttons">${buttons.map((b) => html`<span class="dc-btn link">${b.emoji ? html`<span>${md(b.emoji)}</span>` : ''}${b.label}</span>`)}</div>` : ''}
+      ${btnHtml}
       ${raw(String(extraComponents || ''))}
       ${!p.content && !embeds.length && !extraComponents ? html`<div class="subtle small">A prévia aparecerá aqui.</div>` : ''}
     </div></div></div>`;

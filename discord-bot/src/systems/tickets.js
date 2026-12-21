@@ -291,7 +291,10 @@ async function handleClaim(interaction) {
     await interaction.update(require('./ticketCentral').centralPayload(interaction.guild, repo.tickets.find(ticket.id))).catch(() => null);
     await interaction.channel.send({ embeds: [quick.success(t(interaction.guildId, 'tickets.claimed', { user: `<@${interaction.user.id}>` }))] });
   } else if (interaction.isButton()) {
-    await interaction.update({ components: [controlRow(interaction.guildId, true), ...interaction.message.components.slice(1)] }).catch(() => null);
+    const style = require('../utils/embedStyle');
+    const rows = style.rowsOf(interaction.message);
+    rows[0] = controlRow(interaction.guildId, true).toJSON();
+    await interaction.update({ components: style.withRows(interaction.message, rows) }).catch(() => null);
     await interaction.channel.send({ embeds: [quick.success(t(interaction.guildId, 'tickets.claimed', { user: `<@${interaction.user.id}>` }))] });
   } else {
     await interaction.reply({ embeds: [quick.success(t(interaction.guildId, 'tickets.claimed', { user: `<@${interaction.user.id}>` }))] });

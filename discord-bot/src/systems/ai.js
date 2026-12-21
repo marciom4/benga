@@ -105,7 +105,7 @@ function baseSystem(guild) {
 
 const clean = (s, max = 1500) => String(s || '').replace(/<\/?(mensagens|pergunta|informacoes_do_servidor)>/gi, '').slice(0, max);
 function transcript(messages) {
-  return messages.map((m) => `[${m.author?.bot ? 'bot' : 'membro'}] ${m.member?.displayName || m.author?.username || '?'}: ${clean(m.content || (m.embeds?.[0]?.description ?? ''), 800)}`).join('\n');
+  return messages.map((m) => `[${m.author?.bot ? 'bot' : 'membro'}] ${m.member?.displayName || m.author?.username || '?'}: ${clean(m.content || (m.embeds?.[0]?.description ?? '') || require('../utils/embedStyle').messageText(m), 800)}`).join('\n');
 }
 
 async function recentMessages(channel, before, limit = 10) {

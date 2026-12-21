@@ -755,3 +755,12 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
 /* Botão de instalar o app */
 .install-app { display: none; }
 .install-app.show { display: inline-flex; }
+
+/* Prévia do formato novo do Discord (caixa) */
+.dc-box { max-width: 540px; margin-top: 6px; background: #2b2d31; border: 1px solid #3f4147; border-left: 4px solid #22c55e; border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; color: #dbdee1; font-size: 14px; }
+.dc-box-head { display: flex; gap: 12px; align-items: flex-start; }
+.dc-box-title { font-size: 20px; font-weight: 700; color: #f2f3f5; line-height: 1.25; }
+.dc-box-sub { font-size: 12px; color: #949ba4; }
+.dc-box-thumb { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; flex: none; }
+.dc-box .dc-buttons, .dc-box .dc-image { margin-top: 0; }
+.dc-sep { height: 1px; background: #3f4147; }

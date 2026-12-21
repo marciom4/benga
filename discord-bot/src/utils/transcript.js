@@ -77,6 +77,7 @@ function buildTranscript({ guild, channel, ticket, messages, timezone, language 
           ${m.author.bot ? '<span class="bot">BOT</span>' : ''}
           <span class="time">${escapeHtml(formatDate(m.createdTimestamp, timezone, language))}</span></div>
         ${m.content ? `<div class="content">${renderMarkdown(m.content, resolveMention)}</div>` : ''}
+        ${!m.content && !m.embeds.length && m.components?.length ? (() => { const txt = require('./embedStyle').messageText(m); return txt ? `<div class="content">${renderMarkdown(txt, resolveMention)}</div>` : ''; })() : ''}
         ${embeds}${attachments}
       </div></div>`;
   }).join('\n');

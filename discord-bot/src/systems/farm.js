@@ -301,7 +301,7 @@ async function decide(guild, id, status, reviewer) {
     const msg = channel?.isTextBased() ? await channel.messages.fetch(saved.message_id).catch(() => null) : null;
     if (msg) {
       const embed = entryEmbed(guild, saved, cfg);
-      const img = msg.embeds[0]?.image?.url;
+      const img = require('../utils/embedStyle').messageImage(msg);
       if (img) embed.setImage(img);
       await msg.edit({ embeds: [embed], components: [] }).catch(() => null);
     }

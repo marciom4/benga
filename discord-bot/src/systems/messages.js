@@ -57,7 +57,7 @@ async function loadBotMessage(guild, channelId, messageId) {
   if (stored) return { payload: stored.payload, channel_id: channel.id, message_id: msg.id };
   const toHex = (n) => (typeof n === 'number' ? `#${n.toString(16).padStart(6, '0')}` : undefined);
   const payload = {
-    content: msg.content || '',
+    content: msg.content || (msg.embeds.length ? '' : require('../utils/embedStyle').messageText(msg)).slice(0, 2000),
     embeds: msg.embeds.map((e) => ({
       title: e.title || undefined,
       url: e.url || undefined,
