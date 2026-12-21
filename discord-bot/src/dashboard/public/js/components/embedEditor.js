@@ -98,7 +98,7 @@ export function renderPreview(payload, { botName = 'Bot', botAvatar = '', lookup
       return html`${i ? html`<div class="dc-sep"></div>` : ''}<div class="dc-box-head">
         <div style="min-width:0;flex:1;display:grid;gap:4px">
           ${e.author?.name ? html`<div class="dc-box-sub">${e.author.name}</div>` : ''}
-          ${e.title ? html`<div class="dc-box-title">${md(e.title)}</div>` : ''}
+          ${e.title ? html`<div class="dc-box-title ${window.__boxFull ? '' : 'sm'}">${md(e.title)}</div>` : ''}
           ${e.description ? html`<div class="dc-desc">${md(e.description)}</div>` : ''}
           ${fields.length ? html`<div class="dc-desc">${fields.map((f) => html`<div><strong>${md(f.name)}</strong><br>${md(f.value)}</div>`)}</div>` : ''}
         </div>${thumb ? html`<img class="dc-box-thumb" src="${thumb}" alt="">` : ''}</div>

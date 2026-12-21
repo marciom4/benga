@@ -9,7 +9,7 @@ const { MessagePayload, Message, MessageFlags } = require('discord.js');
  * Cada servidor liga, desliga e escolhe o texto do rodapé em Configurações.
  */
 
-const DEFAULT = Object.freeze({ enabled: true, header: true, footerText: '', timestamp: true, thumbnail: true, banner: true, layout: 'box' });
+const DEFAULT = Object.freeze({ enabled: true, header: true, footerText: '', timestamp: true, thumbnail: true, banner: true, layout: 'box', boxStyle: 'clean' });
 
 function styleFor(guildId) {
   try {
@@ -61,11 +61,11 @@ const colorInt = (c) => (typeof c === 'number' ? c : typeof c === 'string' && /^
 const unix = (ts) => Math.floor((ts ? new Date(ts).getTime() : Date.now()) / 1000);
 
 /** Uma embed (JSON da API, já decorada) vira os componentes de dentro da caixa. */
-function embedParts(e, first) {
+function embedParts(e, first, clean = false) {
   const parts = [];
   const top = [];
   if (e.author?.name) top.push(`-# ${e.author.url ? `[${e.author.name}](${e.author.url})` : e.author.name}`);
-  if (e.title) top.push(`## ${e.url ? `[${e.title}](${e.url})` : e.title}`);
+  if (e.title) top.push(`${clean ? '###' : '##'} ${e.url ? `[${e.title}](${e.url})` : e.title}`);
   if (e.description) top.push(e.description);
   const headText = top.join('\n');
   const thumb = e.thumbnail?.url;
@@ -107,7 +107,7 @@ function countComponents(list) {
  * linha separando o texto dos botões e o rodapé com o horário embaixo.
  * Devolve null quando não dá (texto grande demais, arquivos, enquete): aí fica a embed.
  */
-function toBox(body) {
+function toBox(body, { clean = false } = {}) {
   const embeds = (body.embeds || []).filter(Boolean);
   if (!embeds.length) return null;
   const inner = [];
@@ -115,7 +115,7 @@ function toBox(body) {
   let ts = null;
   embeds.forEach((e, i) => {
     if (i > 0) inner.push({ type: T.SEP, divider: true, spacing: 2 });
-    inner.push(...embedParts(e, i === 0));
+    inner.push(...embedParts(e, i === 0, clean));
     if (e.footer?.text) footer = e.footer.text;
     if (e.timestamp) ts = e.timestamp;
   });
@@ -159,7 +159,7 @@ function shouldBox(payload, guild) {
 }
 
 function applyBox(payload) {
-  const comps = toBox(payload.body);
+  const comps = toBox(payload.body, { clean: payload.__drnClean });
   if (!comps) return false;
   const body = payload.body;
   const editingOld = payload.target instanceof Message && !payload.target.flags?.has?.(V2);
@@ -233,8 +233,11 @@ function install() {
       try {
         const t = this.target;
         const guild = t?.guild || t?.channel?.guild || null;
-        this.body.embeds = decorate(this.body.embeds, guild, t?.client, { panel: (this.body.components?.length || 0) > 0 });
-        if (shouldBox(this, guild)) applyBox(this);
+        const box = shouldBox(this, guild);
+        // Caixa simples (padrão): como um painel feito à mão, só título, texto, linha e botões.
+        this.__drnClean = box && styleFor(guild.id).boxStyle !== 'full';
+        if (!this.__drnClean) this.body.embeds = decorate(this.body.embeds, guild, t?.client, { panel: (this.body.components?.length || 0) > 0 });
+        if (box) applyBox(this);
       } catch { /* aparência é opcional: nunca impede a mensagem */ }
     }
     return r;

@@ -6,7 +6,7 @@ import { qs } from '../api.js';
 const STYLE_CLASS = { Primary: 'primary', Secondary: '', Success: 'success', Danger: 'danger' };
 const STYLE_LABEL = { Primary: 'Azul', Secondary: 'Cinza', Success: 'Verde', Danger: 'Vermelho' };
 
-const defaultPanelMessage = () => ({ content: '', embeds: [{ title: '🎫 Central de atendimento', description: 'Precisa de ajuda? Fale com a nossa equipe.\n\n> 📂 Escolha a categoria abaixo\n> 🔒 Um canal só seu é aberto\n> ⚡ A equipe responde o mais rápido possível\n\n-# Não abra tickets sem motivo.', color: '#22c55e', fields: [] }], buttons: [] });
+const defaultPanelMessage = () => ({ content: '', embeds: [{ title: '📄 Sistema de Ticket - {server}', description: '▶️ `ATENÇÃO!`\nNão abra um **ATENDIMENTO** sem ter algo relevante. Leia as regras do servidor: abrir apenas por abrir irá gerar punições.', color: '#22c55e', fields: [] }], buttons: [] });
 const defaultWelcome = () => ({ content: '', embeds: [{ title: '🎫 Ticket #{ticket.number} · {category}', description: 'Olá {user}, obrigado por entrar em contato!\n\n> ✍️ Conte com detalhes o que você precisa\n> 📎 Mande prints, se tiver\n> ⏳ Aguarde, a equipe já foi avisada\n\n-# Use os botões abaixo para chamar a equipe ou fechar o ticket.', color: '#22c55e', fields: [] }], buttons: [] });
 
 export async function render(root, ctx) {
@@ -139,7 +139,7 @@ export async function render(root, ctx) {
     const editor = await editorFor(ctx, panel?.message || defaultPanelMessage(), {
       extraPreview: () => {
         const style = (m && $('#p-style', m.root)?.value) || panel?.style || 'buttons';
-        const cats = panel?.categories?.length ? panel.categories : [{ name: 'Suporte', emoji: '🎫', button_style: 'Primary' }];
+        const cats = panel?.categories?.length ? panel.categories : [{ name: 'Iniciar Atendimento', emoji: '➕', button_style: 'Secondary' }];
         return style === 'select'
           ? html`<div class="dc-select"><span>${(m && $('#p-placeholder', m.root)?.value) || 'Selecione uma categoria'}</span><span>⌄</span></div>`
           : html`<div class="dc-buttons">${cats.map((c) => html`<span class="dc-btn ${STYLE_CLASS[c.button_style]}">${c.emoji || ''} ${c.name}</span>`)}</div>`;
@@ -182,7 +182,7 @@ export async function render(root, ctx) {
         <div class="field"><label>Nome</label><input class="input" id="c-name" maxlength="80" value="${cat?.name || ''}" placeholder="Ex: Suporte técnico"></div>
         <div class="field"><label>Descrição (menu de seleção)</label><input class="input" id="c-desc" maxlength="100" value="${cat?.description || ''}"></div>
         <div class="field"><label>Emoji</label><input class="input" id="c-emoji" maxlength="64" value="${cat?.emoji || ''}" placeholder="🎫 ou <:nome:id>"></div>
-        <div class="field"><label>Cor do botão</label><select class="select" id="c-style">${Object.entries(STYLE_LABEL).map(([k, v]) => html`<option value="${k}" ${(cat?.button_style || 'Primary') === k ? 'selected' : ''}>${v}</option>`)}</select></div>
+        <div class="field"><label>Cor do botão</label><select class="select" id="c-style">${Object.entries(STYLE_LABEL).map(([k, v]) => html`<option value="${k}" ${(cat?.button_style || 'Secondary') === k ? 'selected' : ''}>${v}</option>`)}</select></div>
         <div class="field"><label>Categoria do Discord (onde os canais serão criados)</label><div id="c-parent"></div></div>
         <div class="field"><label>Nome do canal</label><input class="input" id="c-naming" maxlength="90" value="${cat?.naming || 'ticket-{number}'}"><span class="help">Variáveis: {number} {user} {category}</span></div>
         <div class="field full"><label>Cargos responsáveis (veem e atendem os tickets)</label><div id="c-roles"></div></div>

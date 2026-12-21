@@ -41,6 +41,7 @@ export async function render(root, ctx) {
         <div class="card"><div class="card-head"><div><h3>Aparência das mensagens</h3><p>Vale para todas as mensagens com título que o bot manda: painéis, tickets, avisos, logs e o resto. Ao lado, como fica no Discord.</p></div></div>
         <div class="card-body"><div class="grid grid-2" style="align-items:start"><div>
           ${toggleRow('es-box', st.layout !== 'classic', 'Painéis no formato novo (caixa)', 'Painéis com botões saem numa caixa só: texto, linha separando e os botões dentro. Desligado, voltam a ser embed.')}
+          ${toggleRow('es-clean', st.boxStyle !== 'full', 'Caixa simples', 'Só título, texto, linha e botões, sem o nome e a foto do servidor nem rodapé. Desligado, a caixa ganha esses enfeites.')}
           ${toggleRow('es-enabled', st.enabled, 'Deixar as mensagens mais completas', 'Desligado, as mensagens saem só com o que você escreveu.')}
           ${toggleRow('es-header', st.header, 'Nome e ícone do servidor no topo', '')}
           ${toggleRow('es-timestamp', st.timestamp, 'Horário no rodapé', '')}
@@ -56,13 +57,23 @@ export async function render(root, ctx) {
         modRoles: mount(body, '#modRoles', await rolePicker(ctx, s.modRoles)),
       };
       const readStyle = () => ({ enabled: $('[name=es-enabled]', body).checked, header: $('[name=es-header]', body).checked, timestamp: $('[name=es-timestamp]', body).checked,
-        thumbnail: $('[name=es-thumbnail]', body).checked, banner: $('[name=es-banner]', body).checked, footerText: $('#es-footer', body).value.trim(), layout: $('[name=es-box]', body).checked ? 'box' : 'classic' });
+        thumbnail: $('[name=es-thumbnail]', body).checked, banner: $('[name=es-banner]', body).checked, footerText: $('#es-footer', body).value.trim(), layout: $('[name=es-box]', body).checked ? 'box' : 'classic', boxStyle: $('[name=es-clean]', body).checked ? 'clean' : 'full' });
       const drawPreview = () => {
         const v = readStyle(); const g = ctx.guild; const on = v.enabled;
-        window.__classicLayout = v.layout === 'classic';
+        window.__classicLayout = v.layout === 'classic'; window.__boxFull = v.boxStyle === 'full';
         const icon = g.icon ? html`<img src="${g.icon}" alt="">` : '';
         const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         const accent = $('#color', body).value || '#22c55e';
+        if (v.layout === 'box' && v.boxStyle === 'clean') {
+          $('#es-preview', body).innerHTML = String(html`<div class="dc-preview" style="background:#313338;padding:14px 16px;border-radius:8px">
+            <div style="background:#2b2d31;border:1px solid #3f4147;border-left:4px solid ${accent};border-radius:8px;padding:14px 16px;display:grid;gap:10px;color:#dbdee1;font-size:14px">
+              <div style="font-size:16px;font-weight:700;color:#f2f3f5">📄 Sistema de Ticket - ${g.name}</div>
+              <div>▶️ <span style="background:#1e1f22;border-radius:4px;padding:1px 5px;font-family:monospace;font-size:12px">ATENÇÃO!</span><br>Não abra um <b>ATENDIMENTO</b> sem ter algo relevante. Leia as regras do servidor: abrir apenas por abrir irá gerar punições.</div>
+              <div style="height:1px;background:#3f4147"></div>
+              <div><span style="background:#4e5058;color:#fff;border-radius:6px;padding:6px 14px;font-weight:600;display:inline-block">➕ Iniciar Atendimento</span></div>
+            </div></div>`);
+          return;
+        }
         if (v.layout === 'box') {
           const q = 'border-left:4px solid #4e5058;padding-left:10px;margin-top:4px';
           $('#es-preview', body).innerHTML = String(html`<div class="dc-preview" style="background:#313338;padding:14px 16px;border-radius:8px">

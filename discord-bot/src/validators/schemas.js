@@ -86,7 +86,7 @@ const settings = {
     modRoles: snowflakeList(),
     mainChannel: nullableSnowflake,
     rulesChannel: nullableSnowflake,
-    embedStyle: z.object({ enabled: z.boolean(), header: z.boolean(), footerText: z.string().trim().max(80), timestamp: z.boolean(), thumbnail: z.boolean(), banner: z.boolean().default(true), layout: z.enum(['box', 'classic']).default('box') }),
+    embedStyle: z.object({ enabled: z.boolean(), header: z.boolean(), footerText: z.string().trim().max(80), timestamp: z.boolean(), thumbnail: z.boolean(), banner: z.boolean().default(true), layout: z.enum(['box', 'classic']).default('box'), boxStyle: z.enum(['clean', 'full']).default('clean') }),
   }),
   modules: z.object(Object.fromEntries(Object.keys(FEATURE_MODULES).map((k) => [k, z.boolean()]))),
   welcome: z.object({

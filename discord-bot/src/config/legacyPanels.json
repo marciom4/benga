@@ -59,8 +59,8 @@
   "tickets.panel": [
    "🎫 Central de atendimento",
    "Precisa de ajuda? Escolha uma categoria abaixo para abrir um ticket.\nNossa equipe responderá o mais rápido possível.",
-   "🎫 Central de atendimento",
-   "Precisa de ajuda? Fale com a nossa equipe.\n\n> 📂 Escolha a categoria abaixo\n> 🔒 Um canal só seu é aberto\n> ⚡ A equipe responde o mais rápido possível\n\n-# Não abra tickets sem motivo."
+   "📄 Sistema de Ticket - {server}",
+   "▶️ `ATENÇÃO!`\nNão abra um **ATENDIMENTO** sem ter algo relevante. Leia as regras do servidor: abrir apenas por abrir irá gerar punições."
   ],
   "tickets.welcome": [
    "Ticket #{ticket.number} — {category}",
@@ -91,6 +91,12 @@
    "Clique no botão abaixo para preencher o formulário.",
    "📝 Formulário",
    "Clique no botão abaixo para preencher o formulário.\n\n-# Responda com atenção."
+  ],
+  "tickets.panel.box": [
+   "🎫 Central de atendimento",
+   "Precisa de ajuda? Fale com a nossa equipe.\n\n> 📂 Escolha a categoria abaixo\n> 🔒 Um canal só seu é aberto\n> ⚡ A equipe responde o mais rápido possível\n\n-# Não abra tickets sem motivo.",
+   "📄 Sistema de Ticket - {server}",
+   "▶️ `ATENÇÃO!`\nNão abra um **ATENDIMENTO** sem ter algo relevante. Leia as regras do servidor: abrir apenas por abrir irá gerar punições."
   ]
  }
 }

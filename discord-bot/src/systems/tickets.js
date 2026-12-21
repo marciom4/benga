@@ -35,7 +35,7 @@ const lang = (guildId) => settings.get(guildId, 'general').language;
 
 // ───────────────────────────── Panels ─────────────────────────────
 
-function buildPanelMessage(panel, categories) {
+function buildPanelMessage(panel, categories, guild = null) {
   const components = [];
   if (categories.length) {
     if (panel.style === 'select') {
@@ -63,7 +63,7 @@ function buildPanelMessage(panel, categories) {
       if (row.components.length) components.push(row);
     }
   }
-  return buildMessage(panel.message, {}, { components });
+  return buildMessage(panel.message, guild ? buildContext({ guild }) : {}, { components });
 }
 
 /** Sends (or edits) the panel message in its channel. */
@@ -75,7 +75,7 @@ async function publishPanel(guild, panelId) {
   if (!categories.length) throw new Error('Adicione pelo menos uma categoria ao painel antes de publicar.');
   const channel = guild.channels.cache.get(panel.channel_id);
   if (!channel?.isTextBased()) throw new Error('Canal do painel inválido ou inacessível.');
-  const payload = buildPanelMessage(panel, categories);
+  const payload = buildPanelMessage(panel, categories, guild);
 
   if (panel.message_id) {
     const existing = await channel.messages.fetch(panel.message_id).catch(() => null);
