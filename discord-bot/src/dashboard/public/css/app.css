@@ -712,3 +712,46 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
 .server-card { border-radius: 0 !important; clip-path: var(--cut); }
 .empty h3, .empty strong { font-family: var(--hud); text-transform: uppercase; letter-spacing: .05em; }
 .kbd { border-radius: 2px; font-family: var(--hud); }
+
+/* ───────── Central DRN (gestão) ───────── */
+.list-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 2px; border-bottom: 1px solid var(--border); }
+.list-row:last-child { border-bottom: 0; }
+.danger-text { color: #f05252 !important; }
+.stat.good .value { color: #39ff88; }
+.stat.bad .value { color: #f05252; }
+.chip[style*="--c"] { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 9px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); white-space: nowrap; }
+.chip[style*="--c"] i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.input-prefix { display: flex; align-items: stretch; }
+.input-prefix span { display: grid; place-items: center; padding: 0 12px; background: rgba(57, 255, 136, .08); color: var(--primary-2); font-weight: 700; font-size: 13px; border: 1px solid var(--border); border-right: 0; }
+.input-prefix .input { flex: 1; min-width: 0; }
+.pay-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.pay-chip { font: 600 12px/1 inherit; font-family: inherit; padding: 7px 10px; border: 1px dashed rgba(245, 165, 36, .55); background: rgba(245, 165, 36, .08); color: #f5c06a; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.pay-chip:hover:not(:disabled) { background: rgba(245, 165, 36, .16); }
+.pay-chip.paid { border: 1px solid rgba(57, 255, 136, .45); background: rgba(57, 255, 136, .1); color: #39ff88; }
+.pay-chip:disabled { opacity: .45; cursor: not-allowed; }
+.pay-chip svg { width: 13px; height: 13px; }
+.month-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 18px; }
+.steps-list { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 8px; color: var(--text-2, #c6d3cb); }
+.kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.kanban-col { background: rgba(255, 255, 255, .02); border: 1px solid var(--border); padding: 12px; display: grid; gap: 10px; min-height: 160px; }
+.kanban-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 12.5px; padding: 2px 2px 6px; border-bottom: 1px solid var(--border); }
+.kanban-head .count { background: rgba(57, 255, 136, .12); color: #39ff88; padding: 2px 8px; font-size: 12px; }
+.kanban-card { background: var(--card, #0d1210); border: 1px solid var(--border); padding: 12px; display: grid; gap: 8px; box-shadow: inset 3px 0 0 rgba(57, 255, 136, .5); }
+.kanban-card.done { opacity: .65; box-shadow: inset 3px 0 0 rgba(255, 255, 255, .15); }
+.kanban-card.done .kanban-title { text-decoration: line-through; }
+.kanban-title { font-weight: 600; }
+.kanban-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.kanban-meta .badge svg { width: 12px; height: 12px; vertical-align: -2px; }
+.kanban-actions { display: flex; gap: 4px; align-items: center; }
+.kanban-empty { color: var(--muted, #8a9a90); font-size: 13px; text-align: center; padding: 18px 0; }
+.project-card { box-shadow: inset 0 3px 0 var(--c); }
+.project-card.archived { opacity: .6; }
+.project-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; margin-top: 14px; }
+.project-stats div { background: rgba(255, 255, 255, .03); padding: 10px; display: grid; gap: 2px; }
+.project-stats span { font-weight: 700; font-size: 15px; }
+.project-stats small { color: var(--muted, #8a9a90); font-size: 11.5px; }
+@media (max-width: 900px) { .kanban { grid-template-columns: 1fr; } .month-bar { font-size: 16px; } }
+
+/* Botão de instalar o app */
+.install-app { display: none; }
+.install-app.show { display: inline-flex; }

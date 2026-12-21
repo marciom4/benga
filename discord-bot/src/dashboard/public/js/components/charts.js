@@ -42,7 +42,7 @@ export function lineChart(canvas, series, datasets, { stacked = false } = {}) {
   return new Chart(ctx, {
     type: 'line',
     data: {
-      labels: series.map((r) => shortDate(r.date)),
+      labels: series.map((r) => r.label ?? shortDate(r.date)),
       datasets: datasets.map((d, i) => {
         const color = d.color || PALETTE[i % PALETTE.length];
         return {
@@ -65,10 +65,23 @@ export function barChart(canvas, series, datasets) {
   return new Chart(canvas.getContext('2d'), {
     type: 'bar',
     data: {
-      labels: series.map((r) => shortDate(r.date)),
+      labels: series.map((r) => r.label ?? shortDate(r.date)),
       datasets: datasets.map((d, i) => ({ label: d.label, data: series.map((r) => r[d.key] || 0), backgroundColor: d.color || PALETTE[i % PALETTE.length], borderRadius: 5, borderSkipped: false, maxBarThickness: 22 })),
     },
     options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false }, border: { display: false }, stacked: true }, y: { beginAtZero: true, stacked: true, ticks: { precision: 0 }, border: { display: false } } }, plugins: { legend: { position: 'bottom' } } },
+  });
+}
+
+/** Barras lado a lado (não empilhadas), com rótulos prontos e valores em reais. */
+export function groupedBarChart(canvas, labels, datasets, { money = false } = {}) {
+  const Chart = setup();
+  if (!Chart) return null;
+  const fmt = (v) => (money ? Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : v);
+  return new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: { labels, datasets: datasets.map((d, i) => ({ label: d.label, data: d.data, backgroundColor: d.color || PALETTE[i % PALETTE.length], borderRadius: 4, borderSkipped: false, maxBarThickness: 26 })) },
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, border: { display: false }, ticks: { callback: (v) => fmt(v) } } },
+      plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmt(c.parsed.y)}` } } } },
   });
 }
 

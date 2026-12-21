@@ -45,6 +45,34 @@ function mountBotSide(router) {
   router.post('/system/bots/:botId/restart', requireOwner, h(bots.restart));
   router.post('/system/bots/:botId/remove', requireOwner, h(bots.remove));
 
+  // Central DRN: gestão do negócio (dono)
+  const biz = require('../services/business');
+  const bw = (fn) => h(async (req, res) => {
+    try { return await fn(req, res); } catch (err) {
+      if (err instanceof biz.BizError) throw new HttpError(err.status, err.message);
+      throw err;
+    }
+  });
+  const bid = (req) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) throw new HttpError(400, 'Item inválido.');
+    return id;
+  };
+  const KINDS = new Set(Object.keys(biz.TABLE));
+  const kind = (req) => { if (!KINDS.has(req.params.kind)) throw new HttpError(404, 'Rota não encontrada.'); return req.params.kind; };
+  router.get('/system/biz/overview', requireOwner, bw((req, res) => res.json(biz.overview())));
+  router.get('/system/biz/deals', requireOwner, bw((req, res) => res.json(biz.dealsList(req.query))));
+  router.get('/system/biz/clients', requireOwner, bw((req, res) => res.json(biz.clientsList())));
+  router.get('/system/biz/finance', requireOwner, bw((req, res) => res.json(biz.finance(String(req.query.month || '')))));
+  router.get('/system/biz/finance/csv', requireOwner, bw((req, res) => res.json(biz.csv(String(req.query.month || '')))));
+  router.get('/system/biz/tasks', requireOwner, bw((req, res) => res.json(biz.tasksList())));
+  router.get('/system/biz/projects', requireOwner, bw((req, res) => res.json(biz.projectsList())));
+  router.post('/system/biz/deals/:id/pay', requireOwner, bw((req, res) => res.json(biz.pay(bid(req), req.body || {}))));
+  router.post('/system/biz/deals/:id/unpay', requireOwner, bw((req, res) => res.json(biz.unpay(bid(req), req.body?.part))));
+  router.post('/system/biz/:kind', requireOwner, bw((req, res) => res.status(201).json(biz.create(kind(req), req.body))));
+  router.put('/system/biz/:kind/:id', requireOwner, bw((req, res) => res.json(biz.update(kind(req), bid(req), req.body))));
+  router.post('/system/biz/:kind/:id/remove', requireOwner, bw((req, res) => res.json(biz.remove(kind(req), bid(req)))));
+
   // Contas de clientes (dono)
   router.get('/system/clients', requireOwner, wrap((req, res) => {
     const list = require('../bot/manager').list();

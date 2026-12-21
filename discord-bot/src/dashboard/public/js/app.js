@@ -1,5 +1,5 @@
 import { api, setCsrf } from './api.js';
-import { html, raw, ic, el, $, $$, esc, avatar, notify, loadingState, fmtNumber } from './ui.js';
+import { html, raw, ic, el, $, $$, esc, avatar, notify, loadingState, fmtNumber, modal } from './ui.js';
 
 const PAGES = {
   servers: { title: 'Servidores', load: () => import('./pages/servers.js') },
@@ -9,6 +9,11 @@ const PAGES = {
   bots: { title: 'Bots conectados', load: () => import('./pages/bots.js') },
   clients: { title: 'Clientes', load: () => import('./pages/clients.js') },
   'sales-page': { title: 'Página de vendas', load: () => import('./pages/salespage.js') },
+  central: { title: 'Central DRN', icon: 'grid', load: () => import('./pages/central.js') },
+  'central-sales': { title: 'Vendas e clientes', icon: 'cart', load: () => import('./pages/centralSales.js') },
+  'central-finance': { title: 'Financeiro', icon: 'dollar', load: () => import('./pages/centralFinance.js') },
+  'central-tasks': { title: 'Pedidos e tarefas', icon: 'checklist', load: () => import('./pages/centralTasks.js') },
+  'central-projects': { title: 'Projetos', icon: 'layers', load: () => import('./pages/centralProjects.js') },
   portal: { title: 'Minha conta', load: () => import('./pages/portal.js') },
   overview: { title: 'Visão geral', module: 'overview', icon: 'grid', load: () => import('./pages/overview.js') },
   settings: { title: 'Configurações', module: 'settings', icon: 'settings', load: () => import('./pages/settings.js') },
@@ -104,6 +109,7 @@ function renderShell() {
           <div><div class="crumb" id="crumb"></div><h1 id="page-title">Painel</h1></div>
           <div class="spacer"></div>
           <button class="topbar-search" id="open-palette" type="button" title="Busca rápida (Ctrl+K)">${ic('search')}<span>Buscar página</span><kbd class="kbd">Ctrl K</kbd></button>
+          <button class="btn btn-primary btn-sm install-app" id="install-app" type="button" title="Instalar o app">${ic('download')}<span>Instalar app</span></button>
           ${isOwner ? html`<a class="btn btn-ghost btn-sm" href="/dashboard/system" data-link title="Segurança">${ic('lock')}</a>` : ''}
           ${isClient ? '' : html`<a class="pill" href="/dashboard/status" data-link id="bot-pill"><span class="status-dot" id="bot-dot"></span><span class="lbl" id="bot-label">Conectando...</span></a>`}
         </header>
@@ -121,6 +127,51 @@ function renderShell() {
   $('#open-palette').addEventListener('click', openPalette);
   $('#menu-toggle').addEventListener('click', () => shell.classList.toggle('nav-open'));
   $('#backdrop').addEventListener('click', () => shell.classList.remove('nav-open'));
+  setupInstall();
+}
+
+// ---- App instalável (PWA) ----
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  document.getElementById('install-app')?.classList.add('show');
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  document.getElementById('install-app')?.classList.remove('show');
+  notify('App instalado! Abra pelo ícone DRN.', 'success');
+});
+
+function setupInstall() {
+  const btn = document.getElementById('install-app');
+  if (!btn) return;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (standalone) return;
+  if (installPrompt || ios) btn.classList.add('show');
+  btn.addEventListener('click', async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice.catch(() => null);
+      installPrompt = null;
+      btn.classList.remove('show');
+      return;
+    }
+    modal({
+      title: 'Instalar o app',
+      body: html`<ol class="steps-list">
+        <li>Abra este site no <strong>Safari</strong> (no iPhone) ou no <strong>Chrome</strong> (no Android e no computador).</li>
+        <li>iPhone: toque em <strong>Compartilhar</strong> (quadrado com seta) e depois em <strong>Adicionar à Tela de Início</strong>.</li>
+        <li>Android: toque nos <strong>três pontinhos</strong> e depois em <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+        <li>Pronto: o ícone <strong>DRN</strong> aparece na sua tela, e o app abre direto na Central.</li>
+      </ol>`,
+    });
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
 function renderNav(pageKey) {
@@ -135,7 +186,8 @@ function renderNav(pageKey) {
       return;
     }
     nav.innerHTML = String(html`${section('Início', html`${link('servers', '/dashboard', 'server', 'Servidores')}${link('status', '/dashboard/status', 'activity', 'Status do bot')}`)}
-      ${state.me.isOwner ? html`${section('Bots e clientes', html`${link('bot-servers', '/dashboard/bot-servers', 'layers', 'Servidores do bot')}${link('bots', '/dashboard/bots', 'bot', 'Bots conectados')}${link('clients', '/dashboard/clients', 'users', 'Clientes')}`)}
+      ${state.me.isOwner ? html`${section('Central DRN', html`${link('central', '/dashboard/central', 'grid', 'Visão geral')}${link('central-sales', '/dashboard/central/sales', 'cart', 'Vendas e clientes')}${link('central-finance', '/dashboard/central/finance', 'dollar', 'Financeiro')}${link('central-tasks', '/dashboard/central/tasks', 'checklist', 'Pedidos e tarefas')}${link('central-projects', '/dashboard/central/projects', 'layers', 'Projetos')}`)}
+        ${section('Bots e clientes', html`${link('bot-servers', '/dashboard/bot-servers', 'layers', 'Servidores do bot')}${link('bots', '/dashboard/bots', 'bot', 'Bots conectados')}${link('clients', '/dashboard/clients', 'users', 'Clientes')}`)}
         ${section('Site e segurança', html`${link('sales-page', '/dashboard/sales-page', 'globe', 'Página de vendas')}${link('system', '/dashboard/system', 'lock', 'Segurança')}`)}` : ''}`);
     return;
   }
@@ -203,6 +255,9 @@ function paletteItems() {
   else {
     items.push({ label: 'Servidores', group: 'Geral', icon: 'server', href: '/dashboard' }, { label: 'Status do bot', group: 'Geral', icon: 'activity', href: '/dashboard/status' });
     if (state.me.isOwner) {
+      items.push({ label: 'Central DRN', group: 'Central', icon: 'grid', href: '/dashboard/central' }, { label: 'Vendas e clientes', group: 'Central', icon: 'cart', href: '/dashboard/central/sales' },
+        { label: 'Financeiro', group: 'Central', icon: 'dollar', href: '/dashboard/central/finance' }, { label: 'Pedidos e tarefas', group: 'Central', icon: 'checklist', href: '/dashboard/central/tasks' },
+        { label: 'Projetos', group: 'Central', icon: 'layers', href: '/dashboard/central/projects' });
       items.push({ label: 'Servidores do bot', group: 'Dono', icon: 'layers', href: '/dashboard/bot-servers' }, { label: 'Bots conectados', group: 'Dono', icon: 'bot', href: '/dashboard/bots' },
         { label: 'Clientes', group: 'Dono', icon: 'users', href: '/dashboard/clients' }, { label: 'Página de vendas', group: 'Dono', icon: 'globe', href: '/dashboard/sales-page' },
         { label: 'Segurança', group: 'Dono', icon: 'lock', href: '/dashboard/system' });
@@ -311,7 +366,8 @@ function setTitle(title, crumb) {
 function parsePath() {
   const parts = window.location.pathname.replace(/^\/dashboard\/?/, '').split('/').filter(Boolean);
   if (!parts.length) return { page: state.me?.isClient ? 'portal' : 'servers' };
-  if (state.me?.isClient && ['status', 'system', 'bot-servers', 'bots', 'clients', 'sales-page'].includes(parts[0])) return { page: 'portal' };
+  if (state.me?.isClient && [...['status', 'system', 'bot-servers', 'bots', 'clients', 'sales-page'], 'central'].includes(parts[0])) return { page: 'portal' };
+  if (parts[0] === 'central') return { page: parts[1] ? `central-${parts[1]}` : 'central' };
   if (parts[0] === 'status') return { page: 'status' };
   if (parts[0] === 'system') return { page: 'system' };
   if (['bot-servers', 'bots', 'clients', 'sales-page'].includes(parts[0])) return { page: parts[0] };
@@ -348,7 +404,7 @@ async function route() {
       content.innerHTML = String(html`<div class="card card-body empty">${ic('lock')}<div>Você não tem acesso a este módulo.</div></div>`);
       return null;
     }
-    if (['system', 'bot-servers', 'bots', 'clients', 'sales-page'].includes(page) && !state.me.isOwner) return navigate('/dashboard', true);
+    if ((['system', 'bot-servers', 'bots', 'clients', 'sales-page'].includes(page) || page.startsWith('central')) && !state.me.isOwner) return navigate('/dashboard', true);
     renderNav(page);
     setTitle(def.title);
     const mod = await def.load();

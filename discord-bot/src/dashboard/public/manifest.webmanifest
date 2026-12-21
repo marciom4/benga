@@ -1,0 +1,21 @@
+{
+  "name": "DRN Central",
+  "short_name": "DRN",
+  "description": "Gerencie seus bots, vendas, clientes, financeiro e tarefas.",
+  "lang": "pt-BR",
+  "start_url": "/dashboard/central",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Vendas", "url": "/dashboard/central/sales" },
+    { "name": "Financeiro", "url": "/dashboard/central/finance" },
+    { "name": "Tarefas", "url": "/dashboard/central/tasks" }
+  ]
+}

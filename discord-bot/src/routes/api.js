@@ -142,7 +142,7 @@ function createPanelRouter(bridge) {
     if (res.statusCode === 200) require('../services/securityLog').securityEvent('bot_left_guild', req, { guildId: req.params.guildId, name: req.body?.confirm });
   }));
   // Bots extras: só o dono. A ação acontece no bot; o registro de segurança fica aqui no painel.
-  router.all(/^\/system\/(bots|clients|sales-page)(\/.*)?$/, requireOwner, h(async (req, res) => {
+  router.all(/^\/system\/(bots|clients|sales-page|biz)(\/.*)?$/, requireOwner, h(async (req, res) => {
     if (!bridge.connected()) throw new HttpError(503, 'O bot não está conectado ao painel no momento.');
     await forward(req, res);
     if (req.method !== 'GET' && res.statusCode < 300) {

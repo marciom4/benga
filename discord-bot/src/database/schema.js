@@ -992,4 +992,72 @@ module.exports = [
       CREATE INDEX idx_reviews_guild ON reviews(guild_id, created_at DESC);
     `,
   },
+  {
+    version: 17,
+    name: 'business_central',
+    sql: `
+      CREATE TABLE biz_projects (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        color TEXT NOT NULL DEFAULT '#39ff88',
+        kind TEXT NOT NULL DEFAULT 'outro',
+        notes TEXT NOT NULL DEFAULT '',
+        archived INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE biz_clients (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        discord TEXT NOT NULL DEFAULT '',
+        whatsapp TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        project_id INTEGER,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE biz_deals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        client_id INTEGER,
+        project_id INTEGER,
+        title TEXT NOT NULL,
+        total INTEGER NOT NULL DEFAULT 0,
+        deposit_paid_at INTEGER,
+        final_paid_at INTEGER,
+        hosting_monthly INTEGER NOT NULL DEFAULT 0,
+        hosting_paid_until INTEGER,
+        status TEXT NOT NULL DEFAULT 'andamento',
+        due_date INTEGER,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE biz_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        category TEXT NOT NULL DEFAULT '',
+        description TEXT NOT NULL DEFAULT '',
+        date INTEGER NOT NULL,
+        project_id INTEGER,
+        client_id INTEGER,
+        deal_id INTEGER,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE biz_tasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'todo',
+        priority TEXT NOT NULL DEFAULT 'normal',
+        due_date INTEGER,
+        project_id INTEGER,
+        deal_id INTEGER,
+        client_id INTEGER,
+        created_at INTEGER NOT NULL,
+        done_at INTEGER
+      );
+      CREATE INDEX idx_biz_entries_date ON biz_entries(date);
+      CREATE INDEX idx_biz_deals_client ON biz_deals(client_id);
+      CREATE INDEX idx_biz_tasks_status ON biz_tasks(status);
+    `,
+  },
 ];
