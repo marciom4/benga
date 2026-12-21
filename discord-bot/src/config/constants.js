@@ -524,6 +524,8 @@ const DEFAULT_SETTINGS = {
     currency: 'R$',
     pixKey: '',
     pixName: '',
+    pixAuto: false,
+    pixMinutes: 30,
     instructions: 'Faça o Pix com o valor exato e envie o comprovante pelo botão **Enviar comprovante**. A equipe confere e libera o seu produto.',
     customerRoles: [],
     maxOpenPerUser: 1,

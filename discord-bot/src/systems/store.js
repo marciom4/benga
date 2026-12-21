@@ -17,6 +17,9 @@ const ticketRepo = require('../database/repositories/tickets');
 const { buildMessage, quick } = require('../utils/messageBuilder');
 const { buildContext } = require('../utils/placeholders');
 const logger = require('../utils/logger')('loja');
+const mp = require('../services/mercadoPago');
+
+const autoPix = (guildId, cfg) => !!cfg.pixAuto && mp.status(guildId).configured;
 
 const tickets = () => require('./tickets');
 const eph = (embed, components = []) => ({ embeds: [embed], components, flags: MessageFlags.Ephemeral });
@@ -31,7 +34,8 @@ function problems(guild, cfg = settings.get(guild.id, 'store')) {
   if (!cfg.products.some((p) => p.enabled)) out.push('Cadastre pelo menos um produto (e deixe ligado).');
   if (!cfg.panelChannel) out.push('Escolha o canal da loja.');
   if (!cfg.staffRoles.length) out.push('Escolha a equipe da loja (quem confirma os pagamentos).');
-  if (!cfg.pixKey) out.push('Coloque a sua chave Pix (o cliente precisa dela para pagar).');
+  if (cfg.pixAuto && !mp.status(guild.id).configured) out.push('O Pix automático está ligado, mas falta colocar a chave do Mercado Pago.');
+  if (!cfg.pixAuto && !cfg.pixKey) out.push('Coloque a sua chave Pix (o cliente precisa dela para pagar).');
   return out;
 }
 
@@ -92,12 +96,20 @@ async function handlePick(interaction) {
   interaction.message.edit(panelPayload(interaction.guild, cfg)).catch(() => null);
   if (!p || !p.enabled) return interaction.reply(eph(quick.error('Este produto não está mais disponível.')));
   if (p.stock !== null && p.stock < 1) return interaction.reply(eph(quick.error('Produto esgotado.')));
-  if (p.maxQuantity > 1) {
+  const auto = autoPix(interaction.guildId, cfg);
+  if (p.maxQuantity > 1 || auto) {
     const max = p.stock === null ? p.maxQuantity : Math.min(p.maxQuantity, p.stock);
-    return interaction.showModal(new ModalBuilder().setCustomId(`lj:qty:${idx}`).setTitle(p.name.slice(0, 45)).addLabelComponents(
-      new LabelBuilder().setLabel('Quantidade').setDescription(`De 1 a ${max}. Preço: ${money(cfg, p.price)} cada.`.slice(0, 100))
-        .setTextInputComponent(new TextInputBuilder().setCustomId('qty').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(4).setValue('1')),
-    ));
+    const fields = [];
+    if (p.maxQuantity > 1) {
+      fields.push(new LabelBuilder().setLabel('Quantidade').setDescription(`De 1 a ${max}. Preço: ${money(cfg, p.price)} cada.`.slice(0, 100))
+        .setTextInputComponent(new TextInputBuilder().setCustomId('qty').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(4).setValue('1')));
+    }
+    // O Mercado Pago pede um e-mail de quem paga (o comprovante chega nele).
+    if (auto) {
+      fields.push(new LabelBuilder().setLabel('Seu e-mail').setDescription('O Mercado Pago manda o comprovante do Pix para ele.')
+        .setTextInputComponent(new TextInputBuilder().setCustomId('email').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(120).setPlaceholder('voce@gmail.com')));
+    }
+    return interaction.showModal(new ModalBuilder().setCustomId(`lj:qty:${idx}`).setTitle(p.name.slice(0, 45)).addLabelComponents(...fields));
   }
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   return openOrder(interaction, idx, 1);
@@ -105,15 +117,19 @@ async function handlePick(interaction) {
 
 async function handleQtySubmit(interaction, idx) {
   if (off(interaction)) return null;
-  const qty = Number(String(interaction.fields.getTextInputValue('qty')).trim());
+  const field = (id) => { try { return String(interaction.fields.getTextInputValue(id) || '').trim(); } catch { return null; } };
+  const rawQty = field('qty');
+  const qty = rawQty === null ? 1 : Number(rawQty);
   if (!Number.isInteger(qty) || qty < 1) return interaction.reply(eph(quick.error('Quantidade inválida.')));
+  const email = field('email');
+  if (email !== null && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return interaction.reply(eph(quick.error('E-mail inválido. Confira e tente de novo.')));
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-  return openOrder(interaction, Number(idx), qty);
+  return openOrder(interaction, Number(idx), qty, email);
 }
 
 const opening = new Set();
 
-async function openOrder(interaction, idx, qty) {
+async function openOrder(interaction, idx, qty, email = null) {
   const guild = interaction.guild;
   const cfg = settings.get(guild.id, 'store');
   const p = cfg.products[idx];
@@ -147,6 +163,7 @@ async function openOrder(interaction, idx, qty) {
     repo.setTicket(order.id, created.ticket.id, created.channel.id);
     const msg = await created.channel.send(orderPayload(cfg, repo.find(order.id))).catch(() => null);
     if (msg) repo.setMessage(order.id, msg.id);
+    if (autoPix(guild.id, cfg) && email) await sendPix(guild, order.id, email);
     bus.realtime(guild.id, 'store:updated', { id: order.id });
     await sendLog(guild, cfg, `🛒 Novo pedido #${order.id}`, `<@${order.user_id}> abriu um pedido: **${qty}x ${p.name}** (${money(cfg, order.total)}) em <#${created.channel.id}>.`, COLOR.pending);
     return interaction.editReply({ embeds: [quick.success(`Pedido aberto! Vá para <#${created.channel.id}> para pagar.`)] });
@@ -161,6 +178,10 @@ async function openOrder(interaction, idx, qty) {
 function payEmbed(cfg, order, product) {
   const e = new EmbedBuilder().setColor(0x22c55e).setTitle(`🛒 Seu pedido #${order.id}`)
     .setDescription(`${product?.emoji || '📦'} **${order.quantity}x ${order.product}**\nTotal: **${money(cfg, order.total)}**`);
+  if (cfg.pixAuto && mp.status(order.guild_id).configured) {
+    return e.addFields({ name: '💠 Pagamento', value: 'O Pix com QR Code e o código copia e cola está logo abaixo. **Pagou, confirmou:** o bot reconhece sozinho em segundos.' })
+      .setFooter({ text: 'Problema com o Pix? Use "Enviar comprovante" e a equipe confere.' });
+  }
   if (cfg.pixKey) e.addFields({ name: '💠 Chave Pix', value: `\`\`\`${cfg.pixKey}\`\`\`${cfg.pixName ? `Em nome de: **${cfg.pixName}**` : ''}` });
   if (cfg.instructions) e.addFields({ name: 'Como pagar', value: cfg.instructions.slice(0, 1024) });
   return e.setFooter({ text: 'Depois de pagar, clique em "Enviar comprovante".' });
@@ -250,6 +271,130 @@ async function handleProofSubmit(interaction) {
 // ───────────────────────────── Equipe ─────────────────────────────
 
 /** Confirma, entrega ou cancela. Usado pelos botões e pelo painel. */
+// ───────────────────────────── Pix automático (Mercado Pago) ─────────────────────────────
+
+const PIX_ACTOR = { id: 'mercadopago', tag: 'Pix automático' };
+
+/** Gera a cobrança Pix do pedido e manda o QR Code no canal de compra. */
+async function sendPix(guild, orderId, email) {
+  const cfg = settings.get(guild.id, 'store');
+  const o = repo.find(orderId);
+  if (!o || o.status !== 'pending') return null;
+  const channel = o.channel_id ? guild.channels.cache.get(o.channel_id) : null;
+  let pix;
+  try {
+    pix = await mp.createPix(guild.id, {
+      amount: o.total, email: email || o.payer_email, reference: `${guild.id}:${o.id}`,
+      description: `${o.quantity}x ${o.product} • ${guild.name} • pedido #${o.id}`, minutes: cfg.pixMinutes || 30,
+    });
+  } catch (err) {
+    logger.warn(`Pedido #${o.id}: não consegui gerar o Pix automático (${err.message})`);
+    if (channel?.isTextBased()) {
+      await channel.send({ embeds: [quick.warning(`Não consegui gerar o Pix automático agora.${cfg.pixKey ? ` Pague pela chave Pix \`${cfg.pixKey}\`` : ' Fale com a equipe'} e envie o comprovante pelo botão **Enviar comprovante**.`)] }).catch(() => null);
+    }
+    await sendLog(guild, cfg, `⚠️ Pix automático falhou • Pedido #${o.id}`, err.message, COLOR.pending);
+    return null;
+  }
+  repo.setPix(o.id, { paymentId: pix.id, expiresAt: pix.expiresAt, email });
+  if (!channel?.isTextBased()) return pix;
+  const embed = new EmbedBuilder().setColor(0x32bcad).setTitle('💠 Pague com Pix')
+    .setDescription([
+      `Valor: **${money(cfg, o.total)}**`,
+      '',
+      '> 📱 Abra o app do seu banco e escolha **Pix**',
+      '> 📷 Leia o **QR Code** ou use o **copia e cola** abaixo',
+      '> ✅ Pagou? O bot confirma **sozinho** em alguns segundos',
+      '',
+      `**Copia e cola:**
+\`\`\`${pix.qrCode}\`\`\``,
+      `-# Vence <t:${Math.floor(pix.expiresAt / 1000)}:R>. Depois disso, gere um novo pelo botão.`,
+    ].join('\n'));
+  const files = [];
+  if (pix.qrBase64) {
+    files.push(new AttachmentBuilder(Buffer.from(pix.qrBase64, 'base64'), { name: 'pix.png' }));
+    embed.setThumbnail('attachment://pix.png');
+  }
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(`lj:code:${o.id}`).setLabel('Copiar código').setEmoji('📋').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(`lj:check:${o.id}`).setLabel('Já paguei').setEmoji('✅').setStyle(ButtonStyle.Success),
+  );
+  if (pix.ticketUrl) row.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(pix.ticketUrl).setLabel('Abrir no Mercado Pago'));
+  await channel.send({ content: `<@${o.user_id}>`, embeds: [embed], files, components: [row], allowedMentions: { users: [o.user_id] } }).catch((err) => logger.warn(`Pedido #${o.id}: não consegui mandar o Pix (${err.message})`));
+  return pix;
+}
+
+/** Confere no Mercado Pago. Devolve 'approved', 'pending', 'expired' ou a situação recebida. */
+async function checkPix(guild, o) {
+  const st = await mp.paymentStatus(guild.id, o.mp_payment_id);
+  if (st.status === 'approved') {
+    repo.setMpStatus(o.id, 'approved');
+    const cur = repo.find(o.id);
+    if (cur.status === 'pending') await decide(guild, o.id, 'paid', PIX_ACTOR);
+    return 'approved';
+  }
+  if (['cancelled', 'rejected', 'refunded', 'charged_back'].includes(st.status)) {
+    repo.setMpStatus(o.id, st.status === 'cancelled' && Date.now() > (o.mp_expires_at || 0) ? 'expired' : st.status);
+    return Date.now() > (o.mp_expires_at || 0) ? 'expired' : st.status;
+  }
+  return Date.now() > (o.mp_expires_at || 0) ? 'expired' : 'pending';
+}
+
+/** Roda a cada 20 s: confere os Pix pendentes e avisa quando vencem. */
+async function sweepPix(findGuild) {
+  for (const o of repo.pendingPix().slice(0, 40)) {
+    const guild = findGuild(o.guild_id);
+    if (!guild) continue;
+    try {
+      const r = await checkPix(guild, o);
+      if (r === 'expired') await pixExpired(guild, o);
+    } catch (err) {
+      logger.warn(`Pedido #${o.id}: não consegui conferir o Pix (${err.message})`);
+    }
+  }
+  for (const o of repo.expiredPix().slice(0, 40)) {
+    const guild = findGuild(o.guild_id);
+    if (guild) await pixExpired(guild, o);
+    else repo.setMpStatus(o.id, 'expired');
+  }
+}
+
+async function pixExpired(guild, o) {
+  repo.setMpStatus(o.id, 'expired');
+  const channel = o.channel_id ? guild.channels.cache.get(o.channel_id) : null;
+  if (channel?.isTextBased()) {
+    await channel.send({ embeds: [quick.warning('⏰ O Pix deste pedido venceu sem pagamento. Se ainda quiser comprar, gere um novo.')],
+      components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId(`lj:newpix:${o.id}`).setLabel('Gerar novo Pix').setEmoji('💠').setStyle(ButtonStyle.Primary))] }).catch(() => null);
+  }
+}
+
+async function handlePixButton(interaction, action, id) {
+  const o = repo.find(Number(id));
+  if (!o || o.guild_id !== interaction.guildId) return interaction.reply(eph(quick.error('Pedido não encontrado.')));
+  const cfg = settings.get(interaction.guildId, 'store');
+  if (action === 'code') {
+    if (!o.mp_payment_id) return interaction.reply(eph(quick.error('Este pedido não tem Pix automático.')));
+    if (o.status !== 'pending') return interaction.reply(eph(quick.success('Este pedido já está pago.')));
+    // Texto puro: no celular é só segurar e copiar.
+    const msg = interaction.message?.embeds?.[0]?.description?.match(/```([^`]+)```/)?.[1];
+    return interaction.reply({ content: msg || 'Abra o pedido e use o QR Code.', flags: MessageFlags.Ephemeral });
+  }
+  if (o.status !== 'pending') return interaction.reply(eph(quick.success(`Pagamento já confirmado! Pedido: ${STATUS[o.status]}.`)));
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  try {
+    if (action === 'newpix' || o.mp_status === 'expired' || !o.mp_payment_id) {
+      if (interaction.user.id !== o.user_id && !cfg.staffRoles.some((r) => interaction.member.roles.cache.has(r))) return interaction.editReply({ embeds: [quick.error('Só quem fez o pedido pode gerar um novo Pix.')] });
+      const pix = await sendPix(interaction.guild, o.id, o.payer_email);
+      return interaction.editReply({ embeds: [pix ? quick.success('Novo Pix gerado logo abaixo.') : quick.error('Não consegui gerar o Pix agora. Tente de novo em instantes.')] });
+    }
+    const r = await checkPix(interaction.guild, o);
+    if (r === 'approved') return interaction.editReply({ embeds: [quick.success('Pagamento confirmado! ✅')] });
+    if (r === 'expired') { await pixExpired(interaction.guild, o); return interaction.editReply({ embeds: [quick.warning('Este Pix venceu. Gere um novo pelo botão.')] }); }
+    return interaction.editReply({ embeds: [quick.warning('Ainda não recebi o pagamento. Depois de pagar, espere alguns segundos: o bot confirma sozinho.')] });
+  } catch (err) {
+    return interaction.editReply({ embeds: [quick.error(err.message)] });
+  }
+}
+
 async function decide(guild, id, status, actor) {
   const cfg = settings.get(guild.id, 'store');
   const before = repo.find(Number(id));
@@ -319,4 +464,4 @@ async function onTicketClosed(guild, ticket, closer) {
   }
 }
 
-module.exports = { problems, panelPayload, publishPanel, refreshPanel, handlePick, handleQtySubmit, handleProof, handleProofSubmit, handleDecision, decide, onTicketClosed, money, STATUS };
+module.exports = { sendPix, checkPix, sweepPix, handlePixButton, problems, panelPayload, publishPanel, refreshPanel, handlePick, handleQtySubmit, handleProof, handleProofSubmit, handleDecision, decide, onTicketClosed, money, STATUS };

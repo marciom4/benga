@@ -1060,4 +1060,23 @@ module.exports = [
       CREATE INDEX idx_biz_tasks_status ON biz_tasks(status);
     `,
   },
+  {
+    version: 18,
+    name: 'pix_mercado_pago',
+    sql: `
+      CREATE TABLE guild_secrets (
+        guild_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        value TEXT NOT NULL,
+        meta TEXT,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (guild_id, name)
+      );
+      ALTER TABLE store_orders ADD COLUMN payer_email TEXT;
+      ALTER TABLE store_orders ADD COLUMN mp_payment_id TEXT;
+      ALTER TABLE store_orders ADD COLUMN mp_status TEXT;
+      ALTER TABLE store_orders ADD COLUMN mp_expires_at INTEGER;
+      CREATE INDEX idx_store_orders_mp ON store_orders(mp_status);
+    `,
+  },
 ];

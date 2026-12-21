@@ -46,6 +46,7 @@ function start(client) {
   every(30_000, 'ausências', () => absences.processDue(client));
   every(30_000, 'anti-raid', () => require('./antiraid').sweep((id) => require('../bot/registry').findGuild(id)));
   every(60_000, 'verificação', () => require('./verification').sweep(require('../bot/registry').all().flatMap((c) => [...c.guilds.cache.values()].filter((g) => require('../bot/registry').isHandler(c, g.id)))));
+  every(20_000, 'pix automático', () => require('./store').sweepPix((id) => require('../bot/registry').findGuild(id)));
   every(15_000, 'sorteios', () => require('./giveaways').processDue((id) => require('../bot/registry').findGuild(id)));
   every(60_000, 'tempo em call', () => require('./voice').tick(require('../bot/registry').all().flatMap((c) => [...c.guilds.cache.values()].filter((g) => require('../bot/registry').isHandler(c, g.id)))));
   every(10 * 60_000, 'canais contadores', () => require('./counters').tick(handledGuilds()));

@@ -52,6 +52,9 @@ const routes = {
   'lj:paid': (i, id) => store.handleDecision(i, id, 'paid'),
   'lj:deliver': (i, id) => store.handleDecision(i, id, 'delivered'),
   'lj:cancel': (i, id) => store.handleDecision(i, id, 'cancelled'),
+  'lj:check': (i, id) => store.handlePixButton(i, 'check', id),
+  'lj:code': (i, id) => store.handlePixButton(i, 'code', id),
+  'lj:newpix': (i, id) => store.handlePixButton(i, 'newpix', id),
   // Registration
   'rg:start': (i) => registration.handleStart(i),
   'rg:next': (i, page) => registration.handleNext(i, page),

@@ -174,13 +174,19 @@ export async function render(root, ctx) {
   }
 
   async function setupView() {
-    const [s, st] = await Promise.all([ctx.settings('store'), ctx.api.get(`${ctx.base}/store${qs({ range: 'today' })}`)]);
+    const [s, st, pix] = await Promise.all([ctx.settings('store'), ctx.api.get(`${ctx.base}/store${qs({ range: 'today' })}`), ctx.api.get(`${ctx.base}/store/pix`).catch(() => ({ configured: false, denied: true }))]);
     currency = s.currency || 'R$';
     let products = (s.products || []).map((p) => ({ ...p }));
     body.innerHTML = String(html`<div id="problems"></div>
       <div class="card"><div class="card-head"><div><h3>Produtos</h3><p class="muted small">Até 25 produtos. Cada um pode entregar cargos e uma mensagem na DM quando o pagamento é confirmado.</p></div>
         <button class="btn btn-primary" id="addP">${ic('plus')} Produto</button></div><div class="card-body" id="products"></div></div>
-      <div class="card"><div class="card-head"><div><h3>Pagamento (Pix)</h3></div></div><div class="card-body"><div class="form-grid">
+      <div class="card"><div class="card-head"><div><h3>Pix automático (Mercado Pago)</h3><p class="muted small">O bot gera o QR Code com o valor certo e confirma o pagamento sozinho, sem ninguém conferir comprovante.</p></div>
+        <span class="badge ${pix.configured ? 'success' : ''}">${pix.configured ? 'Conectado' : 'Não conectado'}</span></div><div class="card-body">
+        ${toggleRow('pixAuto', !!s.pixAuto, 'Usar Pix automático', 'Ligado, cada pedido recebe um Pix do Mercado Pago. Se der algum problema, o cliente ainda pode mandar comprovante.')}
+        <div id="pix-box" style="margin-top:12px"></div>
+        <div class="form-grid" style="margin-top:12px"><div class="field"><label>Tempo para pagar (minutos)</label><input class="input" id="pixMinutes" type="number" min="10" max="1440" value="${s.pixMinutes || 30}"><span class="help">Depois disso o Pix vence e o cliente pode gerar outro.</span></div></div>
+      </div></div>
+      <div class="card"><div class="card-head"><div><h3>Pix manual</h3><p class="muted small">Usado quando o Pix automático está desligado: o cliente paga na sua chave e manda o comprovante.</p></div></div><div class="card-body"><div class="form-grid">
         <div class="field"><label>Chave Pix</label><input class="input" id="pixKey" maxlength="120" value="${s.pixKey}" placeholder="E-mail, CPF/CNPJ, celular ou chave aleatória"></div>
         <div class="field"><label>Nome de quem recebe</label><input class="input" id="pixName" maxlength="80" value="${s.pixName}" placeholder="Aparece para o cliente conferir"></div>
         <div class="field"><label>Moeda</label><input class="input" id="currency" maxlength="8" value="${s.currency}"></div>
@@ -199,6 +205,26 @@ export async function render(root, ctx) {
       <div class="card-body"><div class="form-grid" style="margin-bottom:18px"><div class="field"><label>Canal da loja</label><div id="panelChannel"></div></div></div><div id="editor"></div></div>
       <div class="modal-foot"><button class="btn btn-primary" id="save">${ic('save')} Salvar</button></div></div>`);
 
+    const drawPix = (info) => {
+      $('#pix-box', body).innerHTML = String(info.denied ? html`<div class="callout">Só administradores do servidor podem conectar o Mercado Pago.</div>`
+        : info.configured ? html`<div class="callout success" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div>Conta <strong>${info.account || 'Mercado Pago'}</strong> conectada (chave terminando em ${info.last4 || '????'}).${info.test ? html` <span class="badge warning">Chave de teste</span>` : ''}</div>
+            <div class="btn-group"><button class="btn btn-ghost btn-sm" id="pix-change">Trocar chave</button><button class="btn btn-ghost btn-sm danger-text" id="pix-remove">${ic('trash')} Desconectar</button></div></div>`
+        : html`<div class="field"><label>Access Token do Mercado Pago</label><div style="display:flex;gap:8px"><input class="input" id="pix-token" type="password" autocomplete="off" placeholder="APP_USR-..." style="flex:1"><button class="btn btn-primary" id="pix-save">${ic('check')} Conectar</button></div>
+            <span class="help">No Mercado Pago: <strong>Seu negócio → Configurações → Credenciais</strong> (ou mercadopago.com.br/developers → Suas integrações → Credenciais de produção). Copie o <strong>Access Token</strong>. Ele fica guardado criptografado e não aparece de novo.</span></div>`);
+      $('#pix-save', body)?.addEventListener('click', async (e) => {
+        const token = $('#pix-token', body).value.trim();
+        if (!token) return notify.warning('Cole o Access Token.');
+        const r = await withLoading(e.currentTarget, () => ctx.api.post(`${ctx.base}/store/pix`, { token }), { success: 'Mercado Pago conectado!' });
+        if (r) drawPix(r);
+      });
+      $('#pix-change', body)?.addEventListener('click', () => drawPix({ configured: false }));
+      $('#pix-remove', body)?.addEventListener('click', async (e) => {
+        if (!await confirmDialog({ title: 'Desconectar o Mercado Pago?', message: 'Os pedidos novos voltam a usar o Pix manual (chave + comprovante).', confirmLabel: 'Desconectar', danger: true })) return;
+        const r = await withLoading(e.currentTarget, () => ctx.api.post(`${ctx.base}/store/pix/remove`, {}), { success: 'Desconectado' });
+        if (r) drawPix(r);
+      });
+    };
+    drawPix(pix);
     const drawProblems = (list) => { $('#problems', body).innerHTML = list.length ? String(html`<div class="callout warning" style="margin-bottom:18px"><div><strong>Falta configurar:</strong><ul style="margin:6px 0 0 18px">${list.map((p) => html`<li>${p}</li>`)}</ul></div></div>`) : ''; };
     drawProblems(st.problems);
     const box = $('#products', body);
@@ -233,7 +259,7 @@ export async function render(root, ctx) {
     $('#editor', body).appendChild(editor.el);
     const collect = () => ({
       ...Object.fromEntries(Object.entries(pick).map(([k, p]) => [k, p.getValue() || (Array.isArray(s[k]) ? [] : null)])),
-      products, pixKey: $('#pixKey', body).value.trim(), pixName: $('#pixName', body).value.trim(), currency: $('#currency', body).value.trim() || 'R$',
+      products, pixAuto: $('[name=pixAuto]', body).checked, pixMinutes: Math.min(1440, Math.max(10, Number($('#pixMinutes', body).value) || 30)), pixKey: $('#pixKey', body).value.trim(), pixName: $('#pixName', body).value.trim(), currency: $('#currency', body).value.trim() || 'R$',
       instructions: $('#instructions', body).value.trim(), channelName: $('#channelName', body).value.trim() || 'compra-{user}',
       maxOpenPerUser: Math.min(5, Math.max(1, Number($('#maxOpenPerUser', body).value) || 1)), panel: editor.getValue(),
     });

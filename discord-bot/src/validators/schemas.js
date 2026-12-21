@@ -409,6 +409,8 @@ const settings = {
     currency: z.string().trim().max(5),
     pixKey: z.string().trim().max(120),
     pixName: z.string().trim().max(80),
+    pixAuto: z.boolean().default(false),
+    pixMinutes: z.number().int().min(10).max(1440).default(30),
     instructions: z.string().trim().max(1500),
     customerRoles: snowflakeList(10),
     maxOpenPerUser: z.number().int().min(1).max(5),

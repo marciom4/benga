@@ -25,6 +25,19 @@ const store = {
   setProof(id, url, note) {
     get().prepare('UPDATE store_orders SET proof_url = ?, note = COALESCE(?, note) WHERE id = ?').run(url, note || null, id);
   },
+  setPix(id, { paymentId, expiresAt, email }) {
+    get().prepare("UPDATE store_orders SET mp_payment_id = ?, mp_expires_at = ?, payer_email = COALESCE(?, payer_email), mp_status = 'pending' WHERE id = ?").run(paymentId, expiresAt, email || null, id);
+  },
+  setMpStatus(id, status) {
+    get().prepare('UPDATE store_orders SET mp_status = ? WHERE id = ?').run(status, id);
+  },
+  /** Pedidos com Pix automático ainda esperando pagamento (inclui alguns minutos depois de vencer). */
+  pendingPix(graceMs = 10 * 60_000) {
+    return get().prepare("SELECT * FROM store_orders WHERE status = 'pending' AND mp_status = 'pending' AND mp_payment_id IS NOT NULL AND mp_expires_at > ?").all(Date.now() - graceMs);
+  },
+  expiredPix() {
+    return get().prepare("SELECT * FROM store_orders WHERE status = 'pending' AND mp_status = 'pending' AND mp_expires_at <= ?").all(Date.now() - 10 * 60_000);
+  },
   remove(id) {
     get().prepare('DELETE FROM store_orders WHERE id = ?').run(id);
   },

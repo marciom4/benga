@@ -86,4 +86,21 @@ async function publish(req, res) {
   res.json({ ok: true, url: msg.url });
 }
 
-module.exports = { overview, list, exportCsv, decide, publish };
+const mp = require('../services/mercadoPago');
+
+function pixStatus(req, res) { res.json(mp.status(req.guild.id)); }
+
+async function pixSave(req, res) {
+  let st;
+  try { st = await mp.saveToken(req.guild.id, req.body?.token); } catch (err) { throw new HttpError(400, err.message); }
+  audit.record({ guildId: req.guild.id, actor: req.actor, action: 'store.pix.connect', module: 'store', key: st.account || '' });
+  res.json(st);
+}
+
+function pixRemove(req, res) {
+  mp.removeToken(req.guild.id);
+  audit.record({ guildId: req.guild.id, actor: req.actor, action: 'store.pix.disconnect', module: 'store' });
+  res.json(mp.status(req.guild.id));
+}
+
+module.exports = { overview, list, exportCsv, decide, publish, pixStatus, pixSave, pixRemove };
