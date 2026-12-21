@@ -1,0 +1,9 @@
+{
+  "name": "drn-discloud",
+  "private": true,
+  "description": "Para a Discloud pelo GitHub: o bot fica em discord-bot/. Este arquivo só instala as dependências dele.",
+  "scripts": {
+    "postinstall": "npm install --prefix discord-bot --omit=dev --no-audit --no-fund",
+    "start": "node discord-bot/src/index.js"
+  }
+}

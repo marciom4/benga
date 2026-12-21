@@ -1,0 +1,8 @@
+.agents/
+.claude/
+videos/
+garmin-connect/
+skills-lock.json
+discord-bot/node_modules/
+discord-bot/data/
+discord-bot/.env
