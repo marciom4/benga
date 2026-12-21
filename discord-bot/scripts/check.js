@@ -94,5 +94,17 @@ if (failures) {
   console.error(`\n${failures} problema(s) encontrado(s).`);
   process.exit(1);
 }
+// A Discloud (pelo GitHub) instala as dependências pelo package.json da raiz do repositório.
+{
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const rootPkg = path.resolve(__dirname, '../../package.json');
+  if (fs.existsSync(rootPkg)) {
+    const a = JSON.stringify(require(rootPkg).dependencies || {});
+    const b = JSON.stringify(require('../package.json').dependencies || {});
+    if (a !== b) { console.error('  ✖ As dependências do package.json da raiz estão diferentes das de discord-bot/package.json.'); process.exit(1); }
+    console.log('  ✔ package.json da raiz igual ao do bot');
+  }
+}
 console.log('\nTudo certo.');
 process.exit(0);
