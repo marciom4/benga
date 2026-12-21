@@ -27,6 +27,15 @@ const money = (cfg, n) => `${cfg.currency} ${Number(n || 0).toLocaleString('pt-B
 const STATUS = { pending: '🟡 Aguardando pagamento', paid: '🟢 Pago', delivered: '📦 Entregue', cancelled: '⚫ Cancelado' };
 const COLOR = { pending: 0xf59e0b, paid: 0x22c55e, delivered: 0x16a34a, cancelled: 0x6b7280 };
 
+/** Acha o produto pelo valor do menu: o nome (menus novos) ou a posição (menus antigos). */
+function productIndex(cfg, value) {
+  const v = String(value ?? '');
+  if (v.startsWith('n:')) {
+    const name = v.slice(2).toLowerCase();
+    return cfg.products.findIndex((p) => p.name.toLowerCase().slice(0, 98) === name);
+  }
+  return /^\d+$/.test(v) && cfg.products[Number(v)] ? Number(v) : -1;
+}
 const available = (cfg) => cfg.products.map((p, i) => ({ ...p, index: i })).filter((p) => p.enabled && (p.stock === null || p.stock > 0));
 
 function problems(guild, cfg = settings.get(guild.id, 'store')) {
@@ -47,7 +56,7 @@ function panelPayload(guild, cfg = settings.get(guild.id, 'store')) {
   if (list.length) {
     components.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('lj:pick').setPlaceholder('🛒 Escolha um produto para comprar')
       .addOptions(list.map((p) => {
-        const o = { label: `${p.name} • ${money(cfg, p.price)}`.slice(0, 100), value: String(p.index), description: (p.description || (p.stock !== null ? `${p.stock} em estoque` : 'Clique para comprar')).slice(0, 100) };
+        const o = { label: `${p.name} • ${money(cfg, p.price)}`.slice(0, 100), value: `n:${p.name.toLowerCase().slice(0, 98)}`, description: (p.description || (p.stock !== null ? `${p.stock} em estoque` : 'Clique para comprar')).slice(0, 100) };
         if (p.emoji && /^\p{Extended_Pictographic}/u.test(p.emoji)) o.emoji = p.emoji;
         return o;
       }))));
@@ -90,11 +99,12 @@ function off(interaction) {
 async function handlePick(interaction) {
   if (off(interaction)) return null;
   const cfg = settings.get(interaction.guildId, 'store');
-  const idx = Number(interaction.values[0]);
-  const p = cfg.products[idx];
+  const idx = productIndex(cfg, interaction.values[0]);
+  const p = idx >= 0 ? cfg.products[idx] : null;
   // Volta o menu da vitrine ao normal (a escolha não fica marcada).
   interaction.message.edit(panelPayload(interaction.guild, cfg)).catch(() => null);
-  if (!p || !p.enabled) return interaction.reply(eph(quick.error('Este produto não está mais disponível.')));
+  if (!p) return interaction.reply(eph(quick.error('A vitrine estava desatualizada e já foi atualizada. Escolha o produto de novo.')));
+  if (!p.enabled) return interaction.reply(eph(quick.error('Este produto está pausado no momento.')));
   if (p.stock !== null && p.stock < 1) return interaction.reply(eph(quick.error('Produto esgotado.')));
   const auto = autoPix(interaction.guildId, cfg);
   if (p.maxQuantity > 1 || auto) {
@@ -133,7 +143,8 @@ async function openOrder(interaction, idx, qty, email = null) {
   const guild = interaction.guild;
   const cfg = settings.get(guild.id, 'store');
   const p = cfg.products[idx];
-  if (!p || !p.enabled) return interaction.editReply({ embeds: [quick.error('Este produto não está mais disponível.')] });
+  if (!p) return interaction.editReply({ embeds: [quick.error('Este produto foi removido da loja. Escolha outro na vitrine.')] });
+  if (!p.enabled) return interaction.editReply({ embeds: [quick.error('Este produto está pausado no momento.')] });
   if (qty > p.maxQuantity) return interaction.editReply({ embeds: [quick.error(`O máximo por pedido é ${p.maxQuantity}.`)] });
   if (p.stock !== null && qty > p.stock) return interaction.editReply({ embeds: [quick.error(`Só temos ${p.stock} em estoque.`)] });
   if (repo.openCount(guild.id, interaction.user.id) >= cfg.maxOpenPerUser) {

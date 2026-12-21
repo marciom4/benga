@@ -81,6 +81,8 @@ function update(req, res) {
   delete body.lastPeriodStart;
   try {
     const { data, changes } = settings.update(req.guild.id, module, body, req.actor);
+    // Vitrine da loja acompanha os produtos salvos (preço, estoque, produto novo ou removido).
+    if (module === 'store' && changes.length) require('../systems/store').refreshPanel(req.guild).catch(() => null);
     res.json({ data, changed: changes.map((c) => c.key) });
   } catch (err) {
     if (err.name === 'ZodError') {
