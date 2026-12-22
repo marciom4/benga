@@ -171,7 +171,7 @@ async function handleForm(interaction, id) {
   const modal = new ModalBuilder().setCustomId(`bd:submit:${row.id}`).setTitle('Personalizar meu bot').addLabelComponents(
     new LabelBuilder().setLabel('Nome do bot').setTextInputComponent(nameInput),
     new LabelBuilder().setLabel('Logo (foto do bot)').setDescription('PNG, JPG ou GIF, até 8 MB. Quadrada fica melhor.')
-      .setFileUploadComponent(new FileUploadBuilder().setCustomId('logo').setMinValues(0).setMaxValues(1).setRequired(!row.logo)),
+      .setFileUploadComponent((row.logo ? new FileUploadBuilder().setCustomId('logo').setMinValues(0).setMaxValues(1).setRequired(false) : new FileUploadBuilder().setCustomId('logo').setMinValues(1).setMaxValues(1).setRequired(true))),
     new LabelBuilder().setLabel('Banner (opcional)').setDescription('Imagem larga, de preferência 680 x 240.')
       .setFileUploadComponent(new FileUploadBuilder().setCustomId('banner').setMinValues(0).setMaxValues(1).setRequired(false)),
     new LabelBuilder().setLabel('Descrição (opcional)').setDescription('Aparece no perfil do bot.').setTextInputComponent(bioInput),
