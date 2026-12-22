@@ -19,6 +19,7 @@ module.exports = {
 
     const added = after.roles.cache.filter((r) => !before.roles.cache.has(r.id));
     const removed = before.roles.cache.filter((r) => !after.roles.cache.has(r.id));
+    if (added.size) require('../systems/antinuke').onMemberRolesAdded(after, added).catch(() => null);
     if (added.size || removed.size) {
       const executor = await findExecutor(guild, AuditLogEvent.MemberRoleUpdate, after.id);
       await logs.log(guild, 'memberRoles', {

@@ -32,6 +32,7 @@ function status(req, res) {
   res.json({
     modules: { automod: !!modules.automod, antiraid: !!modules.antiraid, antinuke: !!modules.antinuke, verification: !!modules.verification },
     raid: antiraid.status(g.id),
+    lockdown: settings.get(g.id, 'antiraid').lockdown,
     automodWeek: week,
     perms,
     botRolePosition: me.roles.highest.position,
@@ -73,4 +74,53 @@ async function publishVerification(req, res) {
   res.json({ ok: true, url: msg.url });
 }
 
-module.exports = { status, events, stopRaid, testAutomod, publishVerification };
+async function lockdown(req, res) {
+  const lock = req.body?.lock !== false;
+  try {
+    const n = lock ? await antiraid.lockdown(req.guild, req.actor.tag) : await antiraid.unlockdown(req.guild, req.actor.tag);
+    audit.record({ guildId: req.guild.id, actor: req.actor, action: lock ? 'antiraid.lockdown' : 'antiraid.unlock', module: 'protection' });
+    res.json({ ok: true, channels: lock ? n : undefined });
+  } catch (err) {
+    if (err.name === 'DiscordAPIError') throw err;
+    throw new HttpError(400, err.message);
+  }
+}
+
+/** Níveis prontos de segurança: liga e ajusta automod, anti-raid e anti-nuke de uma vez. */
+const PRESETS = {
+  basico: {
+    modules: { automod: true, antinuke: true },
+    automod: { spam: { enabled: true, messages: 6, seconds: 5, action: 'timeout' }, duplicates: { enabled: true, count: 4, action: 'delete' }, invites: { enabled: true, action: 'delete' }, mentions: { enabled: true, max: 5, action: 'timeout' }, scam: { enabled: true, action: 'timeout' } },
+    antinuke: { limit: 3, seconds: 10, punishment: 'strip', watchChannelDelete: true, watchRoleDelete: true, watchBans: true, watchKicks: true, watchWebhooks: true, blockBots: true, watchDangerousPerms: true },
+  },
+  forte: {
+    modules: { automod: true, antiraid: true, antinuke: true },
+    automod: { spam: { enabled: true, messages: 5, seconds: 5, action: 'timeout' }, duplicates: { enabled: true, count: 3, action: 'delete' }, invites: { enabled: true, action: 'delete' }, mentions: { enabled: true, max: 4, action: 'timeout' }, scam: { enabled: true, action: 'ban' }, newlines: { enabled: true, max: 20, action: 'delete' } },
+    antiraid: { joinLimit: 10, joinSeconds: 15, raidAction: 'timeout', raidMinutes: 15, lockChannels: false, minAccountAgeDays: 3, youngAccountAction: 'timeout', noAvatarAction: 'none' },
+    antinuke: { limit: 3, seconds: 10, punishment: 'strip', watchChannelDelete: true, watchRoleDelete: true, watchBans: true, watchKicks: true, watchWebhooks: true, watchChannelCreate: true, blockBots: true, watchDangerousPerms: true },
+  },
+  maximo: {
+    modules: { automod: true, antiraid: true, antinuke: true },
+    automod: { spam: { enabled: true, messages: 4, seconds: 5, action: 'timeout' }, duplicates: { enabled: true, count: 3, action: 'timeout' }, invites: { enabled: true, action: 'timeout' }, mentions: { enabled: true, max: 3, action: 'timeout' }, scam: { enabled: true, action: 'ban' }, newlines: { enabled: true, max: 15, action: 'delete' }, caps: { enabled: true, percent: 70, minLength: 12, action: 'delete' } },
+    antiraid: { joinLimit: 6, joinSeconds: 15, raidAction: 'kick', raidMinutes: 30, lockChannels: true, minAccountAgeDays: 7, youngAccountAction: 'kick', noAvatarAction: 'timeout' },
+    antinuke: { limit: 2, seconds: 15, punishment: 'strip', watchChannelDelete: true, watchRoleDelete: true, watchBans: true, watchKicks: true, watchWebhooks: true, watchChannelCreate: true, blockBots: true, watchDangerousPerms: true },
+  },
+};
+
+function preset(req, res) {
+  const p = PRESETS[String(req.body?.level || '')];
+  if (!p) throw new HttpError(400, 'Nível inválido.');
+  const g = req.guild.id;
+  settings.update(g, 'modules', { ...settings.get(g, 'modules'), ...p.modules }, req.actor);
+  for (const m of ['automod', 'antiraid', 'antinuke']) {
+    if (!p[m]) continue;
+    const cur = settings.get(g, m);
+    const merged = { ...cur };
+    for (const [k, v] of Object.entries(p[m])) merged[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...cur[k], ...v } : v;
+    settings.update(g, m, merged, req.actor);
+  }
+  audit.record({ guildId: g, actor: req.actor, action: 'protection.preset', module: 'protection', newValue: req.body.level });
+  res.json({ ok: true });
+}
+
+module.exports = { status, events, stopRaid, testAutomod, publishVerification, lockdown, preset };

@@ -73,6 +73,8 @@ router.post('/ai/test', mod('ai'), actionLimiter, h(aiCtl.test));
 router.get('/protection/status', mod('protection'), h(protection.status));
 router.get('/protection/events', mod('protection'), h(protection.events));
 router.post('/protection/raid/stop', mod('protection'), actionLimiter, h(protection.stopRaid));
+router.post('/protection/lockdown', mod('protection'), actionLimiter, h(protection.lockdown));
+router.post('/protection/preset', mod('protection'), actionLimiter, h(protection.preset));
 router.post('/protection/automod/test', mod('protection'), h(protection.testAutomod));
 router.post('/protection/verification/publish', mod('protection'), actionLimiter, h(protection.publishVerification));
 

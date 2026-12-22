@@ -40,9 +40,38 @@ export async function render(root, ctx) {
   }
 
   async function overviewView() {
-    const [s, ev] = await Promise.all([ctx.api.get(`${ctx.base}/protection/status`), ctx.api.get(`${ctx.base}/protection/events`)]);
+    const [s, ev, am, ar, an] = await Promise.all([ctx.api.get(`${ctx.base}/protection/status`), ctx.api.get(`${ctx.base}/protection/events`), ctx.settings('automod'), ctx.settings('antiraid'), ctx.settings('antinuke')]);
     const missing = Object.entries(s.perms).filter(([, ok]) => !ok);
+    // Nota de segurança (0 a 100) e o que falta para subir.
+    const checks = [
+      [s.modules.automod, 20, 'Ligar o automod'],
+      [s.modules.antinuke, 20, 'Ligar o anti-nuke'],
+      [s.modules.antiraid, 15, 'Ligar o anti-raid'],
+      [s.modules.verification, 10, 'Ligar a verificação com captcha'],
+      [am.scam?.enabled, 10, 'Ligar o filtro de golpes no automod'],
+      [!!(ar.alertChannel || an.alertChannel), 10, 'Escolher um canal de alertas (anti-raid ou anti-nuke)'],
+      [!missing.length, 15, 'Dar ao bot as permissões que faltam'],
+    ];
+    const score = checks.reduce((n, [ok, pts]) => n + (ok ? pts : 0), 0);
+    const level = score >= 85 ? ['Excelente', 'success'] : score >= 60 ? ['Boa', 'success'] : score >= 35 ? ['Fraca', 'warning'] : ['Desprotegido', 'danger'];
     body.innerHTML = String(html`
+      ${s.lockdown ? html`<div class="callout warning" style="margin-bottom:18px;display:flex;align-items:center;gap:12px;justify-content:space-between">
+        <div>${ic('lock')} <strong>Servidor trancado</strong> por ${s.lockdown.by} ${fmtRelative(s.lockdown.at)}. ${s.lockdown.channels.length} canal(is) sem mensagens.</div>
+        <button class="btn btn-primary btn-sm" id="unlock">Destrancar</button></div>` : ''}
+      <div class="card sec-score"><div class="card-body sec-score-body">
+        <div class="score-ring ${level[1]}" style="--p:${score}"><div><strong>${score}</strong><span>de 100</span></div></div>
+        <div>
+          <h3 style="margin:0 0 4px">Nível de segurança: ${level[0]}</h3>
+          ${checks.some(([ok]) => !ok) ? html`<ul class="checklist" style="margin:6px 0 12px">${checks.filter(([ok]) => !ok).map(([, pts, label]) => html`<li class="bad">${ic('x')} ${label} <span class="muted small">(+${pts})</span></li>`)}</ul>` : html`<p class="muted" style="margin:6px 0 12px">Tudo ligado. Seu servidor está bem protegido.</p>`}
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button class="btn btn-ghost btn-sm" data-preset="basico">${ic('shield')} Proteção básica</button>
+            <button class="btn btn-primary btn-sm" data-preset="forte">${ic('shield')} Proteção forte</button>
+            <button class="btn btn-danger btn-sm" data-preset="maximo">${ic('shield')} Proteção máxima</button>
+            ${s.lockdown ? '' : html`<button class="btn btn-ghost btn-sm" id="lock">${ic('lock')} Trancar servidor agora</button>`}
+          </div>
+          <p class="help" style="margin-top:8px">Os botões de proteção ligam e ajustam automod, anti-raid e anti-nuke de uma vez. Depois dá para mudar cada detalhe nas abas. "Trancar servidor" deixa só a equipe mandar mensagem, para usar num ataque.</p>
+        </div></div></div>
+      
       ${s.raid.active ? html`<div class="callout danger" style="margin-bottom:18px;display:flex;align-items:center;gap:12px;justify-content:space-between">
         <div>${ic('shield')} <strong>Modo raid ligado</strong> até ${fmtDate(s.raid.until)}. ${s.raid.caught} pessoa(s) barradas.</div>
         <button class="btn btn-danger btn-sm" id="stopRaid">Desligar modo raid</button></div>` : ''}
@@ -66,6 +95,23 @@ export async function render(root, ctx) {
               ${e.fields.filter((f) => f.name !== 'Mensagem').map((f) => html`<span class="muted small">${f.name}: ${f.value} · </span>`)}</td>
             <td class="nowrap" title="${fmtDate(e.created_at)}">${fmtRelative(e.created_at)}</td></tr>`)}</tbody></table></div>` : emptyState('Nada aconteceu ainda. Tudo tranquilo por aqui.', 'shield')}
       </div></div>`);
+    const PRESET_TEXT = {
+      basico: 'Liga o automod (spam, convites, menções e golpes) e o anti-nuke. Bom para servidores pequenos.',
+      forte: 'Liga automod, anti-raid e anti-nuke com limites mais rígidos. Contas com menos de 3 dias ficam de castigo. Recomendado.',
+      maximo: 'Tudo no mais rígido: contas com menos de 7 dias são expulsas, raid tranca os canais, golpes dão banimento. Bom durante ataques.',
+    };
+    $$('[data-preset]', body).forEach((b) => b.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const level = b.dataset.preset;
+      if (!(await confirmDialog({ title: b.textContent.trim(), message: `${PRESET_TEXT[level]} As configurações atuais dessas abas serão trocadas.`, confirmLabel: 'Aplicar' }))) return;
+      await withLoading(btn, async () => { await ctx.api.post(`${ctx.base}/protection/preset`, { level }); await ctx.refreshGuild(); await overviewView(); }, { success: 'Proteção aplicada' });
+    }));
+    $('#lock', body)?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      if (!(await confirmDialog({ title: 'Trancar o servidor?', message: 'Ninguém fora da equipe vai conseguir mandar mensagem nos canais até você destrancar. Use durante um ataque ou bagunça.', confirmLabel: 'Trancar', danger: true }))) return;
+      await withLoading(btn, async () => { await ctx.api.post(`${ctx.base}/protection/lockdown`, { lock: true }); await overviewView(); }, { success: 'Servidor trancado' });
+    });
+    $('#unlock', body)?.addEventListener('click', (e) => withLoading(e.currentTarget, async () => { await ctx.api.post(`${ctx.base}/protection/lockdown`, { lock: false }); await overviewView(); }, { success: 'Servidor destrancado' }));
     $('#stopRaid', body)?.addEventListener('click', (e) => withLoading(e.currentTarget, async () => { await ctx.api.post(`${ctx.base}/protection/raid/stop`); await overviewView(); }, { success: 'Modo raid desligado' }));
   }
 
@@ -85,6 +131,8 @@ export async function render(root, ctx) {
         ${ruleCard('caps', 'Excesso de maiúsculas', 'MENSAGENS GRITANDO.', s, html`<div class="field"><label>% de maiúsculas</label>${num('caps-percent', s.caps.percent, 30, 100)}</div><div class="field"><label>Só em mensagens com pelo menos (letras)</label>${num('caps-minLength', s.caps.minLength, 4, 500)}</div>`)}
         ${ruleCard('mentions', 'Menções em massa', 'Marcar muita gente de uma vez.', s, html`<div class="field"><label>Máximo de menções</label>${num('mentions-max', s.mentions.max, 1, 50)}</div>`)}
         ${ruleCard('emojis', 'Excesso de emojis', 'Mensagens cheias de emojis.', s, html`<div class="field"><label>Máximo de emojis</label>${num('emojis-max', s.emojis.max, 1, 100)}</div>`)}
+        ${ruleCard('scam', 'Golpes e links falsos', 'Links que imitam Discord, Steam ou Nitro (ex.: d1scord-gift.com) e mensagens com @everyone oferecendo prêmio com link. Recomendado: banir.', s)}
+        ${ruleCard('newlines', 'Linhas demais', 'Mensagens enormes, com muitas quebras de linha, que sujam o chat.', s, html`<div class="field"><label>Máximo de linhas</label>${num('newlines-max', s.newlines.max, 3, 100)}</div>`)}
       </div></div>
       <div class="card"><div class="card-head"><div><h3>Geral</h3></div></div><div class="card-body"><div class="form-grid">
         <div class="field"><label>Tempo do castigo</label>${select('timeoutMinutes', [[1, '1 minuto'], [5, '5 minutos'], [10, '10 minutos'], [30, '30 minutos'], [60, '1 hora'], [360, '6 horas'], [1440, '1 dia'], [10080, '1 semana']], s.timeoutMinutes)}<span class="help">Usado quando a ação é "Apagar e castigar".</span></div>
@@ -116,6 +164,8 @@ export async function render(root, ctx) {
         caps: rule('caps', { percent: int(body, 'caps-percent'), minLength: int(body, 'caps-minLength') }),
         mentions: rule('mentions', { max: int(body, 'mentions-max') }),
         emojis: rule('emojis', { max: int(body, 'emojis-max') }),
+        scam: rule('scam'),
+        newlines: rule('newlines', { max: int(body, 'newlines-max') }),
       };
       return withLoading(e.currentTarget, () => ctx.saveSettings('automod', data), { success: 'Automod salvo' });
     });
@@ -168,6 +218,7 @@ export async function render(root, ctx) {
         <div class="grid grid-3">${watch.map(([k, l]) => toggleRow(k, s[k], l))}</div>
         <div class="divider"></div>
         ${toggleRow('blockBots', s.blockBots, 'Barrar bots adicionados por quem não é de confiança', 'Se alguém fora da lista de confiança adicionar um bot, o bot novo é expulso na hora.')}
+        ${toggleRow('watchDangerousPerms', s.watchDangerousPerms !== false, 'Barrar permissões perigosas', 'Se alguém fora da lista de confiança der Administrador (ou banir, gerenciar cargos...) a um cargo ou a um membro, o bot desfaz na hora.')}
       </div></div>
       <div class="card"><div class="card-head"><div><h3>Confiança e alertas</h3></div></div><div class="card-body"><div class="form-grid">
         <div class="field"><label>Lista de confiança (IDs de usuários)</label><textarea class="textarea" id="whitelist" rows="3" placeholder="Um ID por linha">${s.whitelist.join('\n')}</textarea><span class="help">Admins que podem fazer essas ações sem limite e adicionar bots. O dono do servidor já está incluído.</span></div>
@@ -180,7 +231,7 @@ export async function render(root, ctx) {
       if (whitelist.some((id) => !/^\d{15,25}$/.test(id))) return notify.warning('Na lista de confiança, coloque só IDs de usuário (números).');
       return withLoading(e.currentTarget, () => ctx.saveSettings('antinuke', {
         alertChannel: pick.alertChannel.getValue(), whitelist, limit: int(body, 'limit'), seconds: int(body, 'seconds'), punishment: val(body, 'punishment'),
-        ...Object.fromEntries([...watch.map(([k]) => k), 'blockBots'].map((k) => [k, $(`[name=${k}]`, body).checked])),
+        ...Object.fromEntries([...watch.map(([k]) => k), 'blockBots', 'watchDangerousPerms'].map((k) => [k, $(`[name=${k}]`, body).checked])),
       }), { success: 'Anti-nuke salvo' });
     });
   }

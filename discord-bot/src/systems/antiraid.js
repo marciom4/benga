@@ -124,4 +124,23 @@ async function sweep(findGuild) {
   }
 }
 
-module.exports = { onJoin, status, stopRaid, startRaid, sweep };
+/** Trancamento manual pelo painel: ninguém (fora a equipe) manda mensagem até destrancar. */
+async function lockdown(guild, by) {
+  const cfg = settings.get(guild.id, 'antiraid');
+  if (cfg.lockdown) throw new Error('O servidor já está trancado.');
+  const channels = await lockChannels(guild);
+  settings.patchInternal(guild.id, 'antiraid', { lockdown: { at: Date.now(), by: String(by || '').slice(0, 100), channels } });
+  await alert(guild, { channelId: cfg.alertChannel, roles: cfg.alertRoles, title: '🔒 Servidor trancado', description: `${channels.length} canal(is) trancados por ${by}. Ninguém fora da equipe consegue mandar mensagem até destrancar pelo painel.`, color: 0xf59e0b });
+  return channels.length;
+}
+
+async function unlockdown(guild, by) {
+  const cfg = settings.get(guild.id, 'antiraid');
+  if (!cfg.lockdown) throw new Error('O servidor não está trancado.');
+  await unlockChannels(guild, cfg.lockdown.channels || []);
+  settings.patchInternal(guild.id, 'antiraid', { lockdown: null });
+  await alert(guild, { channelId: cfg.alertChannel, title: '🔓 Servidor destrancado', description: `Destrancado por ${by}.`, color: 0x22c55e });
+  return true;
+}
+
+module.exports = { lockdown, unlockdown, onJoin, status, stopRaid, startRaid, sweep };

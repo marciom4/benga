@@ -68,6 +68,8 @@ function update(guildId, module, data, actor = null, { partial = true } = {}) {
   if (!schema) throw new Error(`Módulo de configuração desconhecido: ${module}`);
   const current = get(guildId, module);
   const merged = partial ? { ...current, ...data } : data;
+  // O trancamento é controlado só pelos botões Trancar/Destrancar (não some ao salvar a página).
+  if (module === 'antiraid') merged.lockdown = current.lockdown ?? null;
   const parsed = schema.parse(merged);
   const changes = diff(current, parsed);
   if (!changes.length) return { data: current, changes };

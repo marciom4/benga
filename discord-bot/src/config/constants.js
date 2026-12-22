@@ -322,6 +322,8 @@ const DEFAULT_SETTINGS = {
     caps: { enabled: false, percent: 70, minLength: 12, action: 'delete' },
     mentions: { enabled: true, max: 5, action: 'timeout' },
     emojis: { enabled: false, max: 12, action: 'delete' },
+    scam: { enabled: true, action: 'timeout' },
+    newlines: { enabled: false, max: 15, action: 'delete' },
   },
   antiraid: {
     alertChannel: null,
@@ -334,6 +336,7 @@ const DEFAULT_SETTINGS = {
     minAccountAgeDays: 0,
     youngAccountAction: 'kick', // kick | timeout | ban
     noAvatarAction: 'none', // none | kick | timeout
+    lockdown: null, // trancamento manual: { at, by, channels }
   },
   antinuke: {
     alertChannel: null,
@@ -348,6 +351,7 @@ const DEFAULT_SETTINGS = {
     watchChannelCreate: false,
     watchWebhooks: true,
     blockBots: true,
+    watchDangerousPerms: true,
   },
   levels: {
     xpMin: 15,

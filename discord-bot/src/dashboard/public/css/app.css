@@ -765,3 +765,14 @@ body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-in
 .dc-box .dc-buttons, .dc-box .dc-image { margin-top: 0; }
 .dc-sep { height: 1px; background: #3f4147; }
 .dc-box-title.sm { font-size: 16px; }
+
+/* ── Nota de segurança ── */
+.sec-score-body { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
+.score-ring { --c: var(--primary); width: 116px; height: 116px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255,255,255,.06) 0); box-shadow: 0 0 28px color-mix(in srgb, var(--c) 30%, transparent); }
+.score-ring > div { width: 92px; height: 92px; border-radius: 50%; background: var(--bg-2, #0b0f0d); display: grid; place-content: center; text-align: center; }
+.score-ring strong { font-size: 30px; line-height: 1; }
+.score-ring span { font-size: 11px; color: var(--muted, #8b9a92); }
+.score-ring.warning { --c: #f59e0b; }
+.score-ring.danger { --c: #ef4444; }
+@media (max-width: 640px) { .sec-score-body { grid-template-columns: 1fr; justify-items: center; text-align: center; } }

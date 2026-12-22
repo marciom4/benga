@@ -18,7 +18,28 @@ const RULE_LABEL = {
   caps: 'Excesso de letras maiúsculas',
   mentions: 'Menções em massa',
   emojis: 'Excesso de emojis',
+  scam: 'Golpe ou link falso (Nitro, Steam, presente)',
+  newlines: 'Mensagem com linhas demais',
 };
+
+// Domínios oficiais que parecem com os dos golpes.
+const OFFICIAL = ['discord.com', 'discord.gg', 'discord.gift', 'discordapp.com', 'discordapp.net', 'discord.media', 'discordstatus.com',
+  'steampowered.com', 'steamcommunity.com', 'steamstatic.com', 'epicgames.com', 'roblox.com', 'twitch.tv', 'youtube.com', 'youtu.be', 'google.com'];
+// Partes de domínio que imitam marcas (d1scord, disc0rd, steamcommunlty, nitro-gift...).
+const LOOKALIKE = /(d[il1|][s5]c[o0]r[dcl]|d[il1]scrod|dlscord|discorcl|st[e3]am|stearn|nitr[o0]|gift|airdrop|free-?skin|robux)/i;
+const BAIT = /(nitro|steam|gift|presente|gr[aá]tis|free|airdrop|robux|skins?|cs2|giveaway|sorteio)/i;
+
+/** Golpes comuns no Discord. Devolve o motivo ou null. Função pura (testável). */
+function scamReason(text) {
+  const hosts = [...String(text).matchAll(LINK_RE)].map((m) => m[1].toLowerCase().replace(/^www\./, '').replace(/:\d+$/, ''));
+  for (const h of hosts) {
+    if (hostAllowed(h, OFFICIAL)) continue;
+    if (LOOKALIKE.test(h)) return `link imitando site oficial: ${h}`;
+  }
+  if (hosts.length && /@everyone|@here/.test(text) && BAIT.test(text)) return 'link com @everyone oferecendo prêmio';
+  if (hosts.length && /(free|gr[aá]tis)\s*(discord\s*)?nitro/i.test(text)) return 'oferta de Nitro grátis com link';
+  return null;
+}
 
 const recent = new Map(); // `${guildId}:${userId}` → [{ at, content }]
 const INVITE_RE = /(?:discord(?:app)?\.com\/invite|discord\.gg|dsc\.gg|invite\.gg)\/([a-z0-9-]+)/i;
@@ -74,6 +95,14 @@ function check(cfg, content, history = [], { mentionCount = 0, ownInviteCodes = 
       const upper = letters.replace(/[^A-ZÀ-Þ]/g, '').length;
       if ((upper / letters.length) * 100 >= cfg.caps.percent) return { rule: 'caps', detail: `${Math.round((upper / letters.length) * 100)}% maiúsculas` };
     }
+  }
+  if (cfg.scam?.enabled) {
+    const why = scamReason(text);
+    if (why) return { rule: 'scam', detail: why };
+  }
+  if (cfg.newlines?.enabled) {
+    const lines = text.split('\n').length;
+    if (lines > cfg.newlines.max) return { rule: 'newlines', detail: `${lines} linhas` };
   }
   if (cfg.mentions.enabled && mentionCount > cfg.mentions.max) return { rule: 'mentions', detail: `${mentionCount} menções` };
   if (cfg.emojis.enabled) {
@@ -154,4 +183,4 @@ setInterval(() => {
   for (const [k, list] of recent) if (!list.length || list[list.length - 1].at < old) recent.delete(k);
 }, 60_000).unref();
 
-module.exports = { onMessage, check, normalize, RULE_LABEL };
+module.exports = { onMessage, check, normalize, scamReason, RULE_LABEL };

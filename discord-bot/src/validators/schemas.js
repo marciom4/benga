@@ -181,6 +181,8 @@ const settings = {
       caps: rule({ percent: z.number().int().min(30).max(100), minLength: z.number().int().min(4).max(500) }),
       mentions: rule({ max: z.number().int().min(1).max(50) }),
       emojis: rule({ max: z.number().int().min(1).max(100) }),
+      scam: rule().default({ enabled: true, action: 'timeout' }),
+      newlines: rule({ max: z.number().int().min(3).max(100) }).default({ enabled: false, max: 15, action: 'delete' }),
     });
   })(),
   antiraid: z.object({
@@ -194,6 +196,7 @@ const settings = {
     minAccountAgeDays: z.number().int().min(0).max(365),
     youngAccountAction: z.enum(['timeout', 'kick', 'ban']),
     noAvatarAction: z.enum(['none', 'timeout', 'kick']),
+    lockdown: z.object({ at: z.number(), by: z.string().max(100), channels: z.array(z.string()).max(500) }).nullable().default(null),
   }),
   antinuke: z.object({
     alertChannel: nullableSnowflake,
@@ -208,6 +211,7 @@ const settings = {
     watchChannelCreate: z.boolean(),
     watchWebhooks: z.boolean(),
     blockBots: z.boolean(),
+    watchDangerousPerms: z.boolean().default(true),
   }),
   levels: z.object({
     xpMin: z.number().int().min(0).max(1000),
