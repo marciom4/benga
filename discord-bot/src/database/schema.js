@@ -1126,4 +1126,25 @@ module.exports = [
       );
     `,
   },
+  {
+    version: 21,
+    name: 'central_notifications',
+    sql: `
+      CREATE TABLE biz_notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT,
+        link TEXT,
+        dedupe TEXT UNIQUE,
+        read_at INTEGER,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_biz_notifications_unread ON biz_notifications(read_at, id DESC);
+      CREATE TABLE biz_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT
+      );
+    `,
+  },
 ];

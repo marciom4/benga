@@ -33,3 +33,14 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match(req)));
   }
 });
+
+// Clique num aviso da Central: abre (ou foca) o painel na página do aviso.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const link = event.notification.data?.link || '/dashboard/central/notifications';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
+    const win = wins.find((w) => w.url.includes('/dashboard'));
+    if (win) { win.navigate?.(link); return win.focus(); }
+    return self.clients.openWindow(link);
+  }));
+});

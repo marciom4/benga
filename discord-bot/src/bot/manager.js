@@ -101,6 +101,7 @@ async function start(row) {
     const message = friendlyLoginError(err);
     repo.update(row.id, { last_error: message });
     logger.warn(`Bot extra #${row.id} (${row.name}) não conectou: ${message}`);
+    require('../services/notify').push({ kind: 'bot', title: `Bot ${row.name || `#${row.id}`} não conectou`, body: message, link: '/dashboard/bots', dedupe: `bot-fail:${row.id}:${new Date().toISOString().slice(0, 13)}` });
     return false;
   }
 }

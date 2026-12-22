@@ -1,5 +1,7 @@
 import { api, setCsrf } from './api.js';
 import { html, raw, ic, el, $, $$, esc, avatar, notify, loadingState, fmtNumber, modal } from './ui.js';
+import { addHelpButton } from './components/tutorials.js';
+import { mountBell } from './components/bell.js';
 
 const PAGES = {
   servers: { title: 'Servidores', load: () => import('./pages/servers.js') },
@@ -14,6 +16,8 @@ const PAGES = {
   'central-finance': { title: 'Financeiro', icon: 'dollar', load: () => import('./pages/centralFinance.js') },
   'central-tasks': { title: 'Pedidos e tarefas', icon: 'checklist', load: () => import('./pages/centralTasks.js') },
   'central-projects': { title: 'Projetos', icon: 'layers', load: () => import('./pages/centralProjects.js') },
+  'central-deliveries': { title: 'Bots entregues', icon: 'truck', load: () => import('./pages/centralDeliveries.js') },
+  'central-notifications': { title: 'Avisos', icon: 'bell', load: () => import('./pages/centralNotifications.js') },
   portal: { title: 'Minha conta', load: () => import('./pages/portal.js') },
   overview: { title: 'Visão geral', module: 'overview', icon: 'grid', load: () => import('./pages/overview.js') },
   settings: { title: 'Configurações', module: 'settings', icon: 'settings', load: () => import('./pages/settings.js') },
@@ -110,7 +114,7 @@ function renderShell() {
           <div class="spacer"></div>
           <button class="topbar-search" id="open-palette" type="button" title="Busca rápida (Ctrl+K)">${ic('search')}<span>Buscar página</span><kbd class="kbd">Ctrl K</kbd></button>
           <button class="btn btn-primary btn-sm install-app" id="install-app" type="button" title="Instalar o app">${ic('download')}<span>Instalar app</span></button>
-          ${isOwner ? html`<a class="btn btn-ghost btn-sm" href="/dashboard/system" data-link title="Segurança">${ic('lock')}</a>` : ''}
+          ${isOwner ? html`<span id="bell-slot"></span><a class="btn btn-ghost btn-sm" href="/dashboard/system" data-link title="Segurança">${ic('lock')}</a>` : ''}
           ${isClient ? '' : html`<a class="pill" href="/dashboard/status" data-link id="bot-pill"><span class="status-dot" id="bot-dot"></span><span class="lbl" id="bot-label">Conectando...</span></a>`}
         </header>
         <div id="version-banner"></div>
@@ -118,6 +122,7 @@ function renderShell() {
       </div>
     </div>`);
 
+  if (isOwner) mountBell($('#bell-slot'));
   $('#logout').addEventListener('click', async () => {
     let res = null;
     try { res = await api.post('/auth/logout'); } catch { /* ignore */ }
@@ -186,7 +191,7 @@ function renderNav(pageKey) {
       return;
     }
     nav.innerHTML = String(html`${section('Início', html`${link('servers', '/dashboard', 'server', 'Servidores')}${link('status', '/dashboard/status', 'activity', 'Status do bot')}`)}
-      ${state.me.isOwner ? html`${section('Central DRN', html`${link('central', '/dashboard/central', 'grid', 'Visão geral')}${link('central-sales', '/dashboard/central/sales', 'cart', 'Vendas e clientes')}${link('central-finance', '/dashboard/central/finance', 'dollar', 'Financeiro')}${link('central-tasks', '/dashboard/central/tasks', 'checklist', 'Pedidos e tarefas')}${link('central-projects', '/dashboard/central/projects', 'layers', 'Projetos')}`)}
+      ${state.me.isOwner ? html`${section('Central DRN', html`${link('central', '/dashboard/central', 'grid', 'Visão geral')}${link('central-sales', '/dashboard/central/sales', 'cart', 'Vendas e clientes')}${link('central-finance', '/dashboard/central/finance', 'dollar', 'Financeiro')}${link('central-tasks', '/dashboard/central/tasks', 'checklist', 'Pedidos e tarefas')}${link('central-projects', '/dashboard/central/projects', 'layers', 'Projetos')}${link('central-deliveries', '/dashboard/central/deliveries', 'truck', 'Bots entregues')}${link('central-notifications', '/dashboard/central/notifications', 'bell', 'Avisos')}`)}
         ${section('Bots e clientes', html`${link('bot-servers', '/dashboard/bot-servers', 'layers', 'Servidores do bot')}${link('bots', '/dashboard/bots', 'bot', 'Bots conectados')}${link('clients', '/dashboard/clients', 'users', 'Clientes')}`)}
         ${section('Site e segurança', html`${link('sales-page', '/dashboard/sales-page', 'globe', 'Página de vendas')}${link('system', '/dashboard/system', 'lock', 'Segurança')}`)}` : ''}`);
     return;
@@ -257,7 +262,8 @@ function paletteItems() {
     if (state.me.isOwner) {
       items.push({ label: 'Central DRN', group: 'Central', icon: 'grid', href: '/dashboard/central' }, { label: 'Vendas e clientes', group: 'Central', icon: 'cart', href: '/dashboard/central/sales' },
         { label: 'Financeiro', group: 'Central', icon: 'dollar', href: '/dashboard/central/finance' }, { label: 'Pedidos e tarefas', group: 'Central', icon: 'checklist', href: '/dashboard/central/tasks' },
-        { label: 'Projetos', group: 'Central', icon: 'layers', href: '/dashboard/central/projects' });
+        { label: 'Projetos', group: 'Central', icon: 'layers', href: '/dashboard/central/projects' },
+        { label: 'Bots entregues', group: 'Central', icon: 'truck', href: '/dashboard/central/deliveries' }, { label: 'Avisos', group: 'Central', icon: 'bell', href: '/dashboard/central/notifications' });
       items.push({ label: 'Servidores do bot', group: 'Dono', icon: 'layers', href: '/dashboard/bot-servers' }, { label: 'Bots conectados', group: 'Dono', icon: 'bot', href: '/dashboard/bots' },
         { label: 'Clientes', group: 'Dono', icon: 'users', href: '/dashboard/clients' }, { label: 'Página de vendas', group: 'Dono', icon: 'globe', href: '/dashboard/sales-page' },
         { label: 'Segurança', group: 'Dono', icon: 'lock', href: '/dashboard/system' });
@@ -415,6 +421,7 @@ async function route() {
     content.style.animation = '';
     await mod.render(content, buildContext(guildId));
     if (token === navToken) decorateHead(content, def.icon || ({ servers: 'server', status: 'activity', system: 'lock', 'bot-servers': 'layers', bots: 'bot', clients: 'users', 'sales-page': 'globe', portal: 'idcard' })[page]);
+    if (token === navToken) addHelpButton(content, page, def.title);
   } catch (err) {
     if (token !== navToken) return null;
     if (err.status === 403 || err.status === 404) {

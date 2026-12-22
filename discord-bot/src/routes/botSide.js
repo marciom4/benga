@@ -69,6 +69,20 @@ function mountBotSide(router) {
   router.get('/system/biz/projects', requireOwner, bw((req, res) => res.json(biz.projectsList())));
   router.post('/system/biz/deals/:id/pay', requireOwner, bw((req, res) => res.json(biz.pay(bid(req), req.body || {}))));
   router.post('/system/biz/deals/:id/unpay', requireOwner, bw((req, res) => res.json(biz.unpay(bid(req), req.body?.part))));
+  const notify = require('../services/notify');
+  router.get('/system/biz/notifications', requireOwner, bw((req, res) => res.json(notify.list({ limit: req.query.limit, unread: req.query.unread === '1' }))));
+  router.post('/system/biz/notifications/read', requireOwner, bw((req, res) => res.json({ unread: notify.markRead(req.body?.id === 'all' ? 'all' : bid({ params: { id: req.body?.id } })) })));
+  router.post('/system/biz/notifications/clear', requireOwner, bw((req, res) => res.json(notify.clear())));
+  router.post('/system/biz/goal', requireOwner, bw((req, res) => {
+    const v = Math.round(Number(req.body?.value) * 100);
+    if (!Number.isFinite(v) || v < 0 || v > 1e11) throw new HttpError(400, 'Valor inválido.');
+    notify.meta.set('goal:monthly', v);
+    res.json({ goal: v });
+  }));
+  router.get('/system/biz/deliveries', requireOwner, bw((req, res) => res.json({ rows: require('../systems/botDelivery').listAll() })));
+  router.post('/system/biz/deliveries/:id/:action', requireOwner, h(async (req, res) => {
+    try { res.json(await require('../systems/botDelivery').adminAction(bid(req), String(req.params.action), req.body || {})); } catch (err) { throw new HttpError(err.status || 400, err.message); }
+  }));
   router.post('/system/biz/:kind', requireOwner, bw((req, res) => res.status(201).json(biz.create(kind(req), req.body))));
   router.put('/system/biz/:kind/:id', requireOwner, bw((req, res) => res.json(biz.update(kind(req), bid(req), req.body))));
   router.post('/system/biz/:kind/:id/remove', requireOwner, bw((req, res) => res.json(biz.remove(kind(req), bid(req)))));

@@ -301,6 +301,9 @@ async function sendPix(guild, orderId, email) {
   } catch (err) {
     logger.warn(`Pedido #${o.id}: não consegui gerar o Pix automático (${err.message})`);
     if (channel?.isTextBased()) {
+      require('../services/notify').isOwnerGuild(guild).then((mine) => mine && require('../services/notify').push({
+        kind: 'payment', title: 'Pix automático falhou', body: `Pedido #${o.id}: ${err.message.slice(0, 300)}`, link: `/dashboard/${guild.id}/store`,
+      })).catch(() => null);
       await channel.send({ embeds: [quick.warning(`Não consegui gerar o Pix automático agora.${cfg.pixKey ? ` Pague pela chave Pix \`${cfg.pixKey}\`` : ' Fale com a equipe'} e envie o comprovante pelo botão **Enviar comprovante**.\n-# Motivo: ${err.message.slice(0, 300)}`)] }).catch(() => null);
     }
     await sendLog(guild, cfg, `⚠️ Pix automático falhou • Pedido #${o.id}`, err.message, COLOR.pending);
@@ -438,6 +441,10 @@ async function decide(guild, id, status, actor) {
       .setDescription(`Obrigado pela compra de **${o.quantity}x ${o.product}** em **${guild.name}**!${delivery ? `\n\n${delivery}` : ''}`);
     const dm = member ? await member.send({ embeds: [embed] }).then(() => true).catch(() => false) : false;
     require('./botDelivery').onPaid(guild, o, product, channel).catch((err) => logger.error(`Pedido #${o.id}: entrega do bot falhou (${err.message})`));
+    require('../services/notify').isOwnerGuild(guild).then((mine) => mine && require('../services/notify').push({
+      kind: 'sale', title: `Venda na loja: ${o.quantity}x ${o.product}`, body: `${o.user_tag || o.user_id} pagou ${money(cfg, o.total)} (pedido #${o.id}).`,
+      link: `/dashboard/${guild.id}/store`, dedupe: `sale:${o.id}`,
+    })).catch(() => null);
     if (channel?.isTextBased()) {
       await channel.send({ content: `<@${o.user_id}>`, embeds: [new EmbedBuilder().setColor(0x22c55e).setDescription(`✅ Pagamento confirmado por **${actor.tag}**.${give.length ? ` Cargos entregues: ${give.map((r) => `<@&${r}>`).join(' ')}.` : ''}${delivery ? (dm ? '\nAs instruções de entrega foram enviadas na sua DM.' : `\n\n${delivery}`) : ''}`)], allowedMentions: { users: [o.user_id] } }).catch(() => null);
     }

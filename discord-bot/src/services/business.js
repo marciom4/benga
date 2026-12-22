@@ -218,6 +218,7 @@ function overview() {
     tasksLate: tasks.filter((t) => t.due_date && t.due_date < now).length,
     nextTasks: tasks.slice(0, 8),
     series: series(6),
+    goal: require('./notify').meta.get('goal:monthly', 0),
     counts: {
       clients: db.prepare('SELECT COUNT(*) AS c FROM biz_clients').get().c,
       projects: db.prepare('SELECT COUNT(*) AS c FROM biz_projects WHERE archived = 0').get().c,

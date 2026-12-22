@@ -121,7 +121,7 @@ async function onPaid(guild, order, product, channel) {
   if (cur?.account_id && (cur.status === 'active' || cur.status === 'expired')) {
     const base = cur.expires_at && cur.expires_at > Date.now() ? cur.expires_at : Date.now();
     const expires = base + days * DAY;
-    db.update(cur.id, { status: 'active', expires_at: expires, reminded_at: null, expired_notified_at: null, product: order.product, order_id: order.id });
+    db.update(cur.id, { status: cur.target_guild_id ? 'active' : 'invite', plan, expires_at: expires, reminded_at: null, expired_notified_at: null, product: order.product, order_id: order.id });
     accounts().update(cur.account_id, { expires_at: expires, plan: label, modules: BOT_PLANS[plan].modules, enabled: 1 });
     require('../services/plans').invalidate();
     registerSale(order, label, cur.bot_name).catch(() => null);
@@ -129,6 +129,7 @@ async function onPaid(guild, order, product, channel) {
     if (channel?.isTextBased()) await channel.send({ content: `<@${order.user_id}>`, ...say(text), allowedMentions: { users: [order.user_id] } }).catch(() => null);
     await dm(guild.client, order.user_id, say(text));
     logger.info(`Pedido #${order.id}: bot de ${order.user_tag} renovado até ${dateBR(expires)}.`);
+    notify().push({ kind: 'sale', title: `Renovação: ${order.user_tag || 'cliente'}`, body: `Plano ${label} até ${dateBR(expires)}.`, link: '/dashboard/central/deliveries', dedupe: `renew:${order.id}` });
     return true;
   }
 
@@ -151,6 +152,7 @@ async function onPaid(guild, order, product, channel) {
 }
 
 const accounts = () => require('../database/repositories/clientAccounts');
+const notify = () => require('../services/notify');
 
 // ───────────────────────── 2. Formulário ─────────────────────────
 
@@ -235,6 +237,7 @@ async function handleSubmit(interaction, id) {
     }
     const order = current.order_id ? require('../database/repositories/store').find(current.order_id) : null;
     if (order) registerSale(order, BOT_PLANS[current.plan]?.label || current.plan, name).catch((e) => logger.warn(`Central: ${e.message}`));
+    notify().push({ kind: 'delivery', title: `${current.user_tag || 'Cliente'} personalizou o bot`, body: `Bot "${name}", plano ${BOT_PLANS[current.plan]?.label || current.plan}. Login criado: ${creds.username}. Falta ele adicionar o bot no servidor.`, link: '/dashboard/central/deliveries', dedupe: `form:${current.id}` });
   }
 
   const { invite } = botInfo(require('../bot/registry').findGuild(current.guild_id) || interaction.guild || { id: current.guild_id, client: interaction.client });
@@ -348,6 +351,7 @@ async function bind(guild, row) {
   const text = `✅ **${fresh.bot_name || 'Seu bot'}** foi ativado em **${guild.name}**!${r.ok ? '' : '\n⚠️ Não consegui trocar a foto ou o banner agora. Use o botão "Trocar nome ou imagens" para tentar de novo.'}\nEntre no painel com o seu login para configurar tudo.`;
   await dm(guild.client, fresh.user_id, say(text));
   logger.info(`Entrega #${row.id}: bot ativado em ${guild.name} (${guild.id}).`);
+  notify().push({ kind: 'delivery', title: `Bot ativado em ${guild.name}`, body: `${fresh.bot_name || 'Bot'} de ${fresh.user_tag || fresh.user_id}.${r.ok ? '' : ' Não consegui trocar a foto ou o banner.'}`, link: '/dashboard/central/deliveries', dedupe: `bind:${row.id}:${guild.id}` });
   return { ok: true, profile: r.ok };
 }
 
@@ -428,13 +432,73 @@ async function sweep() {
     const days = Math.max(1, Math.ceil((row.expires_at - now) / DAY));
     await dm(client, row.user_id, say(`⏰ O seu bot **${row.bot_name || ''}** vence em **${days} dia${days > 1 ? 's' : ''}** (${dateBR(row.expires_at)}).\nPara renovar, é só comprar o plano de novo na loja: a validade soma sozinha.`, 0xf59e0b));
     db.update(row.id, { reminded_at: now });
+    notify().push({ kind: 'expiring', title: `Bot de ${row.user_tag || 'cliente'} vence em ${days} dia(s)`, body: `${row.bot_name || ''} • ${dateBR(row.expires_at)}. O cliente já foi avisado na DM.`, link: '/dashboard/central/deliveries', dedupe: `remind:${row.id}:${row.expires_at}` });
   }
   for (const row of db.dueExpired(now)) {
     db.update(row.id, { status: 'expired', expired_notified_at: now });
     require('../services/plans').invalidate();
     await dm(client, row.user_id, say(`⛔ O plano do seu bot **${row.bot_name || ''}** venceu e os recursos foram pausados.\nCompre o plano de novo na loja para voltar na hora, com tudo que você já configurou.`, 0xef4444));
     logger.info(`Entrega #${row.id}: plano vencido (${row.user_tag}).`);
+    notify().push({ kind: 'expired', title: `Bot de ${row.user_tag || 'cliente'} venceu`, body: `${row.bot_name || ''}: os recursos foram pausados até ele renovar.`, link: '/dashboard/central/deliveries', dedupe: `expired:${row.id}:${row.expires_at}` });
   }
 }
 
-module.exports = { planOf, onPaid, onGuildJoin, handleForm, handleSubmit, handleHere, handleHereSubmit, sweep, registerSale, _db: db };
+// ───────────────────────── 5. Painel do dono (Central) ─────────────────────────
+
+const STATUS_LABEL = { form: 'Esperando o formulário', invite: 'Esperando adicionar o bot', active: 'Ativo', expired: 'Vencido' };
+
+function listAll() {
+  const registry = require('../bot/registry');
+  return get().prepare('SELECT id, guild_id, order_id, user_id, user_tag, product, bot_id, plan, account_id, bot_name, bio, target_guild_id, status, expires_at, applied_at, last_error, created_at, (logo IS NOT NULL) AS has_logo, (banner IS NOT NULL) AS has_banner FROM bot_deliveries ORDER BY id DESC LIMIT 500').all().map((r) => {
+    const acc = r.account_id ? accounts().find(r.account_id) : null;
+    const g = r.target_guild_id ? registry.findGuild(r.target_guild_id) : null;
+    const paused = acc && !acc.enabled;
+    return {
+      ...r, plan_label: BOT_PLANS[r.plan]?.label || r.plan, username: acc?.username || null, paused,
+      status_label: paused ? 'Pausado' : STATUS_LABEL[r.status] || r.status,
+      guild_name: g?.name || null, guild_members: g?.memberCount || null, bot_in_guild: !!g,
+      days_left: r.expires_at ? Math.ceil((r.expires_at - Date.now()) / DAY) : null,
+    };
+  });
+}
+
+/** Ações do dono: extend (dias) | pause | resume | reapply | password */
+async function adminAction(id, action, body = {}) {
+  const row = db.find(id);
+  if (!row) throw Object.assign(new Error('Entrega não encontrada.'), { status: 404 });
+  const plans = require('../services/plans');
+  if (action === 'extend') {
+    const days = Math.min(3650, Math.max(1, Math.floor(Number(body.days) || 30)));
+    const base = row.expires_at && row.expires_at > Date.now() ? row.expires_at : Date.now();
+    const expires = base + days * DAY;
+    const status = row.status === 'expired' ? (row.target_guild_id ? 'active' : row.account_id ? 'invite' : 'form') : row.status;
+    db.update(row.id, { expires_at: expires, status, reminded_at: null, expired_notified_at: null });
+    if (row.account_id) accounts().update(row.account_id, { expires_at: expires });
+    plans.invalidate();
+    const client = require('../bot/registry').primary();
+    if (client) await dm(client, row.user_id, say(`🎁 Seu bot **${row.bot_name || ''}** ganhou mais **${days} dias**. Agora vale até **${dateBR(expires)}**.`));
+    return { ok: true, expires_at: expires };
+  }
+  if (action === 'pause' || action === 'resume') {
+    if (!row.account_id) throw new Error('Este cliente ainda não preencheu o formulário.');
+    accounts().update(row.account_id, { enabled: action === 'resume' });
+    plans.invalidate();
+    return { ok: true };
+  }
+  if (action === 'reapply') {
+    const guild = row.target_guild_id ? require('../bot/registry').findGuild(row.target_guild_id) : null;
+    if (!guild) throw new Error('O bot não está no servidor do cliente.');
+    const r = await applyProfile(guild, row);
+    if (!r.ok) throw new Error(`O Discord recusou: ${r.error}`);
+    return { ok: true };
+  }
+  if (action === 'password') {
+    if (!row.account_id) throw new Error('Este cliente ainda não tem conta.');
+    const password = newPassword();
+    accounts().update(row.account_id, { password_hash: await require('../services/clientAccounts').hashPassword(password), failed_logins: 0, locked_until: null });
+    return { ok: true, username: accounts().find(row.account_id)?.username, password };
+  }
+  throw new Error('Ação inválida.');
+}
+
+module.exports = { listAll, adminAction, planOf, onPaid, onGuildJoin, handleForm, handleSubmit, handleHere, handleHereSubmit, sweep, registerSale, _db: db };
