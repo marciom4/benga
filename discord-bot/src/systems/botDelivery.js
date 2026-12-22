@@ -69,9 +69,21 @@ function planOf(product) {
   return null;
 }
 
-/** A loja só entrega bots no servidor do dono do bot. */
+/**
+ * A loja só entrega bots no servidor do dono do bot: o dono do servidor é dono do bot, ou um dono do
+ * bot é administrador ali. Servidor de cliente (com plano) nunca entrega, para ninguém se dar um plano.
+ */
 async function eligible(guild) {
-  try { return await require('../services/ownerService').isOwner(guild.client, guild.ownerId); } catch { return false; }
+  try {
+    if (require('../services/plans').allowedPages(guild.id)) return { ok: false, why: 'é servidor de cliente' };
+    const ids = await require('../services/ownerService').ownerIds(guild.client);
+    if (ids.includes(guild.ownerId)) return { ok: true };
+    for (const id of ids) {
+      const m = await guild.members.fetch(id).catch(() => null);
+      if (m?.permissions.has(PermissionFlagsBits.Administrator)) return { ok: true };
+    }
+    return { ok: false, why: `nenhum dono do bot (${ids.join(', ') || 'nenhum configurado'}) é dono ou administrador deste servidor` };
+  } catch (e) { return { ok: false, why: e.message }; }
 }
 
 function botInfo(guild) {
@@ -95,10 +107,14 @@ async function dm(client, userId, payload) {
 /** Chamado pela loja quando um pedido é pago. Não faz nada se o produto não for um plano de bot. */
 async function onPaid(guild, order, product, channel) {
   const plan = planOf(product);
-  if (!plan || !(await eligible(guild))) return false;
+  if (!plan) { logger.info(`Pedido #${order.id}: "${order.product}" não é plano de bot (o nome não tem Basic, Pro, Premium ou Exclusive).`); return false; }
+  const can = await eligible(guild);
+  if (!can.ok) { logger.warn(`Pedido #${order.id}: não entreguei o bot porque ${can.why}. Coloque o seu ID em OWNER_IDS.`); return false; }
   const days = Number(product.botDays) > 0 ? Number(product.botDays) * Math.max(1, order.quantity || 1) : 30 * Math.max(1, order.quantity || 1);
   const { botId } = botInfo(guild);
   const label = BOT_PLANS[plan].label;
+  // Cada pedido é entregue uma vez só (o pagamento pode ser confirmado por mais de um caminho).
+  if (!get().prepare('INSERT OR IGNORE INTO bot_delivery_orders (order_id, created_at) VALUES (?, ?)').run(order.id, Date.now()).changes) return false;
 
   // Renovação: mesmo cliente com bot ativo (ou vencido) → só estende a validade e troca o plano.
   const cur = db.current(order.user_id, botId);
@@ -383,10 +399,31 @@ async function handleHereSubmit(interaction, id) {
 
 // ───────────────────────── 4. Vencimento ─────────────────────────
 
+const skipped = new Set();
+
+/** Pedidos de plano pagos nos últimos 3 dias que ainda não tiveram entrega (ex.: pagos antes desta atualização). */
+async function catchUp() {
+  const since = Date.now() - 3 * DAY;
+  const rows = get().prepare(`SELECT * FROM store_orders WHERE status IN ('paid', 'delivered') AND COALESCE(paid_at, delivered_at, created_at) > ?
+    AND id NOT IN (SELECT order_id FROM bot_delivery_orders) ORDER BY id`).all(since);
+  const settings = require('../services/settingsService');
+  for (const o of rows) {
+    if (skipped.has(o.id)) continue;
+    skipped.add(o.id);
+    const guild = require('../bot/registry').findGuild(o.guild_id);
+    if (!guild) continue;
+    const product = settings.get(guild.id, 'store').products.find((p) => p.name === o.product) || { name: o.product };
+    if (!planOf(product)) continue;
+    const channel = o.channel_id ? guild.channels.cache.get(o.channel_id) : null;
+    await onPaid(guild, o, product, channel).catch((e) => logger.warn(`Pedido #${o.id}: ${e.message}`));
+  }
+}
+
 async function sweep() {
   const now = Date.now();
   const client = require('../bot/registry').primary();
   if (!client?.isReady()) return;
+  await catchUp().catch((e) => logger.warn(`Pedidos pendentes de entrega: ${e.message}`));
   for (const row of db.dueReminders(now)) {
     const days = Math.max(1, Math.ceil((row.expires_at - now) / DAY));
     await dm(client, row.user_id, say(`⏰ O seu bot **${row.bot_name || ''}** vence em **${days} dia${days > 1 ? 's' : ''}** (${dateBR(row.expires_at)}).\nPara renovar, é só comprar o plano de novo na loja: a validade soma sozinha.`, 0xf59e0b));

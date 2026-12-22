@@ -1115,4 +1115,15 @@ module.exports = [
       CREATE INDEX idx_bot_deliveries_target ON bot_deliveries(target_guild_id);
     `,
   },
+  {
+    version: 20,
+    name: 'bot_delivery_orders',
+    sql: `
+      CREATE TABLE bot_delivery_orders (
+        order_id INTEGER PRIMARY KEY,
+        delivery_id INTEGER,
+        created_at INTEGER NOT NULL
+      );
+    `,
+  },
 ];
