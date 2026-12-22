@@ -71,7 +71,7 @@ function createPanelRouter(bridge) {
     });
     const mm = bridge.mismatch();
     if (result.status === 404 && mm && !mm.panelOlder && /Rota não encontrada/.test(Buffer.from(result.body || []).toString('utf8'))) {
-      return res.status(409).json({ error: `O bot na Discloud está numa versão antiga (${mm.bot}) e o painel na nova (${mm.panel}). Envie o zip novo para a Discloud: esta função só funciona com os dois atualizados.` });
+      return res.status(409).json({ error: `O bot na Discloud está numa versão antiga (${mm.bot}) e o painel na nova (${mm.panel}). Clique em Rebuild na Discloud: esta função só funciona com os dois atualizados.` });
     }
     res.status(result.status || 502);
     for (const [k, v] of Object.entries(result.headers || {})) res.set(k, v);

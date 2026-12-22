@@ -320,7 +320,7 @@ function updateBotPill(status) {
   if (banner) {
     banner.innerHTML = !mm ? '' : String(html`<div class="callout ${mm.panelOlder ? 'warning' : 'danger'}" style="margin:16px 24px 0">
       <strong>${mm.panelOlder ? 'O painel (Render) está numa versão mais antiga que o bot.' : 'O bot na Discloud está desatualizado.'}</strong>
-      ${mm.panelOlder ? 'Faça "Manual Deploy → Deploy latest commit" no Render.' : 'Envie o zip novo para a Discloud. Até lá, páginas e funções novas (como FiveM, Whitelist e Bot na call) não aparecem ou dão erro.'}
+      ${mm.panelOlder ? 'Faça "Manual Deploy → Deploy latest commit" no Render.' : 'Na Discloud, clique em Rebuild e espere uns 3 minutos. Até lá, as funções novas não aparecem ou dão erro.'}
       <div class="small subtle" style="margin-top:4px">Bot: ${mm.bot} · Painel: ${mm.panel}</div></div>`);
   }
   document.dispatchEvent(new CustomEvent('bot:status', { detail: status }));
