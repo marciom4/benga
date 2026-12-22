@@ -46,6 +46,11 @@ const routes = {
   'tk:renameform': (i) => central.handleRenameSubmit(i),
   // Loja
   'lj:pick': (i) => store.handlePick(i),
+  // Entrega do bot DRN
+  'bd:form': (i, id) => require('../systems/botDelivery').handleForm(i, id),
+  'bd:submit': (i, id) => require('../systems/botDelivery').handleSubmit(i, id),
+  'bd:here': (i, id) => require('../systems/botDelivery').handleHere(i, id),
+  'bd:heresub': (i, id) => require('../systems/botDelivery').handleHereSubmit(i, id),
   'lj:qty': (i, idx) => store.handleQtySubmit(i, idx),
   'lj:proof': (i) => store.handleProof(i),
   'lj:proofform': (i) => store.handleProofSubmit(i),
@@ -131,7 +136,7 @@ const routes = {
 };
 
 // Interactions that are valid outside a guild (DMs).
-const DM_ALLOWED = new Set(['tk:rate', 'tk:ratec']);
+const DM_ALLOWED = new Set(['tk:rate', 'tk:ratec', 'bd:form', 'bd:submit', 'bd:here', 'bd:heresub']);
 
 async function handle(interaction) {
   if (interaction.isChatInputCommand()) return commandHandler.handleSlash(interaction);

@@ -95,7 +95,7 @@ function botExists(botId) {
 
 const publicAccount = (a) => a && ({
   id: a.id, username: a.username, display_name: a.display_name, bot_id: a.bot_id, plan: a.plan, expires_at: a.expires_at, notice: a.notice, support: a.support,
-  enabled: a.enabled, modules: require('./plans').parseModules(a.modules), expired: isExpired(a), last_login_at: a.last_login_at, locked: !!(a.locked_until && a.locked_until > Date.now()), created_at: a.created_at,
+  enabled: a.enabled, modules: require('./plans').parseModules(a.modules), guild_ids: require('./plans').parseGuilds(a.guild_ids), expired: isExpired(a), last_login_at: a.last_login_at, locked: !!(a.locked_until && a.locked_until > Date.now()), created_at: a.created_at,
 });
 
 async function create(body, actor) {
@@ -156,6 +156,7 @@ function portal(accountId) {
   }
   const guilds = ready ? [...client.guilds.cache.values()]
     .filter((g) => registry.clientFor(g.id) === client)
+    .filter((g) => { const gids = require('./plans').parseGuilds(a.guild_ids); return !gids || gids.includes(g.id); })
     .map((g) => ({ id: g.id, name: g.name, icon: g.iconURL({ size: 128 }), memberCount: g.memberCount }))
     .sort((x, y) => y.memberCount - x.memberCount) : [];
   const daysLeft = a.expires_at ? Math.ceil((a.expires_at - Date.now()) / DAY) : null;
@@ -169,6 +170,8 @@ function portal(accountId) {
 function canManageGuild(accountId, guildId) {
   const a = repo.find(accountId);
   if (!isActive(a) || !a.bot_id) return false;
+  const gids = require('./plans').parseGuilds(a.guild_ids);
+  if (gids) return gids.includes(String(guildId));
   return require('../bot/registry').botIdOf(guildId) === String(a.bot_id);
 }
 

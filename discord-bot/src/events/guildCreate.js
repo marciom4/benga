@@ -12,5 +12,6 @@ module.exports = {
     logger.info(`Adicionado ao servidor ${guild.name} (${guild.id}).`);
     bus.emit('bot:guilds');
     require('../systems/invites').loadGuild(guild).catch(() => null);
+    require('../systems/botDelivery').onGuildJoin(guild).catch((err) => logger.warn(`Entrega do bot: ${err.message}`));
   },
 };

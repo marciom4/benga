@@ -592,7 +592,16 @@ const DEFAULT_SETTINGS = {
   },
 };
 
+
+/** Planos do bot DRN entregues pela loja (páginas do painel liberadas). null = tudo. */
+const BOT_PLANS = {
+  basic: { label: 'Basic', modules: ['tickets', 'messages', 'announcements', 'registration', 'moderation', 'roles', 'suggestions', 'polls', 'customCommands', 'community'] },
+  pro: { label: 'Pro', modules: ['tickets', 'messages', 'announcements', 'registration', 'moderation', 'roles', 'suggestions', 'polls', 'customCommands', 'community', 'giveaways', 'levels', 'logs', 'protection', 'forms', 'reviews', 'activity', 'notifications', 'voice'] },
+  premium: { label: 'Premium', modules: ['tickets', 'messages', 'announcements', 'registration', 'moderation', 'roles', 'suggestions', 'polls', 'customCommands', 'community', 'giveaways', 'levels', 'logs', 'protection', 'forms', 'reviews', 'activity', 'notifications', 'voice', 'chest', 'events', 'teams', 'reports', 'backups', 'whitelist', 'farm', 'actions', 'sales', 'store', 'ai', 'fivem'] },
+  exclusive: { label: 'Exclusive', modules: null },
+};
 module.exports = {
+  BOT_PLANS,
   DASHBOARD_MODULES,
   FEATURE_MODULES,
   ALWAYS_PAGES,

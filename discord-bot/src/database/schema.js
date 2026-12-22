@@ -1079,4 +1079,40 @@ module.exports = [
       CREATE INDEX idx_store_orders_mp ON store_orders(mp_status);
     `,
   },
+  {
+    version: 19,
+    name: 'bot_deliveries',
+    sql: `
+      ALTER TABLE client_accounts ADD COLUMN guild_ids TEXT;
+      CREATE TABLE bot_deliveries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id TEXT NOT NULL,
+        order_id INTEGER,
+        user_id TEXT NOT NULL,
+        user_tag TEXT,
+        product TEXT,
+        bot_id TEXT NOT NULL DEFAULT 'main',
+        plan TEXT,
+        account_id INTEGER,
+        password_enc TEXT,
+        bot_name TEXT,
+        bio TEXT,
+        logo BLOB,
+        logo_type TEXT,
+        banner BLOB,
+        banner_type TEXT,
+        target_guild_id TEXT,
+        status TEXT NOT NULL DEFAULT 'form',
+        expires_at INTEGER,
+        reminded_at INTEGER,
+        expired_notified_at INTEGER,
+        applied_at INTEGER,
+        last_error TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_bot_deliveries_user ON bot_deliveries(user_id, status);
+      CREATE INDEX idx_bot_deliveries_target ON bot_deliveries(target_guild_id);
+    `,
+  },
 ];

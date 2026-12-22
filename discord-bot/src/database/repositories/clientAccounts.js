@@ -3,8 +3,8 @@
 const { get } = require('../index');
 
 const map = (r) => r && ({ ...r, enabled: !!r.enabled });
-const toDb = (k, v) => (k === 'enabled' ? (v ? 1 : 0) : k === 'modules' ? (Array.isArray(v) ? JSON.stringify(v) : null) : v);
-const FIELDS = ['username', 'password_hash', 'display_name', 'bot_id', 'plan', 'expires_at', 'notice', 'support', 'enabled', 'last_login_at', 'failed_logins', 'locked_until', 'modules'];
+const toDb = (k, v) => (k === 'enabled' ? (v ? 1 : 0) : (k === 'modules' || k === 'guild_ids') ? (Array.isArray(v) ? JSON.stringify(v) : null) : v);
+const FIELDS = ['username', 'password_hash', 'display_name', 'bot_id', 'plan', 'expires_at', 'notice', 'support', 'enabled', 'last_login_at', 'failed_logins', 'locked_until', 'modules', 'guild_ids'];
 
 const accounts = {
   list() {

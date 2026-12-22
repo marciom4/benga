@@ -437,6 +437,7 @@ async function decide(guild, id, status, actor) {
     const embed = new EmbedBuilder().setColor(0x22c55e).setTitle(`✅ Pagamento confirmado • Pedido #${o.id}`)
       .setDescription(`Obrigado pela compra de **${o.quantity}x ${o.product}** em **${guild.name}**!${delivery ? `\n\n${delivery}` : ''}`);
     const dm = member ? await member.send({ embeds: [embed] }).then(() => true).catch(() => false) : false;
+    require('./botDelivery').onPaid(guild, o, product, channel).catch((err) => logger.error(`Pedido #${o.id}: entrega do bot falhou (${err.message})`));
     if (channel?.isTextBased()) {
       await channel.send({ content: `<@${o.user_id}>`, embeds: [new EmbedBuilder().setColor(0x22c55e).setDescription(`✅ Pagamento confirmado por **${actor.tag}**.${give.length ? ` Cargos entregues: ${give.map((r) => `<@&${r}>`).join(' ')}.` : ''}${delivery ? (dm ? '\nAs instruções de entrega foram enviadas na sua DM.' : `\n\n${delivery}`) : ''}`)], allowedMentions: { users: [o.user_id] } }).catch(() => null);
     }

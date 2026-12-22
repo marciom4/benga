@@ -153,6 +153,10 @@ export async function render(root, ctx) {
         <div class="field"><label>Quantidade máxima por pedido</label><input class="input" id="p-max" type="number" min="1" max="1000" value="${p.maxQuantity || 1}"><span class="help">1 = o cliente não escolhe quantidade.</span></div>
         <div class="field"><label>Cargos entregues ao pagar</label><div id="p-roles"></div></div>
         <div class="field full"><label>Descrição (aparece no menu)</label><input class="input" id="p-desc" maxlength="100" value="${p.description || ''}" placeholder="Ex.: 30 dias de VIP"></div>
+        <div class="field"><label>Entrega de bot DRN</label><select class="input" id="p-botplan">
+          ${[['', 'Automático (pelo nome do produto)'], ['none', 'Não entrega bot'], ['basic', 'Plano Basic'], ['pro', 'Plano Pro'], ['premium', 'Plano Premium'], ['exclusive', 'Plano Exclusive']].map(([v, l]) => html`<option value="${v}" ${(p.botPlan || '') === v ? 'selected' : ''}>${l}</option>`)}
+        </select><span class="help">Automático: se o nome tiver Basic, Pro, Premium ou Exclusive, o bot é entregue sozinho depois do pagamento (só no servidor do dono do bot).</span></div>
+        <div class="field"><label>Dias de validade do bot</label><input class="input" id="p-botdays" type="number" min="1" max="3650" value="${p.botDays || 30}"><span class="help">Comprar de novo soma mais dias.</span></div>
         <div class="field full"><label>Mensagem de entrega (enviada na DM ao confirmar o pagamento)</label><textarea class="input" id="p-delivery" rows="4" maxlength="1800" placeholder="Ex.: Obrigado, {user}! Seu {product} foi ativado.">${p.delivery || ''}</textarea><span class="help">Use {user}, {product}, {quantity} e {order}. Pode colocar link de download, chave, instruções...</span></div>
       </div>${toggleRow('p-enabled', p.enabled !== false, 'À venda', 'Desligado, o produto some do menu da loja.')}`,
       actions: [{ label: 'Cancelar' }, {
@@ -165,6 +169,7 @@ export async function render(root, ctx) {
             description: $('#p-desc', r).value.trim(), stock: stockRaw === '' ? null : Math.max(0, Math.floor(Number(stockRaw) || 0)),
             maxQuantity: Math.min(1000, Math.max(1, Math.floor(Number($('#p-max', r).value) || 1))), roles: (roles.getValue() || []).slice(0, 5),
             delivery: $('#p-delivery', r).value.trim(), enabled: $('[name=p-enabled]', r).checked,
+            botPlan: $('#p-botplan', r).value || null, botDays: Math.min(3650, Math.max(1, Math.floor(Number($('#p-botdays', r).value) || 30))),
           });
           close();
         },
