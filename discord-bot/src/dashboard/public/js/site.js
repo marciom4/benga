@@ -49,3 +49,26 @@ if ('IntersectionObserver' in window && items.length) {
 } else items.forEach((el) => el.classList.add('in'));
 
 export { icon };
+
+// Partículas neon no topo das páginas e brilho que segue o mouse nos cartões.
+const heroBg = document.querySelector('.hero-bg');
+if (heroBg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const box = document.createElement('div');
+  box.className = 'sparks';
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('i');
+    s.style.left = `${Math.random() * 100}%`;
+    s.style.animationDuration = `${7 + Math.random() * 9}s`;
+    s.style.animationDelay = `${-Math.random() * 14}s`;
+    s.style.transform = `scale(${0.6 + Math.random()})`;
+    box.appendChild(s);
+  }
+  heroBg.appendChild(box);
+}
+document.addEventListener('pointermove', (e) => {
+  const card = e.target.closest?.('.plan, .feature-rows article');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  card.style.setProperty('--my', `${e.clientY - r.top}px`);
+}, { passive: true });

@@ -1,6 +1,5 @@
 // Página de vendas: o texto vem do bot (editado pelo dono no painel). Tudo é escrito com textContent.
 const $ = (s) => document.querySelector(s);
-const fmt = (n) => new Intl.NumberFormat('pt-BR', { notation: n >= 10000 ? 'compact' : 'standard' }).format(Number(n) || 0);
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const safeUrl = (u) => (/^(https?:\/\/|\/|#)/.test(u || '') ? u : '');
 
@@ -25,13 +24,14 @@ function render(p) {
   $('#badge span').textContent = p.badge || '';
   $('#badge').classList.toggle('hidden', !p.badge);
   $('#headline').textContent = p.headline;
+  $('#headline').dataset.text = p.headline;
   $('#subtitle').textContent = p.subtitle;
   document.querySelectorAll('[data-cta]').forEach((a) => { a.textContent = p.ctaText || 'Quero o meu bot'; external(a, mainUrl); });
   const hl = $('#highlights'); hl.replaceChildren(...(p.highlights || []).map((h) => make('li', '', h)));
 
-  const feats = $('#features');
-  feats.replaceChildren(...(p.features || []).map((f, i) => { const a = make('article'); const body = make('div'); body.append(make('h3', '', f.title), make('p', '', f.text)); a.append(make('span', 'idx', String(i + 1).padStart(2, '0')), body); return a; }));
-  $('#recursos').classList.toggle('hidden', !p.features?.length);
+  // Recursos: só os títulos, em chips (no máximo 10).
+  $('#features').replaceChildren(...(p.features || []).slice(0, 10).map((f) => make('li', '', f.title)));
+  $('#features-wrap').classList.toggle('hidden', !p.features?.length);
 
   const plans = $('#plans');
   plans.replaceChildren(...(p.plans || []).map((pl) => {
@@ -41,10 +41,20 @@ function render(p) {
     const price = make('div', 'price'); price.append(make('strong', '', pl.price || 'Consulte'), make('span', '', pl.period || ''));
     card.append(price);
     if (pl.description) card.append(make('p', 'desc', pl.description));
-    const ul = make('ul', 'checks'); ul.append(...(pl.features || []).map((t) => make('li', '', t)));
+    // Mostra 6 itens; o resto abre no "ver tudo".
+    const all = pl.features || [];
+    const ul = make('ul', 'checks'); ul.append(...all.slice(0, 6).map((t) => make('li', '', t)));
+    let more = null;
+    if (all.length > 6) {
+      more = make('details', 'more');
+      const list = make('ul', 'checks'); list.append(...all.slice(6).map((t) => make('li', '', t)));
+      more.append(make('summary', '', `+ ${all.length - 6} recursos`), list);
+    }
     const btn = make('a', `btn ${pl.highlight ? 'btn-primary' : 'btn-ghost'} btn-lg`, pl.buttonText || 'Falar com a gente');
     external(btn, safeUrl(pl.buttonUrl) || mainUrl);
-    card.append(ul, btn);
+    card.append(ul);
+    if (more) card.append(more);
+    card.append(btn);
     return card;
   }));
   plans.dataset.count = String(p.plans?.length || 0);
@@ -54,10 +64,8 @@ function render(p) {
   $('#terms-box').classList.toggle('hidden', !p.terms?.length);
   $('#planos').classList.toggle('hidden', !p.plans?.length);
 
-  $('#steps').replaceChildren(...(p.steps || []).map((s, i) => { const a = make('article'); a.append(make('span', 'num', String(i + 1)), make('h3', '', s.title), make('p', '', s.text)); return a; }));
-  $('#como').classList.toggle('hidden', !p.steps?.length);
 
-  $('#faq').replaceChildren(...(p.faq || []).map((f) => { const d = make('details'); d.append(make('summary', '', f.q), make('p', '', f.a)); return d; }));
+  $('#faq').replaceChildren(...(p.faq || []).slice(0, 5).map((f) => { const d = make('details'); d.append(make('summary', '', f.q), make('p', '', f.a)); return d; }));
   $('#duvidas').classList.toggle('hidden', !p.faq?.length);
 
   const cbox = $('#contacts');
@@ -78,15 +86,13 @@ async function load() {
   try {
     const res = await fetch('/api/public/stats', { headers: { Accept: 'application/json' } });
     const s = await res.json();
-    for (const el of document.querySelectorAll('[data-stat]')) el.textContent = fmt(s[el.dataset.stat]);
-    if (!s.guilds) $('#stats-band').classList.add('hidden');
     if (s.brandName) {
       $('#brand-name').textContent = s.brandName;
       document.querySelectorAll('.brand-text').forEach((el) => { el.textContent = s.brandName; });
       document.title = `${s.brandName} — Planos e recursos`;
     }
     if (s.avatar) $('#brand-avatar').src = s.avatar;
-  } catch { $('#stats-band').classList.add('hidden'); }
+  } catch { /* sem dados públicos */ }
 }
 
 load();

@@ -508,3 +508,95 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 /* Aviso de login recusado */
 .login-notice { margin-bottom: 28px; padding: 14px 18px; clip-path: var(--cut); background: rgba(255, 77, 109, .12); box-shadow: inset 3px 0 0 var(--red); color: #ffc2cc; font: 600 14px var(--hud); grid-column: 1 / -1; }
 .terms .checks { margin: 0; }
+
+/* ==========================================================================
+   Camada gamer: título com glitch, partículas neon, cartões com brilho que
+   segue o mouse, borda animada no plano em destaque e chips de recursos.
+   ========================================================================== */
+.glitch { position: relative; }
+.glitch::before, .glitch::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none; white-space: pre-line;
+  opacity: 0; mix-blend-mode: screen;
+}
+.glitch::before { color: #ff2fd0; animation: glitch-a 6s infinite steps(1); }
+.glitch::after { color: #19e6ff; animation: glitch-b 6s infinite steps(1); }
+@keyframes glitch-a {
+  0%, 89%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }
+  90% { opacity: .8; transform: translate(-4px, 1px); clip-path: inset(12% 0 60% 0); }
+  92% { opacity: .8; transform: translate(3px, -2px); clip-path: inset(55% 0 20% 0); }
+  94% { opacity: .8; transform: translate(-2px, 0); clip-path: inset(30% 0 45% 0); }
+}
+@keyframes glitch-b {
+  0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }
+  91% { opacity: .75; transform: translate(4px, -1px); clip-path: inset(65% 0 8% 0); }
+  93% { opacity: .75; transform: translate(-3px, 2px); clip-path: inset(5% 0 75% 0); }
+  95% { opacity: .75; transform: translate(2px, 0); clip-path: inset(40% 0 35% 0); }
+}
+/* O texto do glitch é de uma linha só: no título com <br> ele some para não desalinhar. */
+.h1.glitch:has(br)::before, .h1.glitch:has(br)::after { display: none; }
+.h1.glitch:has(br) { animation: shake 6s infinite steps(1); }
+@keyframes shake {
+  0%, 89%, 100% { transform: none; text-shadow: none; }
+  90% { transform: translate(-3px, 1px); text-shadow: -3px 0 #ff2fd0, 3px 0 #19e6ff; }
+  92% { transform: translate(2px, -1px); text-shadow: 3px 0 #ff2fd0, -3px 0 #19e6ff; }
+  94% { transform: none; text-shadow: -2px 0 #ff2fd0, 2px 0 #19e6ff; }
+}
+
+/* Partículas neon subindo no topo */
+.hero-bg .sparks { position: absolute; inset: 0; overflow: hidden; }
+.hero-bg .sparks i {
+  position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 1px; background: var(--neon);
+  box-shadow: 0 0 8px var(--neon), 0 0 16px rgba(57, 255, 136, .6); opacity: 0; animation: spark linear infinite;
+}
+@keyframes spark { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; } 80% { opacity: .5; } 100% { transform: translateY(-110vh); opacity: 0; } }
+
+/* Brilho que segue o mouse nos cartões */
+.plan, .feature-rows article, .steps article, .faq details, .card-grid > * { --mx: 50%; --my: 50%; }
+.plan::after, .feature-rows article::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(380px circle at var(--mx) var(--my), rgba(57, 255, 136, .14), transparent 60%);
+}
+.plan:hover::after, .feature-rows article:hover::after { opacity: 1; }
+.feature-rows article { position: relative; }
+.plan { transition: transform .35s var(--ease), box-shadow .35s; }
+.plan:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 60px -30px rgba(57, 255, 136, .5); }
+
+/* Plano em destaque: borda neon que corre em volta */
+.plan.hot { background: linear-gradient(var(--card), var(--card)) padding-box, conic-gradient(from var(--ang, 0deg), transparent 0 70%, var(--neon) 80%, transparent 90%) border-box; border: 2px solid transparent; }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.plan.hot { animation: spin-border 4s linear infinite; }
+@keyframes spin-border { to { --ang: 360deg; } }
+
+/* "+ N recursos" dentro do plano */
+.plan details.more { margin: -6px 0 22px; }
+.plan details.more summary { cursor: pointer; list-style: none; font: 700 12.5px var(--hud); text-transform: uppercase; letter-spacing: .12em; color: var(--neon); }
+.plan details.more summary::-webkit-details-marker { display: none; }
+.plan details.more[open] summary { margin-bottom: 12px; }
+
+/* Recursos em chips, abaixo dos planos */
+.feature-chips { margin-top: 46px; text-align: center; }
+.feature-chips ul { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.feature-chips li {
+  padding: 10px 16px; clip-path: var(--cut); background: rgba(57, 255, 136, .06); box-shadow: inset 0 0 0 1px var(--line);
+  font: 600 13px var(--hud); text-transform: uppercase; letter-spacing: .08em; color: var(--text);
+  transition: background .2s, color .2s;
+}
+.feature-chips li:hover { background: rgba(57, 255, 136, .16); color: var(--neon); }
+
+/* Botão principal com brilho que passa */
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: shine 3.6s ease-in-out infinite;
+}
+@keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+
+/* Página de planos mais curta: o topo fica menor */
+.sales .hero { padding-top: 90px; }
+.sales .hero:not(:has(.hero-grid)) { padding-bottom: 50px; }
+.sales #planos { padding-top: 40px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch::before, .glitch::after, .h1.glitch, .hero-bg .sparks i, .plan.hot, .btn-primary::before { animation: none !important; }
+}
+.feature-chips + .pricing-more, .feature-chips { margin-bottom: 40px; }
