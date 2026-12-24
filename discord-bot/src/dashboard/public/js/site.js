@@ -2,6 +2,17 @@
 import { icon } from './icons.js';
 
 const nav = document.querySelector('.nav');
+// Barra dos três sites: DRN Bots, DRN Suporte e DRN Assistente.
+if (nav && !document.body.classList.contains('client-login')) {
+  const here = window.location.pathname.startsWith('/suporte') ? 'suporte' : window.location.pathname.startsWith('/assistente') ? 'assistente' : 'bots';
+  const bar = document.createElement('div');
+  bar.className = 'sites-bar';
+  bar.innerHTML = '<div class="wrap sites-inner">'
+    + [['bots', '/', 'DRN Bots'], ['suporte', '/suporte', 'DRN Suporte'], ['assistente', '/assistente', 'DRN Assistente']]
+      .map(([k, href, label]) => `<a href="${href}" class="${k === here ? 'on' : ''}"${k === here ? ' aria-current="page"' : ''}>${label}</a>`).join('')
+    + '</div>';
+  nav.prepend(bar);
+}
 if (nav) {
   const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
   onScroll();

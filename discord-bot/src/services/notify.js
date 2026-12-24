@@ -11,7 +11,7 @@ const DAY = 86_400_000;
 const KEEP = 500;
 
 const KINDS = {
-  sale: '💰', delivery: '🤖', expiring: '⏰', expired: '⛔', bot: '🔌', task: '📋', payment: '💳', security: '🛡️', info: 'ℹ️',
+  sale: '💰', delivery: '🤖', expiring: '⏰', expired: '⛔', bot: '🔌', task: '📋', payment: '💳', security: '🛡️', support: '🎫', info: 'ℹ️',
 };
 
 /** Cria um aviso. `dedupe` evita repetir o mesmo aviso (ex.: "vence-em-3-dias:12"). */

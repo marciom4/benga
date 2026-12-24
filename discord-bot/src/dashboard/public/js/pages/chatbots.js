@@ -10,6 +10,7 @@ export async function render(root, ctx) {
   async function load() {
     const d = await ctx.api.get(owner ? '/system/chatbots' : '/client/chatbots');
     const rows = d.rows;
+    const site = owner ? await ctx.api.get('/system/assistant').then((a) => ({ ...a, demoId: a.demoId ?? null })).catch(() => ({})) : {};
     root.innerHTML = String(html`${pageHead('Bots de atendimento',
       owner ? 'Bots que respondem sozinhos no site, no WhatsApp e no Instagram dos seus clientes. Menu de botões, respostas prontas e IA. Quando o cliente pede uma pessoa, a conversa aparece aqui.'
         : 'Seus bots de atendimento: configure as respostas e responda as conversas que pediram um atendente.',
@@ -39,7 +40,18 @@ export async function render(root, ctx) {
           <li>Crie o bot aqui e escolha o cliente. Ele entra em /cliente e edita as respostas sozinho.</li>
           <li>Para o site: copie o código na aba Canais e cole no site dele. Sem site? Mande o link do chat (serve para bio do Instagram e WhatsApp).</li>
           <li>Quando o plano do cliente vencer, o bot para de responder sozinho.</li>
-        </ol></div></div>` : ''}`);
+        </ol></div></div>
+      <div class="card" style="margin-top:18px"><div class="card-head"><div><h3>Site DRN Assistente</h3><p class="muted small">A página que vende o assistente: <a href="/assistente" target="_blank" rel="noopener">/assistente</a></p></div></div><div class="card-body">
+        <div class="grid grid-2">
+          <div class="field"><label>Bot de demonstração</label><select class="select" id="as-demo"><option value="">Nenhum (mostra só o celular animado)</option>
+            ${rows.map((b) => html`<option value="${b.id}" ${String(site.demoId || '') === String(b.id) ? 'selected' : ''}>${b.name}</option>`)}</select>
+            <p class="help">Quem visita o site conversa com este bot. Use um bot seu, com respostas de exemplo.</p></div>
+          <div class="field"><label>Link do botão "Quero o meu"</label><input class="input" id="as-buy" placeholder="https://discord.gg/... (vazio = abre um ticket no DRN Suporte)" value="${site.buyUrl || ''}">
+            <p class="help">Pode ser o convite do seu servidor de vendas ou um link de WhatsApp.</p></div>
+        </div>
+        <button class="btn btn-primary" id="as-save">${ic('save')} Salvar</button>
+      </div></div>` : ''}`);
+    $('#as-save', root)?.addEventListener('click', (e) => withLoading(e.currentTarget, () => ctx.api.put('/system/assistant', { demoId: $('#as-demo', root).value || null, buyUrl: $('#as-buy', root).value.trim() }), { success: 'Site do Assistente atualizado.' }));
 
     $$('[data-copy]', root).forEach((b) => b.addEventListener('click', () => copyText(b.dataset.copy)));
     $('#new', root)?.addEventListener('click', () => editDialog(null, d.clients));

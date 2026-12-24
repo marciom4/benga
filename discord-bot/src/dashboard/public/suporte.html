@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DRN Suporte — Abra um ticket</title>
+  <meta name="description" content="Suporte da DRN: abra um ticket com o seu problema ou dúvida e acompanhe a resposta da equipe por um link.">
+  <meta name="theme-color" content="#05070a">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/landing.css">
+  <script src="/js/theme-boot.js"></script>
+</head>
+<body class="support">
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/suporte"><img src="/img/logo.svg" alt="" width="30" height="30"><span>DRN Suporte</span></a>
+      <nav class="links" aria-label="Seções"><a href="/suporte#abrir">Abrir ticket</a><a href="/suporte#meus">Meus tickets</a><a href="/assistente">DRN Assistente</a></nav>
+      <div class="nav-cta"><a class="btn btn-ghost" href="/cliente">Área do cliente</a><a class="btn btn-primary" href="/suporte#abrir">Abrir ticket</a></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Abrir ticket -->
+    <div id="view-new">
+      <section class="hero sup-hero">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="wrap">
+          <span class="label">Central de ajuda</span>
+          <h1 class="h1">COMO PODEMOS <em>AJUDAR?</em></h1>
+          <p class="lead" style="margin-top:22px">Conte o problema ou a dúvida. A equipe responde aqui mesmo e você acompanha tudo por um link, sem precisar de conta.</p>
+        </div>
+      </section>
+      <section>
+        <div class="wrap sup-grid">
+          <form class="panel-box" id="form" novalidate>
+            <h3 id="abrir">Abrir um ticket</h3>
+            <p class="sub">Campos com <b style="color:var(--neon)">*</b> são obrigatórios.</p>
+            <div class="f-grid">
+              <div class="f"><label for="name">Seu nome <b>*</b></label><input id="name" name="name" maxlength="80" autocomplete="name" required></div>
+              <div class="f"><label for="company">Projeto ou empresa <b>*</b></label><input id="company" name="company" maxlength="100" placeholder="Ex.: Cidade Alta RP, Loja do Zé" required></div>
+              <div class="f full"><label for="contact">Contato <b>*</b></label><input id="contact" name="contact" maxlength="120" placeholder="E-mail, WhatsApp ou usuário do Discord" required><span class="hint">Só usamos para falar sobre este ticket.</span></div>
+              <div class="f"><label for="category">Tipo</label><select id="category" name="category">
+                <option value="problema">Problema / algo não funciona</option><option value="duvida" selected>Dúvida</option><option value="financeiro">Pagamento ou renovação</option><option value="pedido">Pedido novo / orçamento</option><option value="outro">Outro</option></select></div>
+              <div class="f"><label for="product">Sobre o quê</label><select id="product" name="product">
+                <option value="bot-discord">Bot do Discord (DRN Bots)</option><option value="assistente">DRN Assistente (site, WhatsApp, Instagram)</option><option value="site">Site</option><option value="fivem">Cidade FiveM</option><option value="outro" selected>Outro</option></select></div>
+              <div class="f full"><label for="subject">Assunto <b>*</b></label><input id="subject" name="subject" maxlength="120" placeholder="Resumo em poucas palavras" required></div>
+              <div class="f full"><label for="message">Mensagem <b>*</b></label><textarea id="message" name="message" maxlength="4000" placeholder="Explique o que aconteceu, o que você esperava e, se puder, o nome do servidor ou o link." required></textarea><span class="hint" id="count">0/4000</span></div>
+              <div class="hp" aria-hidden="true"><label for="website">Não preencha</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+            </div>
+            <div class="form-error" id="error" role="alert" hidden></div>
+            <button class="btn btn-primary btn-lg" id="submit" type="submit" style="margin-top:20px;width:100%">Enviar ticket</button>
+          </form>
+
+          <aside style="display:grid;gap:20px">
+            <div class="panel-box">
+              <h3>Como funciona</h3>
+              <ul class="side-list" style="margin-top:16px">
+                <li><span>01</span><span>Você envia o ticket e recebe um <b>número de protocolo</b> e um <b>link</b>.</span></li>
+                <li><span>02</span><span>A equipe responde pelo painel. Volte no link para ver a resposta.</span></li>
+                <li><span>03</span><span>Responda quantas vezes precisar, no mesmo ticket.</span></li>
+                <li><span>04</span><span>Resolveu? Clique em <b>Marcar como resolvido</b>.</span></li>
+              </ul>
+            </div>
+            <div class="panel-box" id="meus">
+              <h3>Meus tickets</h3>
+              <p class="sub" style="margin-bottom:0">Os tickets abertos neste navegador aparecem aqui.</p>
+              <div class="mine" id="mine"></div>
+              <div class="code-row f"><input id="code" placeholder="Cole o link do seu ticket"><button class="btn btn-ghost" id="go" type="button">Abrir</button></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <!-- Ver ticket -->
+    <section class="section" id="view-ticket" hidden style="padding-top:70px">
+      <div class="wrap narrow">
+        <div class="save-link" id="saved" hidden>📌 <b>Guarde este link</b> para acompanhar o ticket: <code id="saved-link"></code> <button class="btn btn-ghost" id="copy" type="button" style="height:34px;padding:0 12px;margin-left:6px">Copiar</button></div>
+        <div class="tk-head">
+          <div><span class="label" id="tk-protocol"></span><h1 id="tk-subject"></h1><div class="tk-meta" id="tk-meta"></div></div>
+          <span class="st" id="tk-status"></span>
+        </div>
+        <div class="thread" id="thread"></div>
+        <form class="panel-box" id="reply-form">
+          <div class="f"><label for="reply">Responder</label><textarea id="reply" maxlength="4000" rows="4" placeholder="Escreva aqui..."></textarea></div>
+          <div class="form-error" id="reply-error" role="alert" hidden></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+            <button class="btn btn-primary" id="send" type="submit">Enviar resposta</button>
+            <button class="btn btn-ghost" id="resolve" type="button">Marcar como resolvido</button>
+          </div>
+        </form>
+        <p class="legal-note" style="margin-top:20px"><a href="/suporte">← Abrir outro ticket</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><a class="brand" href="/"><img src="/img/logo.svg" alt="" width="30" height="30"><span>DRN</span></a><p>Bots para Discord, atendimento automático e suporte para o seu projeto.</p></div>
+        <div><h4>Sites</h4><nav><a href="/">DRN Bots</a><a href="/suporte">DRN Suporte</a><a href="/assistente">DRN Assistente</a></nav></div>
+        <div><h4>Acesso</h4><nav><a href="/cliente">Área do cliente</a><a href="/vendas">Planos</a></nav></div>
+        <div><h4>Legal</h4><nav><a href="/privacidade">Privacidade</a></nav></div>
+      </div>
+      <div class="footer-mark" aria-hidden="true">SUPORTE</div>
+      <div class="footer-bottom"><span>© <span id="year"></span> DRN. Todos os direitos reservados.</span><span>Não afiliado ao Discord Inc. nem à Cfx.re.</span></div>
+    </div>
+  </footer>
+  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="/js/suporte.js"></script>
+</body>
+</html>

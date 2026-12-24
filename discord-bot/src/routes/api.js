@@ -27,6 +27,8 @@ function createApiRouter(client, bridge = null) {
   router.post('/fivem/:guildId/:action', fivemLimiter, h(require('../controllers/fivemController').publicApi));
   // Bots de atendimento: chat do site e WhatsApp/Instagram (públicos)
   require('./chat').mountChatPublic(router);
+  // DRN Suporte (tickets) e DRN Assistente (públicos)
+  require('./support').mountSupportPublic(router);
 
   // Authenticated
   router.use(requireAuth, csrfProtection);
@@ -130,6 +132,19 @@ function createPanelRouter(bridge) {
   router.get(/^\/hooks\/meta\/\d{1,9}$/, h((req, res) => relay(req, res, { method: 'GET', url: req.originalUrl.replace(/^\/api/, '') })));
   router.post(/^\/hooks\/meta\/\d{1,9}$/, h((req, res) => relay(req, res, { method: 'POST', url: `${req.path}/relay`, body: { raw: req.rawBody || '', signature: req.get('x-hub-signature-256') || '' } })));
   router.all(/^\/(chat|hooks)\//, (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
+  // DRN Suporte (tickets) e DRN Assistente: repassados ao bot sem sessão.
+  const rl = require('express-rate-limit');
+  const lim = (windowMs, limit) => rl({ windowMs, limit, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Muitas tentativas. Espere um pouco e tente de novo.' } });
+  const supCreate = lim(10 * 60_000, 6);
+  const supRead = lim(60_000, 60);
+  router.post('/support/tickets', supCreate, h((req, res) => relay(req, res, { method: 'POST', url: '/support/tickets', body: req.body })));
+  router.get(/^\/support\/t\/[A-Za-z0-9_-]{20,40}$/, supRead, h((req, res) => relay(req, res, { method: 'GET', url: req.path })));
+  router.post(/^\/support\/t\/[A-Za-z0-9_-]{20,40}\/(reply|close)$/, supRead, h((req, res) => relay(req, res, { method: 'POST', url: req.path, body: req.body })));
+  router.all(/^\/support\//, (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
+  router.get('/public/assistant', h(async (req, res) => {
+    if (!bridge.connected()) return res.json({ demoKey: null, buyUrl: '' });
+    return relay(req, res, { method: 'GET', url: '/public/assistant' });
+  }));
 
   router.use(requireAuth, csrfProtection);
   router.get('/me', h(auth.me));

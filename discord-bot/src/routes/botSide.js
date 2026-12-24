@@ -25,6 +25,7 @@ const idOf = (req) => {
 };
 
 function mountBotSide(router) {
+  require('./support').mountSupportPrivate(router);
   // Contas conectadas (Google, GitHub...) de quem está logado: dono ou cliente.
   const links = require('../services/oauthLinks');
   const me = (req) => { const s = links.subjectOf(req.session); if (!s) throw new HttpError(401, 'Não autenticado.'); return s; };

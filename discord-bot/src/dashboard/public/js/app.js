@@ -19,6 +19,7 @@ const PAGES = {
   prefs: { title: 'Configurações', icon: 'settings', load: () => import('./pages/prefs.js') },
   chatbots: { title: 'Bots de atendimento', icon: 'message', load: () => import('./pages/chatbots.js') },
   chatbot: { title: 'Bot de atendimento', icon: 'message', load: () => import('./pages/chatbot.js') },
+  'central-support': { title: 'Tickets de suporte', icon: 'inbox', load: () => import('./pages/centralSupport.js') },
   'central-deliveries': { title: 'Bots entregues', icon: 'truck', load: () => import('./pages/centralDeliveries.js') },
   'central-notifications': { title: 'Avisos', icon: 'bell', load: () => import('./pages/centralNotifications.js') },
   portal: { title: 'Minha conta', load: () => import('./pages/portal.js') },
@@ -183,6 +184,33 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
+const SPACES = {
+  gestao: { label: 'Gestão', short: 'Gestão', icon: 'grid', site: null, desc: 'Vendas, dinheiro e tarefas de tudo.', groups: [
+    ['Negócio', [['central', '/dashboard/central', 'grid', 'Visão geral'], ['central-sales', '/dashboard/central/sales', 'cart', 'Vendas e clientes'], ['central-finance', '/dashboard/central/finance', 'dollar', 'Financeiro']]],
+    ['Organização', [['central-tasks', '/dashboard/central/tasks', 'checklist', 'Pedidos e tarefas'], ['central-projects', '/dashboard/central/projects', 'layers', 'Projetos'], ['central-notifications', '/dashboard/central/notifications', 'bell', 'Avisos']]],
+  ] },
+  bots: { label: 'DRN Bots', short: 'Bots', icon: 'bot', site: '/', desc: 'Bots do Discord e quem comprou.', groups: [
+    ['Servidores', [['servers', '/dashboard', 'server', 'Meus servidores'], ['bot-servers', '/dashboard/bot-servers', 'layers', 'Todos os servidores'], ['status', '/dashboard/status', 'activity', 'Status do bot']]],
+    ['Clientes', [['clients', '/dashboard/clients', 'users', 'Contas de clientes'], ['central-deliveries', '/dashboard/central/deliveries', 'truck', 'Bots entregues'], ['bots', '/dashboard/bots', 'bot', 'Bots conectados']]],
+    ['Site', [['sales-page', '/dashboard/sales-page', 'globe', 'Página de planos']]],
+  ] },
+  suporte: { label: 'DRN Suporte', short: 'Suporte', icon: 'headset', site: '/suporte', desc: 'Tickets abertos pelo site.', groups: [
+    ['Atendimento', [['central-support', '/dashboard/central/support', 'inbox', 'Tickets'], ['central-notifications', '/dashboard/central/notifications', 'bell', 'Avisos']]],
+  ] },
+  assistente: { label: 'DRN Assistente', short: 'Assistente', icon: 'message', site: '/assistente', desc: 'Chat no site, WhatsApp e Instagram.', groups: [
+    ['Assistentes', [['chatbots', '/dashboard/chatbots', 'message', 'Bots de atendimento'], ['clients', '/dashboard/clients', 'users', 'Contas de clientes']]],
+  ] },
+};
+/** Em que área está a página (se estiver em mais de uma, fica a última escolhida). */
+function spaceOf(pageKey) {
+  let saved = null;
+  try { saved = localStorage.getItem('drn:space'); } catch { /* sem armazenamento */ }
+  const has = (k) => SPACES[k]?.groups.some(([, items]) => items.some(([key]) => key === pageKey));
+  if (saved && has(saved)) return saved;
+  const found = Object.keys(SPACES).find(has);
+  return found || (SPACES[saved] ? saved : 'bots');
+}
+
 function renderNav(pageKey) {
   const nav = $('#nav');
   const switcher = $('#guild-switch');
@@ -194,10 +222,21 @@ function renderNav(pageKey) {
       nav.innerHTML = String(section('Conta', html`${link('portal', '/dashboard', 'idcard', 'Minha conta')}${link('chatbots', '/dashboard/chatbots', 'message', 'Bots de atendimento')}`));
       return;
     }
-    nav.innerHTML = String(html`${section('Início', html`${link('servers', '/dashboard', 'server', 'Servidores')}${link('status', '/dashboard/status', 'activity', 'Status do bot')}`)}
-      ${state.me.isOwner ? html`${section('Central DRN', html`${link('central', '/dashboard/central', 'grid', 'Visão geral')}${link('central-sales', '/dashboard/central/sales', 'cart', 'Vendas e clientes')}${link('central-finance', '/dashboard/central/finance', 'dollar', 'Financeiro')}${link('central-tasks', '/dashboard/central/tasks', 'checklist', 'Pedidos e tarefas')}${link('central-projects', '/dashboard/central/projects', 'layers', 'Projetos')}${link('chatbots', '/dashboard/chatbots', 'message', 'Bots de atendimento')}${link('central-deliveries', '/dashboard/central/deliveries', 'truck', 'Bots entregues')}${link('central-notifications', '/dashboard/central/notifications', 'bell', 'Avisos')}`)}
-        ${section('Bots e clientes', html`${link('bot-servers', '/dashboard/bot-servers', 'layers', 'Servidores do bot')}${link('bots', '/dashboard/bots', 'bot', 'Bots conectados')}${link('clients', '/dashboard/clients', 'users', 'Clientes')}`)}
-        ${section('Site e segurança', html`${link('sales-page', '/dashboard/sales-page', 'globe', 'Página de vendas')}${link('system', '/dashboard/system', 'lock', 'Segurança')}`)}` : ''}`);
+    if (!state.me.isOwner) {
+      nav.innerHTML = String(section('Início', html`${link('servers', '/dashboard', 'server', 'Servidores')}${link('status', '/dashboard/status', 'activity', 'Status do bot')}`));
+      return;
+    }
+    // Dono: quatro áreas (Gestão, DRN Bots, DRN Suporte, DRN Assistente). Cada uma mostra só o que é dela.
+    const space = spaceOf(pageKey);
+    const sp = SPACES[space];
+    nav.innerHTML = String(html`<div class="spaces" role="tablist" aria-label="Área">${Object.entries(SPACES).map(([k, v]) => html`<button type="button" role="tab" class="space ${k === space ? 'on' : ''}" data-space="${k}" aria-selected="${k === space ? 'true' : 'false'}">${ic(v.icon)}<span>${v.short}</span></button>`)}</div>
+      <div class="space-head"><div><div class="space-name">${sp.label}</div><div class="space-desc">${sp.desc}</div></div>${sp.site ? html`<a class="space-site" href="${sp.site}" target="_blank" rel="noopener" title="Abrir o site ${sp.label}">${ic('external')}<span>Site</span></a>` : ''}</div>
+      ${sp.groups.map(([title, items]) => section(title, html`${items.map(([key, href, icon, label]) => link(key, href, icon, label))}`))}
+      ${section('Geral', html`${link('system', '/dashboard/system', 'lock', 'Segurança')}${link('prefs', '/dashboard/preferencias', 'settings', 'Configurações')}`)}`);
+    nav.querySelectorAll('[data-space]').forEach((b) => b.addEventListener('click', () => {
+      try { localStorage.setItem('drn:space', b.dataset.space); } catch { /* sem armazenamento */ }
+      navigate(SPACES[b.dataset.space].groups[0][1][0][1]);
+    }));
     return;
   }
   const g = state.guild;
@@ -268,6 +307,7 @@ function paletteItems() {
         { label: 'Financeiro', group: 'Central', icon: 'dollar', href: '/dashboard/central/finance' }, { label: 'Pedidos e tarefas', group: 'Central', icon: 'checklist', href: '/dashboard/central/tasks' },
         { label: 'Projetos', group: 'Central', icon: 'layers', href: '/dashboard/central/projects' },
         { label: 'Bots de atendimento', group: 'Central', icon: 'message', href: '/dashboard/chatbots' },
+        { label: 'Tickets de suporte', group: 'DRN Suporte', icon: 'inbox', href: '/dashboard/central/support' },
         { label: 'Bots entregues', group: 'Central', icon: 'truck', href: '/dashboard/central/deliveries' }, { label: 'Avisos', group: 'Central', icon: 'bell', href: '/dashboard/central/notifications' });
       items.push({ label: 'Servidores do bot', group: 'Dono', icon: 'layers', href: '/dashboard/bot-servers' }, { label: 'Bots conectados', group: 'Dono', icon: 'bot', href: '/dashboard/bots' },
         { label: 'Clientes', group: 'Dono', icon: 'users', href: '/dashboard/clients' }, { label: 'Página de vendas', group: 'Dono', icon: 'globe', href: '/dashboard/sales-page' },

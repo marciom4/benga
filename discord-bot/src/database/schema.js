@@ -1209,4 +1209,35 @@ module.exports = [
       );
     `,
   },
+  {
+    version: 24,
+    name: 'support_tickets',
+    sql: `
+      CREATE TABLE support_tickets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        token TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        company TEXT NOT NULL,
+        contact TEXT NOT NULL,
+        category TEXT NOT NULL,
+        product TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'open',
+        unread INTEGER NOT NULL DEFAULT 1,
+        ip_hash TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        closed_at INTEGER
+      );
+      CREATE INDEX idx_support_status ON support_tickets (status, updated_at);
+      CREATE TABLE support_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ticket_id INTEGER NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+        sender TEXT NOT NULL,
+        text TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_support_msgs ON support_messages (ticket_id, id);
+    `,
+  },
 ];

@@ -70,6 +70,7 @@ function createInternalApp(client, contexts, internalToken) {
   }));
   api.post('/fivem/:guildId/:action', h(require('../controllers/fivemController').publicApi));
   require('../routes/chat').mountChatPublic(api, { internal: true });
+  require('../routes/support').mountSupportPublic(api);
   api.use(requireAuth);
   api.get('/bot/status', h(bot.status));
   api.get('/guilds', h(guilds.list));

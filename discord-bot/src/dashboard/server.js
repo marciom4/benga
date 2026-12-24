@@ -129,6 +129,9 @@ function createServer(client, { bridge = null } = {}) {
   });
   // Ranking público de níveis (o servidor precisa ligar a opção no painel).
   app.get('/ranking/:guildId', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'ranking.html')));
+  // DRN Suporte (tickets) e DRN Assistente
+  app.get(['/suporte', '/suporte/t/:token'], (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'suporte.html')));
+  app.get('/assistente', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'assistente.html')));
   app.get('/c/:key', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'chat-page.html')));
   app.get('/health', (req, res) => res.json({ ok: true, bot: client.isReady() }));
 

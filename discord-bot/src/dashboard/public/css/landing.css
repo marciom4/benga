@@ -614,3 +614,85 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 [data-fx="off"] *, [data-fx="off"] *::before, [data-fx="off"] *::after { animation: none !important; transition: none !important; }
 [data-fx="off"] .sparks, [data-fx="off"] canvas.sparks { display: none !important; }
 [data-corners="round"] * { clip-path: none !important; }
+
+/* ── Barra dos três sites ── */
+.sites-bar { border-bottom: 1px solid var(--line); background: rgba(0, 0, 0, .35); }
+.sites-inner { display: flex; gap: 4px; height: 34px; align-items: stretch; }
+.sites-bar a { display: inline-flex; align-items: center; padding: 0 14px; font: 600 11.5px var(--hud); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); text-decoration: none; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
+.sites-bar a:hover { color: var(--text); }
+.sites-bar a.on { color: var(--neon); border-bottom-color: var(--neon); }
+@media (max-width: 560px) { .sites-bar a { padding: 0 9px; font-size: 10.5px; letter-spacing: .08em; } }
+
+/* ── DRN Suporte ── */
+.sup-hero { padding: 90px 0 40px; }
+.sup-grid { display: grid; grid-template-columns: 1.35fr .9fr; gap: 28px; align-items: start; padding-bottom: 110px; }
+.panel-box { background: var(--card); border: 1px solid var(--line); clip-path: var(--cut-lg); padding: 30px; }
+.panel-box h3 { font: 700 15px var(--hud); letter-spacing: .12em; text-transform: uppercase; margin: 0 0 6px; }
+.panel-box .sub { color: var(--text-2); font-size: 14px; margin: 0 0 22px; }
+.f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.f-grid .full { grid-column: 1 / -1; }
+.f { display: grid; gap: 7px; }
+.f label { font: 600 11.5px var(--hud); letter-spacing: .12em; text-transform: uppercase; color: var(--text-2); }
+.f label b { color: var(--neon); }
+.f input, .f select, .f textarea { width: 100%; background: var(--bg); border: 1px solid var(--line-2); color: var(--text); font: 15px var(--sans); padding: 12px 14px; outline: none; transition: border-color .2s, box-shadow .2s; border-radius: 0; }
+.f textarea { resize: vertical; min-height: 140px; line-height: 1.5; }
+.f input:focus, .f select:focus, .f textarea:focus { border-color: var(--neon); box-shadow: 0 0 0 3px rgba(var(--p-rgb), .15); }
+.f .hint { font-size: 12.5px; color: var(--text-3); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-error { padding: 12px 14px; clip-path: var(--cut); background: rgba(255, 77, 109, .12); color: #ffb3c0; font-size: 14px; margin-top: 14px; }
+.side-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.side-list li { display: flex; gap: 12px; color: var(--text-2); font-size: 14.5px; line-height: 1.5; }
+.side-list li span:first-child { font: 700 13px var(--hud); color: var(--neon); min-width: 22px; }
+.mine { display: grid; gap: 8px; margin-top: 12px; }
+.mine a { display: flex; justify-content: space-between; gap: 10px; padding: 11px 13px; border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 14px; }
+.mine a:hover { border-color: var(--neon); }
+.code-row { display: flex; gap: 8px; margin-top: 10px; }
+.code-row input { flex: 1; }
+.st { display: inline-flex; align-items: center; gap: 6px; font: 700 11px var(--hud); letter-spacing: .12em; text-transform: uppercase; padding: 5px 10px; border: 1px solid currentColor; }
+.st.open { color: #f5a524; } .st.answered { color: var(--neon); } .st.closed { color: var(--text-3); }
+.tk-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 20px; }
+.tk-head h1 { font: 400 clamp(36px, 5vw, 56px)/1 var(--display); margin: 8px 0 8px; letter-spacing: .01em; }
+.tk-meta { color: var(--text-2); font-size: 14px; }
+.thread { display: grid; gap: 14px; margin: 24px 0; }
+.bub2 { max-width: 82%; padding: 14px 16px; border: 1px solid var(--line); background: var(--bg); }
+.bub2.staff { justify-self: start; border-color: rgba(var(--p-rgb), .4); background: rgba(var(--p-rgb), .06); }
+.bub2.me { justify-self: end; }
+.bub2.system { justify-self: center; max-width: 100%; background: none; border-style: dashed; color: var(--text-3); font-size: 13px; padding: 8px 14px; }
+.bub2 .who { font: 700 11px var(--hud); letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
+.bub2.staff .who { color: var(--neon); }
+.bub2 p { margin: 0; white-space: pre-wrap; word-wrap: break-word; line-height: 1.55; }
+.save-link { padding: 14px 16px; border: 1px dashed rgba(var(--p-rgb), .5); background: rgba(var(--p-rgb), .05); font-size: 14px; color: var(--text-2); margin-bottom: 20px; }
+.save-link code { color: var(--neon); word-break: break-all; }
+@media (max-width: 900px) { .sup-grid { grid-template-columns: 1fr; } .f-grid { grid-template-columns: 1fr; } .panel-box { padding: 22px; } }
+
+/* ── DRN Assistente ── */
+.as-hero { padding: 100px 0 80px; }
+.as-hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+.phone { position: relative; max-width: 380px; margin-left: auto; background: #0b0f14; border: 1px solid var(--line-2); border-radius: 30px; padding: 14px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.9), 0 0 60px -20px rgba(var(--p-rgb), .35); }
+.phone-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px 14px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.phone-top .av { width: 36px; height: 36px; border-radius: 50%; background: var(--neon); color: var(--ink); display: grid; place-items: center; font-weight: 800; }
+.phone-top small { color: var(--neon); display: block; font-size: 11.5px; }
+.phone-msgs { display: grid; gap: 9px; padding: 16px 6px; min-height: 330px; align-content: start; }
+.pm { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; background: #18202a; color: #e8f3ec; opacity: 0; transform: translateY(8px); animation: pm-in .45s var(--ease) forwards; }
+.pm.me { justify-self: end; background: var(--neon); color: var(--ink); }
+.pm-btns { display: flex; flex-wrap: wrap; gap: 6px; opacity: 0; animation: pm-in .45s var(--ease) forwards; }
+.pm-btns span { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--neon); color: var(--neon); }
+@keyframes pm-in { to { opacity: 1; transform: none; } }
+.as-channels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.as-ch { background: var(--card); border: 1px solid var(--line); clip-path: var(--cut); padding: 26px; }
+.as-ch .ic { width: 46px; height: 46px; display: grid; place-items: center; background: rgba(var(--p-rgb), .1); color: var(--neon); margin-bottom: 16px; font-size: 22px; }
+.as-ch h3 { font: 400 30px/1 var(--display); margin: 0 0 10px; letter-spacing: .02em; }
+.as-ch p { color: var(--text-2); font-size: 14.5px; line-height: 1.6; margin: 0; }
+.as-ch .tag { display: inline-block; margin-top: 14px; font: 700 10.5px var(--hud); letter-spacing: .14em; text-transform: uppercase; color: var(--neon); }
+.as-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.as-feat { background: var(--bg); padding: 28px; }
+.as-feat b { display: block; font: 700 14px var(--hud); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+.as-feat span { color: var(--text-2); font-size: 14.5px; line-height: 1.6; }
+.as-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: f; }
+.as-flow li { list-style: none; background: var(--card); border: 1px solid var(--line); padding: 24px; position: relative; }
+.as-flow li::before { counter-increment: f; content: counter(f, decimal-leading-zero); font: 400 44px/1 var(--display); color: var(--neon); display: block; margin-bottom: 12px; }
+.as-flow b { display: block; margin-bottom: 6px; }
+.as-flow span { color: var(--text-2); font-size: 14px; line-height: 1.55; }
+.as-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+.as-cta { text-align: center; padding: 70px 30px; background: var(--card); border: 1px solid var(--line-2); clip-path: var(--cut-lg); }
+@media (max-width: 900px) { .as-hero-grid, .as-demo { grid-template-columns: 1fr; } .phone { margin: 0 auto; } .as-channels, .as-feats { grid-template-columns: 1fr; } .as-flow { grid-template-columns: 1fr 1fr; } }
