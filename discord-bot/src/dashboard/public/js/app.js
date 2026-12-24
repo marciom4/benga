@@ -16,6 +16,8 @@ const PAGES = {
   'central-finance': { title: 'Financeiro', icon: 'dollar', load: () => import('./pages/centralFinance.js') },
   'central-tasks': { title: 'Pedidos e tarefas', icon: 'checklist', load: () => import('./pages/centralTasks.js') },
   'central-projects': { title: 'Projetos', icon: 'layers', load: () => import('./pages/centralProjects.js') },
+  chatbots: { title: 'Bots de atendimento', icon: 'message', load: () => import('./pages/chatbots.js') },
+  chatbot: { title: 'Bot de atendimento', icon: 'message', load: () => import('./pages/chatbot.js') },
   'central-deliveries': { title: 'Bots entregues', icon: 'truck', load: () => import('./pages/centralDeliveries.js') },
   'central-notifications': { title: 'Avisos', icon: 'bell', load: () => import('./pages/centralNotifications.js') },
   portal: { title: 'Minha conta', load: () => import('./pages/portal.js') },
@@ -187,11 +189,11 @@ function renderNav(pageKey) {
     const link = (key, href, icon, label) => html`<a href="${href}" data-link class="${pageKey === key ? 'active' : ''}">${ic(icon)}<span>${label}</span></a>`;
     const section = (title, links) => html`<div class="nav-section open static"><div class="nav-title">${title}</div><div class="nav-items">${links}</div></div>`;
     if (state.me.isClient) {
-      nav.innerHTML = String(section('Conta', link('portal', '/dashboard', 'idcard', 'Minha conta')));
+      nav.innerHTML = String(section('Conta', html`${link('portal', '/dashboard', 'idcard', 'Minha conta')}${link('chatbots', '/dashboard/chatbots', 'message', 'Bots de atendimento')}`));
       return;
     }
     nav.innerHTML = String(html`${section('Início', html`${link('servers', '/dashboard', 'server', 'Servidores')}${link('status', '/dashboard/status', 'activity', 'Status do bot')}`)}
-      ${state.me.isOwner ? html`${section('Central DRN', html`${link('central', '/dashboard/central', 'grid', 'Visão geral')}${link('central-sales', '/dashboard/central/sales', 'cart', 'Vendas e clientes')}${link('central-finance', '/dashboard/central/finance', 'dollar', 'Financeiro')}${link('central-tasks', '/dashboard/central/tasks', 'checklist', 'Pedidos e tarefas')}${link('central-projects', '/dashboard/central/projects', 'layers', 'Projetos')}${link('central-deliveries', '/dashboard/central/deliveries', 'truck', 'Bots entregues')}${link('central-notifications', '/dashboard/central/notifications', 'bell', 'Avisos')}`)}
+      ${state.me.isOwner ? html`${section('Central DRN', html`${link('central', '/dashboard/central', 'grid', 'Visão geral')}${link('central-sales', '/dashboard/central/sales', 'cart', 'Vendas e clientes')}${link('central-finance', '/dashboard/central/finance', 'dollar', 'Financeiro')}${link('central-tasks', '/dashboard/central/tasks', 'checklist', 'Pedidos e tarefas')}${link('central-projects', '/dashboard/central/projects', 'layers', 'Projetos')}${link('chatbots', '/dashboard/chatbots', 'message', 'Bots de atendimento')}${link('central-deliveries', '/dashboard/central/deliveries', 'truck', 'Bots entregues')}${link('central-notifications', '/dashboard/central/notifications', 'bell', 'Avisos')}`)}
         ${section('Bots e clientes', html`${link('bot-servers', '/dashboard/bot-servers', 'layers', 'Servidores do bot')}${link('bots', '/dashboard/bots', 'bot', 'Bots conectados')}${link('clients', '/dashboard/clients', 'users', 'Clientes')}`)}
         ${section('Site e segurança', html`${link('sales-page', '/dashboard/sales-page', 'globe', 'Página de vendas')}${link('system', '/dashboard/system', 'lock', 'Segurança')}`)}` : ''}`);
     return;
@@ -256,13 +258,14 @@ function paletteItems() {
       for (const k of keys) if (PAGES[k] && g.access.modules.includes(PAGES[k].module)) items.push({ label: PAGES[k].title, group: title, icon: PAGES[k].icon, href: `/dashboard/${g.id}/${k}` });
     }
   }
-  if (state.me.isClient) items.push({ label: 'Minha conta', group: 'Conta', icon: 'idcard', href: '/dashboard' });
+  if (state.me.isClient) items.push({ label: 'Minha conta', group: 'Conta', icon: 'idcard', href: '/dashboard' }, { label: 'Bots de atendimento', group: 'Conta', icon: 'message', href: '/dashboard/chatbots' });
   else {
     items.push({ label: 'Servidores', group: 'Geral', icon: 'server', href: '/dashboard' }, { label: 'Status do bot', group: 'Geral', icon: 'activity', href: '/dashboard/status' });
     if (state.me.isOwner) {
       items.push({ label: 'Central DRN', group: 'Central', icon: 'grid', href: '/dashboard/central' }, { label: 'Vendas e clientes', group: 'Central', icon: 'cart', href: '/dashboard/central/sales' },
         { label: 'Financeiro', group: 'Central', icon: 'dollar', href: '/dashboard/central/finance' }, { label: 'Pedidos e tarefas', group: 'Central', icon: 'checklist', href: '/dashboard/central/tasks' },
         { label: 'Projetos', group: 'Central', icon: 'layers', href: '/dashboard/central/projects' },
+        { label: 'Bots de atendimento', group: 'Central', icon: 'message', href: '/dashboard/chatbots' },
         { label: 'Bots entregues', group: 'Central', icon: 'truck', href: '/dashboard/central/deliveries' }, { label: 'Avisos', group: 'Central', icon: 'bell', href: '/dashboard/central/notifications' });
       items.push({ label: 'Servidores do bot', group: 'Dono', icon: 'layers', href: '/dashboard/bot-servers' }, { label: 'Bots conectados', group: 'Dono', icon: 'bot', href: '/dashboard/bots' },
         { label: 'Clientes', group: 'Dono', icon: 'users', href: '/dashboard/clients' }, { label: 'Página de vendas', group: 'Dono', icon: 'globe', href: '/dashboard/sales-page' },
@@ -373,6 +376,7 @@ function parsePath() {
   const parts = window.location.pathname.replace(/^\/dashboard\/?/, '').split('/').filter(Boolean);
   if (!parts.length) return { page: state.me?.isClient ? 'portal' : 'servers' };
   if (state.me?.isClient && [...['status', 'system', 'bot-servers', 'bots', 'clients', 'sales-page'], 'central'].includes(parts[0])) return { page: 'portal' };
+  if (parts[0] === 'chatbots') return { page: parts[1] ? (/^\d{1,9}$/.test(parts[1]) ? 'chatbot' : 'chatbots') : 'chatbots' };
   if (parts[0] === 'central') return { page: parts[1] ? `central-${parts[1]}` : 'central' };
   if (parts[0] === 'status') return { page: 'status' };
   if (parts[0] === 'system') return { page: 'system' };

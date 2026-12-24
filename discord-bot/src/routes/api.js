@@ -25,6 +25,8 @@ function createApiRouter(client, bridge = null) {
   router.post('/client-auth/login', clientLoginLimiter, h((req, res) => clientLogin(req, res, (body) => require('./botSide').verifyClientLogin(body))));
   // Script da cidade (FiveM): autenticado pela chave no corpo do pedido.
   router.post('/fivem/:guildId/:action', fivemLimiter, h(require('../controllers/fivemController').publicApi));
+  // Bots de atendimento: chat do site e WhatsApp/Instagram (públicos)
+  require('./chat').mountChatPublic(router);
 
   // Authenticated
   router.use(requireAuth, csrfProtection);
@@ -112,6 +114,22 @@ function createPanelRouter(bridge) {
     res.send(Buffer.from(result.body || []));
   }));
   router.all(/^\/fivem\//, (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
+  // Bots de atendimento (públicos): repassados ao bot sem sessão.
+  const { cors } = require('./chat');
+  const relay = async (req, res, payload) => {
+    if (!bridge.connected()) return res.status(503).json({ error: 'O atendimento está iniciando. Tente de novo em alguns segundos.' });
+    const result = await bridge.request({ ...payload, ip: req.ip, session: {} });
+    res.status(result.status || 502);
+    for (const [k, v] of Object.entries(result.headers || {})) if (!/^access-control-|^cross-origin-/i.test(k)) res.set(k, v);
+    res.send(Buffer.from(result.body || []));
+  };
+  router.use('/chat', cors);
+  const { chatLimiter } = require('../dashboard/middleware/rateLimits');
+  router.get(/^\/chat\/[A-Za-z0-9_-]{8,40}\/(session|poll)$/, chatLimiter, h((req, res) => relay(req, res, { method: 'GET', url: req.originalUrl.replace(/^\/api/, '') })));
+  router.post(/^\/chat\/[A-Za-z0-9_-]{8,40}\/message$/, chatLimiter, h((req, res) => relay(req, res, { method: 'POST', url: req.path, body: req.body })));
+  router.get(/^\/hooks\/meta\/\d{1,9}$/, h((req, res) => relay(req, res, { method: 'GET', url: req.originalUrl.replace(/^\/api/, '') })));
+  router.post(/^\/hooks\/meta\/\d{1,9}$/, h((req, res) => relay(req, res, { method: 'POST', url: `${req.path}/relay`, body: { raw: req.rawBody || '', signature: req.get('x-hub-signature-256') || '' } })));
+  router.all(/^\/(chat|hooks)\//, (req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
 
   router.use(requireAuth, csrfProtection);
   router.get('/me', h(auth.me));

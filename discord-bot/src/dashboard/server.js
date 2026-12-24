@@ -65,6 +65,8 @@ function createServer(client, { bridge = null } = {}) {
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: 'same-origin' },
   }));
+  // O chat de atendimento roda dentro de sites de outras pessoas.
+  app.use(['/chat.js', '/api/chat'], (req, res, next) => { res.set('Cross-Origin-Resource-Policy', 'cross-origin'); next(); });
 
   const sessionMiddleware = session({
     name: 'sid',
@@ -90,7 +92,8 @@ function createServer(client, { bridge = null } = {}) {
     });
   }
 
-  app.use(express.json({ limit: '300kb' }));
+  // O webhook da Meta é assinado sobre o corpo exato: guarda uma cópia antes de ler o JSON.
+  app.use(express.json({ limit: '300kb', verify: (req, res, buf) => { if (req.originalUrl.startsWith('/api/hooks/')) req.rawBody = buf.toString('utf8'); } }));
   app.use(sessionMiddleware);
 
   app.use('/auth', authRoutes);
@@ -125,6 +128,7 @@ function createServer(client, { bridge = null } = {}) {
   });
   // Ranking público de níveis (o servidor precisa ligar a opção no painel).
   app.get('/ranking/:guildId', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'ranking.html')));
+  app.get('/c/:key', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'chat-page.html')));
   app.get('/health', (req, res) => res.json({ ok: true, bot: client.isReady() }));
 
   app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC_DIR, '404.html')));

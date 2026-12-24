@@ -353,6 +353,6 @@ function stats(guildId) {
 }
 
 module.exports = {
-  AiError, isConfigured, request, answer, summarize, suggestReply, analyzeOne, analyzeMessages, onMessage, errorText, isStaff, stats,
+  AiError, isConfigured, getClient, FALLBACK_MODELS, request, answer, summarize, suggestReply, analyzeOne, analyzeMessages, onMessage, errorText, isStaff, stats,
   CATEGORY_LABEL, SEVERITY_LABEL, _flush: flush, _queues: queues, _setClient: (c) => { client = c; },
 };

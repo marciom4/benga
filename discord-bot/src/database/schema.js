@@ -1147,4 +1147,48 @@ module.exports = [
       );
     `,
   },
+  {
+    version: 22,
+    name: 'chatbots',
+    sql: `
+      CREATE TABLE chatbots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        public_key TEXT NOT NULL UNIQUE,
+        account_id INTEGER,
+        name TEXT NOT NULL,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        config TEXT NOT NULL DEFAULT '{}',
+        secrets TEXT,
+        verify_token TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_chatbots_account ON chatbots(account_id);
+      CREATE TABLE chatbot_conversations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        bot_id INTEGER NOT NULL REFERENCES chatbots(id) ON DELETE CASCADE,
+        channel TEXT NOT NULL,
+        visitor_id TEXT NOT NULL,
+        name TEXT,
+        status TEXT NOT NULL DEFAULT 'bot',
+        unread INTEGER NOT NULL DEFAULT 0,
+        last_text TEXT,
+        last_at INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        UNIQUE (bot_id, channel, visitor_id)
+      );
+      CREATE INDEX idx_chatbot_conv_bot ON chatbot_conversations(bot_id, last_at DESC);
+      CREATE TABLE chatbot_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        conversation_id INTEGER NOT NULL REFERENCES chatbot_conversations(id) ON DELETE CASCADE,
+        sender TEXT NOT NULL,
+        text TEXT NOT NULL,
+        meta TEXT,
+        ext_id TEXT,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX idx_chatbot_msg_conv ON chatbot_messages(conversation_id, id);
+      CREATE UNIQUE INDEX idx_chatbot_msg_ext ON chatbot_messages(conversation_id, ext_id) WHERE ext_id IS NOT NULL;
+    `,
+  },
 ];

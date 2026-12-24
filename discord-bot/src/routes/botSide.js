@@ -111,6 +111,9 @@ function mountBotSide(router) {
     res.json({ ok: true });
   }));
 
+  // Bots de atendimento (site, WhatsApp, Instagram)
+  require('./chat').mountChatPrivate(router);
+
   // Portal do cliente
   router.get('/client/portal', requireClient, wrap((req, res) => res.json(accounts.portal(req.session.client.id))));
 }

@@ -24,5 +24,7 @@ const actionLimiter = rateLimit({
 // Script da cidade: ~6 pedidos por minuto normalmente; folga para várias cidades no mesmo IP.
 const fivemLimiter = rateLimit({ ...base, windowMs: 60_000, limit: 240 });
 const clientLoginLimiter = rateLimit({ ...base, windowMs: 15 * 60_000, limit: 15 });
+// Chat do site: o visitante busca respostas a cada poucos segundos enquanto a janela está aberta.
+const chatLimiter = rateLimit({ ...base, windowMs: 60_000, limit: 90 });
 
-module.exports = { apiLimiter, authLimiter, actionLimiter, clientLoginLimiter, fivemLimiter };
+module.exports = { apiLimiter, authLimiter, actionLimiter, clientLoginLimiter, fivemLimiter, chatLimiter };

@@ -46,6 +46,7 @@ function start(client) {
   every(30_000, 'ausências', () => absences.processDue(client));
   every(30_000, 'anti-raid', () => require('./antiraid').sweep((id) => require('../bot/registry').findGuild(id)));
   every(60_000, 'verificação', () => require('./verification').sweep(require('../bot/registry').all().flatMap((c) => [...c.guilds.cache.values()].filter((g) => require('../bot/registry').isHandler(c, g.id)))));
+  every(6 * 60 * 60_000, 'limpeza do atendimento', () => require('../services/chatbots').sweep());
   every(30 * 60_000, 'avisos da central', () => require('../services/notify').daily());
   every(30 * 60_000, 'vencimento dos bots', () => require('./botDelivery').sweep());
   setTimeout(() => require('./botDelivery').sweep().catch(() => null), 45_000).unref?.();
