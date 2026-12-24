@@ -48,7 +48,7 @@ export async function render(root, ctx) {
       <div class="grid grid-3">${stat('Entradas', brl(data.in), '', 'good')}${stat('Saídas', brl(data.out), '', data.out ? 'bad' : '')}${stat('Saldo do mês', brl(data.balance), '', data.balance >= 0 ? 'good' : 'bad')}</div>
       <div class="grid grid-2">
         <div class="card"><div class="card-head"><div><h3>Últimos 12 meses</h3></div></div><div class="card-body"><div class="chart-wrap"><canvas id="c-year"></canvas></div></div></div>
-        <div class="card"><div class="card-head"><div><h3>Por categoria</h3></div></div><div class="card-body"><div class="grid grid-2" style="gap:24px"><div><div class="label" style="margin-bottom:10px">Entradas</div>${bar(ins, data.in, '#39ff88')}</div><div><div class="label" style="margin-bottom:10px">Saídas</div>${bar(outs, data.out, '#f05252')}</div></div></div></div>
+        <div class="card"><div class="card-head"><div><h3>Por categoria</h3></div></div><div class="card-body"><div class="grid grid-2" style="gap:24px"><div><div class="label" style="margin-bottom:10px">Entradas</div>${bar(ins, data.in, 'var(--primary-2)')}</div><div><div class="label" style="margin-bottom:10px">Saídas</div>${bar(outs, data.out, '#f05252')}</div></div></div></div>
       </div>
       <div class="card"><div class="card-head"><div><h3>Lançamentos</h3><p class="muted small">${data.rows.length} no mês.</p></div></div><div class="card-body">
       ${data.rows.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Projeto</th><th>Cliente</th><th style="text-align:right">Valor</th><th></th></tr></thead><tbody>
@@ -58,7 +58,7 @@ export async function render(root, ctx) {
           <td class="actions"><button class="btn btn-ghost btn-xs" data-edit="${r.id}">${ic('edit')}</button><button class="btn btn-danger btn-xs" data-del="${r.id}">${ic('trash')}</button></td></tr>`)}</tbody></table></div>`
       : emptyState('Nenhum lançamento neste mês. Use os botões Entrada e Saída lá em cima.', 'dollar')}</div></div>`);
     chart = groupedBarChart($('#c-year', body), data.series.map((s) => s.label), [
-      { label: 'Entradas', data: data.series.map((s) => s.in / 100), color: '#39ff88' },
+      { label: 'Entradas', data: data.series.map((s) => s.in / 100), color: (getComputedStyle(document.documentElement).getPropertyValue('--primary-2').trim() || '#39ff88') },
       { label: 'Saídas', data: data.series.map((s) => s.out / 100), color: '#f05252' },
     ], { money: true });
     $('#prev', body).onclick = () => { month = shift(month, -1); load(); };

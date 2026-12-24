@@ -35,7 +35,7 @@ export async function render(root, ctx) {
         <div class="card"><div class="card-head"><div><h3>Tempo em call por dia (minutos)</h3></div></div><div class="card-body"><div class="chart-wrap"><canvas id="c-voice"></canvas></div></div></div>
         <div class="card"><div class="card-head"><div><h3>Como as pessoas entraram</h3></div></div><div class="card-body">${d.sources.length ? html`<div class="chart-wrap sm"><canvas id="c-src"></canvas></div>` : emptyState('Ainda sem dados. Ligue "Rastreio de convites" em Configurações → Módulos.', 'users')}</div></div>
       </div>`);
-    charts.push(lineChart($('#c-msg', body), d.series, [{ key: 'messages', label: 'Mensagens', color: '#22c55e' }]));
+    charts.push(lineChart($('#c-msg', body), d.series, [{ key: 'messages', label: 'Mensagens', color: (getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#22c55e') }]));
     charts.push(barChart($('#c-join', body), d.series, [{ key: 'joins', label: 'Entradas', color: '#38bdf8' }, { key: 'leaves', label: 'Saídas', color: '#ef4444' }]));
     charts.push(lineChart($('#c-voice', body), d.series, [{ key: 'voice_minutes', label: 'Minutos em call', color: '#a3e635' }]));
     if (d.sources.length) charts.push(doughnutChart($('#c-src', body), d.sources.map((s) => SOURCE[s.source] || s.source), d.sources.map((s) => s.c)));

@@ -124,6 +124,7 @@ async function update(id, body) {
 }
 
 function remove(id) {
+  try { require('./oauthLinks').removeSubject(`client:${id}`); } catch { /* tabela ainda não criada */ }
   const current = repo.find(id);
   if (!current) throw new ClientError('Cliente não encontrado.', 404);
   repo.remove(id);

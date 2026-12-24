@@ -53,7 +53,7 @@ export async function render(root, ctx) {
   });
 
   const chart = groupedBarChart($('#c-cash', root), d.series.map((s) => s.label), [
-    { label: 'Entradas', data: d.series.map((s) => s.in / 100), color: '#39ff88' },
+    { label: 'Entradas', data: d.series.map((s) => s.in / 100), color: (getComputedStyle(document.documentElement).getPropertyValue('--primary-2').trim() || '#39ff88') },
     { label: 'Saídas', data: d.series.map((s) => s.out / 100), color: '#f05252' },
   ], { money: true });
   ctx.onCleanup(() => chart?.destroy());

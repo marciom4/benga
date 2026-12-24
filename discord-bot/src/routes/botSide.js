@@ -25,6 +25,16 @@ const idOf = (req) => {
 };
 
 function mountBotSide(router) {
+  // Contas conectadas (Google, GitHub...) de quem está logado: dono ou cliente.
+  const links = require('../services/oauthLinks');
+  const me = (req) => { const s = links.subjectOf(req.session); if (!s) throw new HttpError(401, 'Não autenticado.'); return s; };
+  router.get('/me/connections', h((req, res) => res.json({ rows: links.list(me(req)) })));
+  router.post('/me/connections/:provider/remove', h((req, res) => {
+    if (!links.PROVIDERS.includes(req.params.provider)) throw new HttpError(400, 'Serviço inválido.');
+    const rows = links.unlink(me(req), req.params.provider);
+    securityEvent('oauth_unlinked', req, { provider: req.params.provider });
+    res.json({ rows });
+  }));
   // Página de vendas do site (dono)
   const salesPage = require('../services/salesPage');
   router.get('/system/sales-page', requireOwner, h((req, res) => res.json({ content: salesPage.load(), defaults: salesPage.DEFAULT })));

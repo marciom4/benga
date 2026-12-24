@@ -1191,4 +1191,22 @@ module.exports = [
       CREATE UNIQUE INDEX idx_chatbot_msg_ext ON chatbot_messages(conversation_id, ext_id) WHERE ext_id IS NOT NULL;
     `,
   },
+  {
+    version: 23,
+    name: 'oauth_links',
+    sql: `
+      CREATE TABLE oauth_links (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        provider TEXT NOT NULL,
+        provider_user_id TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        email TEXT,
+        name TEXT,
+        created_at INTEGER NOT NULL,
+        last_login_at INTEGER,
+        UNIQUE (provider, provider_user_id),
+        UNIQUE (provider, subject)
+      );
+    `,
+  },
 ];

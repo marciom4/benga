@@ -16,6 +16,7 @@ const PAGES = {
   'central-finance': { title: 'Financeiro', icon: 'dollar', load: () => import('./pages/centralFinance.js') },
   'central-tasks': { title: 'Pedidos e tarefas', icon: 'checklist', load: () => import('./pages/centralTasks.js') },
   'central-projects': { title: 'Projetos', icon: 'layers', load: () => import('./pages/centralProjects.js') },
+  prefs: { title: 'Configurações', icon: 'settings', load: () => import('./pages/prefs.js') },
   chatbots: { title: 'Bots de atendimento', icon: 'message', load: () => import('./pages/chatbots.js') },
   chatbot: { title: 'Bot de atendimento', icon: 'message', load: () => import('./pages/chatbot.js') },
   'central-deliveries': { title: 'Bots entregues', icon: 'truck', load: () => import('./pages/centralDeliveries.js') },
@@ -116,6 +117,7 @@ function renderShell() {
           <div class="spacer"></div>
           <button class="topbar-search" id="open-palette" type="button" title="Busca rápida (Ctrl+K)">${ic('search')}<span>Buscar página</span><kbd class="kbd">Ctrl K</kbd></button>
           <button class="btn btn-primary btn-sm install-app" id="install-app" type="button" title="Instalar o app">${ic('download')}<span>Instalar app</span></button>
+          <a class="btn btn-ghost btn-sm gear-btn" href="/dashboard/preferencias" data-link title="Configurações: tema e contas conectadas">${ic('settings')}</a>
           ${isOwner ? html`<span id="bell-slot"></span><a class="btn btn-ghost btn-sm" href="/dashboard/system" data-link title="Segurança">${ic('lock')}</a>` : ''}
           ${isClient ? '' : html`<a class="pill" href="/dashboard/status" data-link id="bot-pill"><span class="status-dot" id="bot-dot"></span><span class="lbl" id="bot-label">Conectando...</span></a>`}
         </header>
@@ -376,6 +378,7 @@ function parsePath() {
   const parts = window.location.pathname.replace(/^\/dashboard\/?/, '').split('/').filter(Boolean);
   if (!parts.length) return { page: state.me?.isClient ? 'portal' : 'servers' };
   if (state.me?.isClient && [...['status', 'system', 'bot-servers', 'bots', 'clients', 'sales-page'], 'central'].includes(parts[0])) return { page: 'portal' };
+  if (parts[0] === 'preferencias') return { page: 'prefs' };
   if (parts[0] === 'chatbots') return { page: parts[1] ? (/^\d{1,9}$/.test(parts[1]) ? 'chatbot' : 'chatbots') : 'chatbots' };
   if (parts[0] === 'central') return { page: parts[1] ? `central-${parts[1]}` : 'central' };
   if (parts[0] === 'status') return { page: 'status' };

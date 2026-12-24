@@ -96,6 +96,7 @@ function createServer(client, { bridge = null } = {}) {
   app.use(express.json({ limit: '300kb', verify: (req, res, buf) => { if (req.originalUrl.startsWith('/api/hooks/')) req.rawBody = buf.toString('utf8'); } }));
   app.use(sessionMiddleware);
 
+  app.use('/auth/oauth', require('../routes/oauth'));
   app.use('/auth', authRoutes);
   app.use('/api', createApiRouter(client, bridge));
 

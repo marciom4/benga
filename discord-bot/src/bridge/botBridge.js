@@ -56,6 +56,18 @@ function createInternalApp(client, contexts, internalToken) {
       res.status(err.status || 500).json({ error: err.status ? err.message : 'Erro ao conferir o login.' });
     }
   }));
+  // Contas conectadas: o painel faz o OAuth e pede aqui para ligar ou descobrir de quem é a conta.
+  // Essas rotas não são repassadas de fora (o painel bloqueia /client-auth/*): só o painel chama.
+  api.post('/client-auth/oauth/:op', h(async (req, res) => {
+    const links = require('../services/oauthLinks');
+    try {
+      if (req.params.op === 'resolve') return res.json(links.resolve(req.body || {}));
+      if (req.params.op === 'link') return res.json({ rows: links.link(req.body || {}) });
+      return res.status(404).json({ error: 'Rota não encontrada.' });
+    } catch (err) {
+      return res.status(err.status || 500).json({ error: err.status ? err.message : 'Erro nas contas conectadas.' });
+    }
+  }));
   api.post('/fivem/:guildId/:action', h(require('../controllers/fivemController').publicApi));
   require('../routes/chat').mountChatPublic(api, { internal: true });
   api.use(requireAuth);
