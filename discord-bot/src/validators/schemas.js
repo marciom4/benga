@@ -427,7 +427,7 @@ const settings = {
       maxQuantity: z.number().int().min(1).max(1000),
       roles: snowflakeList(5),
       delivery: z.preprocess((v) => v ?? '', z.string().trim().max(1500)),
-      botPlan: z.preprocess((v) => v || null, z.enum(['none', 'basic', 'pro', 'premium', 'exclusive']).nullable()).default(null),
+      botPlan: z.preprocess((v) => v || null, z.enum(['none', 'basic', 'pro', 'premium', 'exclusive', 'chatbot']).nullable()).default(null),
       botDays: z.preprocess((v) => (v === '' || v === undefined || v === null ? 30 : Number(v)), z.number().int().min(1).max(3650)).default(30),
       enabled: z.boolean(),
     })).max(25).refine((l) => new Set(l.map((i) => i.name.toLowerCase())).size === l.length, 'Há dois produtos com o mesmo nome'),

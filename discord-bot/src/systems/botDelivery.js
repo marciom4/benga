@@ -105,7 +105,89 @@ async function dm(client, userId, payload) {
 // ───────────────────────── 1. Pagamento confirmado ─────────────────────────
 
 /** Chamado pela loja quando um pedido é pago. Não faz nada se o produto não for um plano de bot. */
+/** O produto é um plano de bot de atendimento (escolhido no produto, ou "atendimento"/"chatbot" no nome). */
+function isChatbotPlan(product) {
+  if (!product || product.botPlan === 'none') return false;
+  if (product.botPlan === 'chatbot') return true;
+  if (product.botPlan) return false;
+  return /atendimento|chat\s?bot/i.test(String(product.name || ''));
+}
+
+/** Entrega do bot de atendimento: conta do cliente + bot pronto + login na DM. Comprar de novo renova. */
+async function onPaidChatbot(guild, order, product, channel) {
+  const can = await eligible(guild);
+  if (!can.ok) { logger.warn(`Pedido #${order.id}: não entreguei o bot de atendimento porque ${can.why}.`); return false; }
+  if (!get().prepare('INSERT OR IGNORE INTO bot_delivery_orders (order_id, created_at) VALUES (?, ?)').run(order.id, Date.now()).changes) return false;
+  const qty = Math.max(1, order.quantity || 1);
+  const days = (Number(product.botDays) > 0 ? Number(product.botDays) : 30) * qty;
+  const meta = notify().meta;
+  const chat = require('../services/chatbots');
+  const login = `${chat.baseUrl()}/cliente`;
+  const label = 'Bot de atendimento';
+
+  // Renovação: o mesmo cliente já tem conta de atendimento → soma os dias.
+  const prevId = Number(meta.get(`cbuser:${order.user_id}`)) || null;
+  const prev = prevId ? accounts().find(prevId) : null;
+  if (prev) {
+    const base = prev.expires_at && prev.expires_at > Date.now() ? prev.expires_at : Date.now();
+    const expires = base + days * DAY;
+    accounts().update(prev.id, { expires_at: expires, enabled: 1 });
+    registerSale(order, label, prev.display_name, 'Bot de atendimento').catch(() => null);
+    const text = `🔁 **Bot de atendimento renovado!** Válido até **${dateBR(expires)}**.\nPainel: ${login} (usuário **${prev.username}**)`;
+    if (channel?.isTextBased()) await channel.send({ content: `<@${order.user_id}>`, ...say(text), allowedMentions: { users: [order.user_id] } }).catch(() => null);
+    await dm(guild.client, order.user_id, say(text));
+    notify().push({ kind: 'sale', title: `Renovação de atendimento: ${order.user_tag || 'cliente'}`, body: `Até ${dateBR(expires)}.`, link: '/dashboard/chatbots', dedupe: `cbrenew:${order.id}` });
+    logger.info(`Pedido #${order.id}: bot de atendimento de ${order.user_tag} renovado até ${dateBR(expires)}.`);
+    return true;
+  }
+
+  const svc = require('../services/clientAccounts');
+  const username = newUsername(order.user_tag);
+  const password = newPassword();
+  const expires = Date.now() + days * DAY;
+  const name = `Atendimento de ${String(order.user_tag || 'cliente').slice(0, 40)}`;
+  const acc = accounts().create({
+    username, password_hash: await svc.hashPassword(password), display_name: name, bot_id: null,
+    plan: label, expires_at: expires, modules: [], enabled: true, created_by: 'loja',
+    support: 'Abra um ticket no servidor onde você comprou.',
+  });
+  accounts().update(acc.id, { guild_ids: ['0'] });
+  require('../services/plans').invalidate();
+  meta.set(`cbuser:${order.user_id}`, String(acc.id));
+  const bot = chat.create({ name: name.slice(0, 60), account_id: acc.id });
+  registerSale(order, label, name, 'Bot de atendimento').catch(() => null);
+
+  const embed = new EmbedBuilder().setColor(GREEN).setTitle('💬 Seu bot de atendimento está pronto!')
+    .setDescription([
+      `Válido até **${dateBR(expires)}** (${days} dias).`,
+      '',
+      `**Painel:** ${login}`,
+      `**Usuário:** \`${username}\``,
+      `**Senha:** ||\`${password}\`||`,
+      '',
+      '**Como começar:**',
+      '1. Entre no painel e abra **Bots de atendimento**.',
+      '2. Em **IA**, escreva tudo sobre o seu negócio (preços, horário, entrega, pagamento).',
+      '3. Em **Canais**, copie o código para o seu site ou o link do chat para a bio do Instagram.',
+      '',
+      `Teste agora: ${bot.chat_url}`,
+      '-# Guarde a senha. Ninguém da equipe pede a sua senha.',
+    ].join('\n'));
+  const sent = await dm(guild.client, order.user_id, { embeds: [embed] });
+  if (channel?.isTextBased()) {
+    await channel.send({
+      content: `<@${order.user_id}>`, allowedMentions: { users: [order.user_id] },
+      ...say(sent ? '💬 **Bot de atendimento entregue!** Mandei o login e a senha na sua DM.' : `💬 **Bot de atendimento entregue!** Sua DM está fechada, então aqui vão os dados (só você e a equipe veem este canal).`),
+    }).catch(() => null);
+    if (!sent) await channel.send({ embeds: [embed] }).catch(() => null);
+  }
+  notify().push({ kind: 'sale', title: `Bot de atendimento vendido: ${order.user_tag || 'cliente'}`, body: `Conta ${username} criada, válida até ${dateBR(expires)}.`, link: `/dashboard/chatbots/${bot.id}`, dedupe: `cbsale:${order.id}` });
+  logger.info(`Pedido #${order.id}: bot de atendimento #${bot.id} entregue para ${order.user_tag} (conta ${username}).`);
+  return true;
+}
+
 async function onPaid(guild, order, product, channel) {
+  if (isChatbotPlan(product)) return onPaidChatbot(guild, order, product, channel);
   const plan = planOf(product);
   if (!plan) { logger.info(`Pedido #${order.id}: "${order.product}" não é plano de bot (o nome não tem Basic, Pro, Premium ou Exclusive).`); return false; }
   const can = await eligible(guild);
@@ -303,15 +385,15 @@ async function createAccount(row) {
 }
 
 /** Lança a venda na Central DRN (cliente + venda paga). */
-async function registerSale(order, label, botName) {
+async function registerSale(order, label, botName, projectName = 'Bot DRN') {
   const biz = require('../services/business');
   const d = get();
   let client = d.prepare('SELECT * FROM biz_clients WHERE discord = ? ORDER BY id DESC LIMIT 1').get(order.user_id);
   if (!client) client = biz.create('clients', { name: (order.user_tag || 'Cliente').slice(0, 80), discord: order.user_id, email: order.payer_email || '', notes: 'Criado pela loja automaticamente.' });
-  let project = d.prepare("SELECT * FROM biz_projects WHERE name = 'Bot DRN' LIMIT 1").get();
-  if (!project) project = biz.create('projects', { name: 'Bot DRN', kind: 'bot' });
+  let project = d.prepare('SELECT * FROM biz_projects WHERE name = ? LIMIT 1').get(projectName);
+  if (!project) project = biz.create('projects', { name: projectName, kind: 'bot' });
   const deal = biz.create('deals', {
-    title: `Bot DRN ${label}${botName ? ` • ${botName}` : ''} (pedido #${order.id})`.slice(0, 100),
+    title: `${projectName === 'Bot DRN' ? `Bot DRN ${label}` : label}${botName ? ` • ${botName}` : ''} (pedido #${order.id})`.slice(0, 100),
     client_id: client.id, project_id: project.id, total: Number(order.total) || 0, status: 'entregue',
     notes: `Venda automática pela loja. Produto: ${order.quantity}x ${order.product}.`,
   });
@@ -501,4 +583,4 @@ async function adminAction(id, action, body = {}) {
   throw new Error('Ação inválida.');
 }
 
-module.exports = { listAll, adminAction, planOf, onPaid, onGuildJoin, handleForm, handleSubmit, handleHere, handleHereSubmit, sweep, registerSale, _db: db };
+module.exports = { listAll, adminAction, planOf, isChatbotPlan, onPaid, onGuildJoin, handleForm, handleSubmit, handleHere, handleHereSubmit, sweep, registerSale, _db: db };

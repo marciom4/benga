@@ -154,8 +154,8 @@ export async function render(root, ctx) {
         <div class="field"><label>Cargos entregues ao pagar</label><div id="p-roles"></div></div>
         <div class="field full"><label>Descrição (aparece no menu)</label><input class="input" id="p-desc" maxlength="100" value="${p.description || ''}" placeholder="Ex.: 30 dias de VIP"></div>
         <div class="field"><label>Entrega de bot DRN</label><select class="input" id="p-botplan">
-          ${[['', 'Automático (pelo nome do produto)'], ['none', 'Não entrega bot'], ['basic', 'Plano Basic'], ['pro', 'Plano Pro'], ['premium', 'Plano Premium'], ['exclusive', 'Plano Exclusive']].map(([v, l]) => html`<option value="${v}" ${(p.botPlan || '') === v ? 'selected' : ''}>${l}</option>`)}
-        </select><span class="help">Automático: se o nome tiver Basic, Pro, Premium ou Exclusive, o bot é entregue sozinho depois do pagamento (só no servidor do dono do bot).</span></div>
+          ${[['', 'Automático (pelo nome do produto)'], ['none', 'Não entrega bot'], ['basic', 'Plano Basic'], ['pro', 'Plano Pro'], ['premium', 'Plano Premium'], ['exclusive', 'Plano Exclusive'], ['chatbot', 'Bot de atendimento (site, WhatsApp, Instagram)']].map(([v, l]) => html`<option value="${v}" ${(p.botPlan || '') === v ? 'selected' : ''}>${l}</option>`)}
+        </select><span class="help">Automático: se o nome tiver Basic, Pro, Premium ou Exclusive (bot DRN) ou "atendimento" (bot de atendimento), o bot é entregue sozinho depois do pagamento (só no servidor do dono do bot).</span></div>
         <div class="field"><label>Dias de validade do bot</label><input class="input" id="p-botdays" type="number" min="1" max="3650" value="${p.botDays || 30}"><span class="help">Comprar de novo soma mais dias.</span></div>
         <div class="field full"><label>Mensagem de entrega (enviada na DM ao confirmar o pagamento)</label><textarea class="input" id="p-delivery" rows="4" maxlength="1800" placeholder="Ex.: Obrigado, {user}! Seu {product} foi ativado.">${p.delivery || ''}</textarea><span class="help">Use {user}, {product}, {quantity} e {order}. Pode colocar link de download, chave, instruções...</span></div>
       </div>${toggleRow('p-enabled', p.enabled !== false, 'À venda', 'Desligado, o produto some do menu da loja.')}`,
@@ -184,7 +184,7 @@ export async function render(root, ctx) {
     let products = (s.products || []).map((p) => ({ ...p }));
     body.innerHTML = String(html`<div id="problems"></div>
       <div class="card"><div class="card-head"><div><h3>Produtos</h3><p class="muted small">Até 25 produtos. Cada um pode entregar cargos e uma mensagem na DM quando o pagamento é confirmado.</p></div>
-        <button class="btn btn-primary" id="addP">${ic('plus')} Produto</button></div><div class="card-body" id="products"></div></div>
+        <div class="btn-group"><button class="btn btn-ghost" id="addCb" title="Cria o produto já pronto para vender bots de atendimento">${ic('message')} Plano de atendimento</button><button class="btn btn-primary" id="addP">${ic('plus')} Produto</button></div></div><div class="card-body" id="products"></div></div>
       <div class="card"><div class="card-head"><div><h3>Pix automático (Mercado Pago)</h3><p class="muted small">O bot gera o QR Code com o valor certo e confirma o pagamento sozinho, sem ninguém conferir comprovante.</p></div>
         <span class="badge ${pix.configured ? 'success' : ''}">${pix.configured ? 'Conectado' : 'Não conectado'}</span></div><div class="card-body">
         ${toggleRow('pixAuto', !!s.pixAuto, 'Usar Pix automático', 'Ligado, cada pedido recebe um Pix do Mercado Pago. Se der algum problema, o cliente ainda pode mandar comprovante.')}
@@ -250,6 +250,14 @@ export async function render(root, ctx) {
     $('#addP', body).addEventListener('click', () => {
       if (products.length >= 25) return notify.warning('Máximo de 25 produtos.');
       productDialog({ enabled: true, maxQuantity: 1, stock: null, price: 0 }, (np) => { products.push(np); draw(); });
+    });
+    $('#addCb', body).addEventListener('click', () => {
+      if (products.length >= 25) return notify.warning('Máximo de 25 produtos.');
+      productDialog({
+        enabled: true, maxQuantity: 12, stock: null, price: 49.9, emoji: '💬', botPlan: 'chatbot', botDays: 30,
+        name: 'Bot de atendimento (mensal)',
+        description: 'Chat que responde sozinho no site, WhatsApp e Instagram',
+      }, (np) => { products.push(np); draw(); notify.success('Produto criado. Clique em Salvar no fim da página.'); });
     });
     draw();
 
