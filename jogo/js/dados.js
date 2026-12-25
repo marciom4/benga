@@ -1,0 +1,67 @@
+// Tudo que é balanceamento fica aqui: armas, agentes, robôs e rodadas.
+export const ARMAS = {
+  pardal: { nome: 'Pardal', tipo: 'Pistola', preco: 0, dano: 30, cabeca: 2.2, cad: 0.17, pente: 12, reserva: Infinity, recarga: 1.2, disp: 0.011, mira: 0.003, coice: 0.018, zoom: 1.25, auto: false, vel: 1.05, alt: 0.088 },
+  vespa: { nome: 'Vespa', tipo: 'Submetralhadora', preco: 1100, dano: 19, cabeca: 1.8, cad: 0.07, pente: 32, reserva: 192, recarga: 1.7, disp: 0.024, mira: 0.012, coice: 0.0085, zoom: 1.3, auto: true, vel: 1.03, alt: 0.14 },
+  jiboia: { nome: 'Jiboia', tipo: 'Escopeta', preco: 1400, dano: 15, balins: 10, cabeca: 1.6, cad: 0.78, pente: 7, reserva: 42, recarga: 2.1, disp: 0.055, mira: 0.038, coice: 0.05, zoom: 1.2, auto: true, vel: 1, alt: 0.092, queda: 14 },
+  carcara: { nome: 'Carcará', tipo: 'Fuzil', preco: 2600, dano: 36, cabeca: 2.4, cad: 0.102, pente: 30, reserva: 150, recarga: 2, disp: 0.017, mira: 0.003, coice: 0.0125, zoom: 1.5, auto: true, vel: 0.98, alt: 0.162 },
+  gaviao: { nome: 'Gavião', tipo: 'Precisão', preco: 3400, dano: 170, cabeca: 2.5, cad: 1.25, pente: 5, reserva: 30, recarga: 2.6, disp: 0.06, mira: 0.0002, coice: 0.06, zoom: 4.2, auto: false, vel: 0.93, alt: 0.125, luneta: true, perfura: true },
+  onca: { nome: 'Onça', tipo: 'Metralhadora', preco: 4200, dano: 34, cabeca: 1.9, cad: 0.078, pente: 90, reserva: 270, recarga: 3.6, disp: 0.03, mira: 0.011, coice: 0.0115, zoom: 1.35, auto: true, vel: 0.86, alt: 0.16 },
+};
+export const ORDEM_ARMAS = ['pardal', 'vespa', 'jiboia', 'carcara', 'gaviao', 'onca'];
+
+export const AGENTES = {
+  brisa: {
+    id: 'brisa', nome: 'Brisa', papel: 'Duelista', corHex: 0x37e0c8, css: '#37e0c8', frase: 'Entra rápido, sai antes do eco.', passiva: ['Pé leve', 'Corre 10% mais rápido e pula duas vezes.'], fase: 0,
+    pele: 0xb9805a, cabelo: 0x2d2320, roupa: 0xf4ead6, manga: 0x1f8c86, calca: 0x2f4858, bota: 0xf0603f, luva: 0x274049, metal: 0xd9dde0, detalhe: 0x37c9b6, forma: { largo: 0.93, altura: 0.98, olho: 0x2d5b46, bracoNu: true },
+    poderes: { q: { nome: 'Arrancada', desc: 'Dispara na direção em que você anda.', cd: 6 }, e: { nome: 'Rajada', desc: 'Empurra e fere quem está à frente. Mire no chão para se lançar para cima.', cd: 11 }, x: { nome: 'Vendaval', desc: 'Um tornado avança, suga e tritura os rivais.' } },
+  },
+  brasa: {
+    id: 'brasa', nome: 'Brasa', papel: 'Incendiário', corHex: 0xff7a2a, css: '#ff8a3c', frase: 'Se está frio, é porque ainda não cheguei.', passiva: ['Combustão', 'Cada abate devolve 12 de vida.'], fase: 1.7,
+    pele: 0x70452f, cabelo: 0x1d1514, roupa: 0xa8322a, manga: 0x7c231f, calca: 0x2e2a30, bota: 0x4a3128, luva: 0x2a2224, metal: 0xd99a45, detalhe: 0xf2b23e, forma: { largo: 1.05, altura: 1.02, olho: 0x5a2c12 },
+    poderes: { q: { nome: 'Coquetel', desc: 'Granada que deixa uma poça de fogo.', cd: 11 }, e: { nome: 'Muralha', desc: 'Parede de chamas que queima e barra disparos.', cd: 18 }, x: { nome: 'Meteoro', desc: 'Um meteoro cai exatamente onde você mira.' } },
+  },
+  jaci: {
+    id: 'jaci', nome: 'Jaci', papel: 'Sentinela', corHex: 0x5aa8ff, css: '#7dbcff', frase: 'A maré sempre volta. Eu também.', passiva: ['Lua cheia', 'Recupera vida devagar depois de 4 s sem levar dano.'], fase: 3.1,
+    pele: 0x96603f, cabelo: 0x15151d, roupa: 0xe9edf2, manga: 0x2e5f9e, calca: 0x24385c, bota: 0xd8c9ae, luva: 0x2a4470, metal: 0xe3c67c, detalhe: 0x3568b0, forma: { largo: 0.95, altura: 1, olho: 0x2a1c16, bracoNu: true },
+    poderes: { q: { nome: 'Maré mansa', desc: 'Cura 60 de vida e dá 25 de escudo.', cd: 16 }, e: { nome: 'Domo', desc: 'Bolha d’água que bloqueia os disparos inimigos.', cd: 18 }, x: { nome: 'Ressaca', desc: 'Uma onda gigante varre tudo à sua frente.' } },
+  },
+  trovao: {
+    id: 'trovao', nome: 'Trovão', papel: 'Iniciador', corHex: 0xffd83a, css: '#ffdc4f', frase: 'Conte até três depois do clarão.', passiva: ['Mão firme', 'Recarrega 30% mais rápido.'], fase: 4.6,
+    pele: 0xd9a27c, cabelo: 0x6b3a22, roupa: 0x3b4a5e, manga: 0x2d3a4b, calca: 0x4b4238, bota: 0x2b2622, luva: 0x33383f, metal: 0xc9a04c, detalhe: 0xffd83a, forma: { largo: 1.16, altura: 1.05, olho: 0x33506b },
+    poderes: { q: { nome: 'Varredura', desc: 'Pulso que revela os robôs através das paredes e os deixa lentos.', cd: 13 }, e: { nome: 'Corrente', desc: 'Raio que salta entre até 5 robôs e os paralisa.', cd: 10 }, x: { nome: 'Sobrecarga', desc: 'Por 9 s: munição infinita, cadência maior e tiros que soltam faíscas.' } },
+  },
+  nevoa: {
+    id: 'nevoa', nome: 'Névoa', papel: 'Controladora', corHex: 0xb08cff, css: '#bfa2ff', frase: 'Você só vê o que eu deixo.', passiva: ['Passo mudo', 'Robôs e rivais demoram mais para reagir a ela.'], fase: 2.4,
+    pele: 0xe3b795, cabelo: 0xe9e4f2, roupa: 0x3a3154, manga: 0x4d4070, calca: 0x292438, bota: 0x1f1c2b, luva: 0x6d5a9c, metal: 0xc9c3dc, detalhe: 0x7a5fc0, forma: { largo: 0.94, altura: 1.01, olho: 0x5a3f8c },
+    poderes: { q: { nome: 'Cortina', desc: 'Esfera de fumaça onde você mira. Ninguém enxerga através dela.', cd: 15 }, e: { nome: 'Passo sombrio', desc: 'Teleporta até 14 m na direção da mira.', cd: 12 }, x: { nome: 'Noite', desc: 'Escurece o mapa: todos os rivais ficam cegos e marcados por 6 s.' } },
+  },
+  lince: {
+    id: 'lince', nome: 'Lince', papel: 'Rastreador', corHex: 0x9be04a, css: '#a9e85c', frase: 'Já te vi. Pode continuar se escondendo.', passiva: ['Caçador', 'Rivais feridos aparecem marcados por 2 s.'], fase: 5.4,
+    pele: 0x86573a, cabelo: 0x2a1b14, roupa: 0x5e7a3a, manga: 0x4a6130, calca: 0x6b5a3e, bota: 0x3b2c22, luva: 0x3b3a30, metal: 0xb8a878, detalhe: 0xe08a3a, forma: { largo: 1.03, altura: 1.03, olho: 0x3f6a22, bracoNu: true },
+    poderes: { q: { nome: 'Clarão', desc: 'Granada de luz que cega quem estiver olhando.', cd: 12 }, e: { nome: 'Torreta', desc: 'Planta uma torreta que atira sozinha por 14 s.', cd: 22 }, x: { nome: 'Olho do Lince', desc: 'Por 8 s você vê todos os rivais e seus tiros atravessam paredes.' } },
+  },
+};
+
+export const TIPOS = {
+  soldado: { nome: 'Soldado', vida: 100, vel: 3.1, dano: 8, dist: [7, 17], rajada: 4, cad: 0.15, pausa: [1.1, 2], disp: 0.045, bala: 40, valor: 200, r: 0.38, h: 1.85, cab: 1.8, rc: 0.2 },
+  corredor: { nome: 'Corredor', vida: 70, vel: 6, dano: 20, corpo: true, valor: 150, r: 0.34, h: 1.65, cab: 1.62, rc: 0.19 },
+  drone: { nome: 'Drone', vida: 60, vel: 5, dano: 6, dist: [6, 13], rajada: 3, cad: 0.12, pausa: [1, 1.9], disp: 0.05, bala: 42, valor: 180, r: 0.45, h: 0.6, voa: true, cab: 0.3, rc: 0.16 },
+  atirador: { nome: 'Atirador', vida: 85, vel: 2.8, dano: 42, dist: [18, 44], laser: 1.35, pausa: [1.8, 2.8], disp: 0.004, bala: 110, valor: 300, r: 0.36, h: 1.95, cab: 1.91, rc: 0.21 },
+  pesado: { nome: 'Pesado', vida: 420, vel: 1.9, dano: 7, dist: [5, 15], rajada: 22, cad: 0.085, pausa: [1.7, 2.4], disp: 0.075, bala: 38, valor: 450, r: 0.48, h: 2.4, cab: 2.38, rc: 0.25 },
+  colosso: { nome: 'Colosso', vida: 5200, vel: 2.1, dano: 9, dist: [8, 20], rajada: 26, cad: 0.08, pausa: [1.6, 2.4], disp: 0.06, bala: 40, valor: 3000, r: 0.85, h: 4.2, cab: 4.15, rc: 0.42, chefe: true },
+};
+export const RODADAS = [
+  { soldado: 5 }, { soldado: 5, corredor: 4 }, { soldado: 6, drone: 5 }, { soldado: 6, corredor: 5, atirador: 2 },
+  { soldado: 7, drone: 4, pesado: 2 }, { soldado: 6, corredor: 8, atirador: 3, drone: 3 }, { soldado: 8, pesado: 4, atirador: 3, drone: 5 }, { colosso: 1, soldado: 7, corredor: 6, drone: 4 },
+];
+export const DIFIC = { facil: { nome: 'Fácil', dano: 0.55, vida: 0.85 }, normal: { nome: 'Normal', dano: 1, vida: 1 }, dificil: { nome: 'Difícil', dano: 1.45, vida: 1.25 } };
+
+// ---- partida 5v5 ----
+export const REGRAS = { vencer: 5, metade: 4, compra: 22, rodada: 100, explode: 40, plantar: 3.2, desarmar: 5.5, inicio: 800, vitoria: 3000, derrota: 2000, abate: 200, planta: 300, teto: 9000 };
+export const IA = { facil: { reacao: 0.62, disp: 0.062, dano: 0.5 }, normal: { reacao: 0.38, disp: 0.042, dano: 0.75 }, dificil: { reacao: 0.22, disp: 0.028, dano: 1 } };
+export const APELIDOS = ['Tainá', 'Caju', 'Zeca', 'Pipoca', 'Iara', 'Cuscuz', 'Bento', 'Maresia', 'Dendê', 'Jurema', 'Tuca', 'Sagui', 'Farofa', 'Lampião', 'Nina', 'Mangue', 'Bituca', 'Açaí'];
+export const SKINS = {
+  padrao: { nome: 'Padrão', nivel: 1 }, azulejo: { nome: 'Azulejo', nivel: 2, c: [0xf2f3ee, 0x2a5aa8, 0x16305e, 0xd9a24a], luz: 0x7dbcff }, poente: { nome: 'Pôr do sol', nivel: 3, c: [0xf0603f, 0xf2a03d, 0x4a2038, 0xffd166], luz: 0xffa03a },
+  bandeirinha: { nome: 'Bandeirinha', nivel: 5, c: [0xf5b82e, 0x2a9d8f, 0x7a2a5c, 0xe8453c], luz: 0xff5fa0 }, ouro: { nome: 'Barroca', nivel: 8, c: [0xe2ab3c, 0xf6e4b8, 0x5a3416, 0xfff0c0], luz: 0xffe9a0 },
+};
+export const PATENTES = [['Areia', 0], ['Concha', 100], ['Coral', 220], ['Pérola', 360], ['Farol', 520], ['Maré Alta', 720]];

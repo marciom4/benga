@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Maré Alta</title>
+<meta name="claude:search" content="Maré Alta, jogo de tiro em primeira pessoa (FPS) em 3D no navegador, no estilo hero shooter. Tem lobby, seis agentes com poderes, seleção de time, partidas 5v5 contra bots com plantar e desarmar, sobrevivência contra robôs e treino, numa vila colonial à beira-mar. Visual de fim de tarde com casario colorido, mar e bandeirinhas; funciona com teclado e mouse ou toque.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="tela"></canvas>
+
+<div id="carrega"><h1>Maré Alta</h1><p id="carregaT">Baixando o motor 3D…</p></div>
+
+<main id="menu" data-v="jogar" hidden>
+  <header><h1>Maré Alta</h1>
+    <nav id="abas" aria-label="Lobby"><button data-v="jogar">Jogar</button><button data-v="agentes">Agentes</button><button data-v="arsenal">Arsenal</button><button data-v="carreira">Carreira</button></nav>
+    <div id="chip"><b id="chipNome"></b><span>nível <b id="chipNv"></b></span></div><button class="abreOp sec">Opções</button></header>
+  <div id="palco">
+    <section id="modos" class="so-jogar" role="radiogroup" aria-label="Modo de jogo"></section>
+    <section id="lateral" class="so-jogar"><h2>Missões de hoje</h2><ul id="missoes"></ul></section>
+    <section id="ficha" class="so-ficha"><h2 id="agNome"></h2><p id="agPapel"></p><p id="agFrase"></p><ul id="agPod"></ul></section>
+    <section id="equipe" class="so-selecao"><h2>Seu time</h2><ul id="time"></ul></section>
+    <section id="arsenal" class="so-arsenal"><div id="arsLista"></div><div id="arsMeio"><canvas id="arsFoto" width="960" height="400"></canvas><h2 id="arsNome"></h2><p id="arsInfo"></p><div id="skins"></div></div></section>
+    <section id="carreira" class="so-carreira"></section>
+  </div>
+  <footer>
+    <div class="so-jogar quem"><label>Seu nome<input id="nome" maxlength="14" autocomplete="off"></label><div><b id="lobAg"></b><small id="lobPapel"></small></div><button id="trocarAg" class="sec">Trocar agente</button></div>
+    <div id="lista" class="so-ficha" role="group" aria-label="Escolha o agente"></div>
+    <div class="ir so-jogar"><fieldset id="dific" aria-label="Dificuldade dos bots"></fieldset><button id="continuar" class="sec" hidden></button><button id="jogar">Jogar</button></div>
+    <div class="ir so-selecao"><button id="desistir" class="sec">Sair</button><b id="selT">25</b><button id="confirmar">Confirmar</button></div>
+  </footer>
+</main>
+
+<section id="vs" hidden></section>
+
+<div id="hud" hidden>
+  <div id="dor"></div>
+  <div id="luneta" hidden></div>
+  <div id="numeros"></div>
+  <div id="mira"><i></i><i></i><i></i><i></i><b></b></div><div id="acerto"><i></i><i></i><i></i><i></i></div>
+  <div id="setas"></div>
+  <div id="recarga" hidden><i></i></div>
+  <div id="topo"><strong id="rodada"></strong><span id="relogio"></span></div>
+  <div id="marcos"></div>
+  <div id="placar" hidden><div id="pNos"></div><b id="sNos">0</b><div class="meio"><strong id="tempo"></strong><span id="fase"></span></div><b id="sEles">0</b><div id="pEles"></div></div>
+  <div id="acao" hidden><span id="acaoT"></span><i><b id="acaoB"></b></i></div>
+  <div id="selo"></div>
+  <div id="chefe" hidden><span>Colosso</span><div><i id="chefeB"></i></div></div>
+  <div id="canto"><canvas id="mapa" width="200" height="200"></canvas><span id="creditos"></span></div>
+  <div id="feed"></div>
+  <div id="anuncio" role="status"></div><div id="grito"></div><div id="avisos" role="status"></div>
+  <div id="saude"><b id="vidaN"></b><em id="escudoN"></em><div class="bar"><i id="vida"></i></div><div class="bar fina"><i id="escudo"></i></div></div>
+  <div id="poderes"></div>
+  <div id="arma"><span id="armaNome"></span><div><b id="pente"></b><em id="reserva"></em></div></div>
+  <div id="toques">
+    <div id="analogico"><i></i></div>
+    <button id="tFogo">Fogo</button><button id="tUsar" hidden>Usar</button><button id="tMira">Mira</button><button id="tPulo">Pular</button><button id="tRec">Recarga</button><button id="tTroca">Trocar</button><button id="tLoja">Loja</button><button id="tPausa">Pausa</button>
+  </div>
+</div>
+
+<section id="loja" hidden aria-label="Loja de armas">
+  <header><h2>Arsenal</h2><b id="lojaCred"></b></header>
+  <div id="grade"></div>
+  <footer><button id="colete" class="sec"><kbd>7</kbd><strong></strong></button><button id="andar" class="sec">Andar pela vila <kbd>B</kbd></button><button id="pronto">Começar rodada <kbd>G</kbd></button></footer>
+</section>
+
+<section id="pausa" class="painel" hidden><h2>Pausa</h2>
+  <dl id="teclas"><dt>W A S D</dt><dd>andar</dd><dt>Mouse</dt><dd>olhar, atirar e mirar (botão direito)</dd><dt>Q, E</dt><dd>poderes</dd><dt>X</dt><dd>suprema</dd><dt>R</dt><dd>recarregar</dd><dt>1, 2 ou roda</dt><dd>trocar de arma</dd><dt>Shift</dt><dd>correr</dd><dt>C</dt><dd>agachar</dd><dt>Espaço</dt><dd>pular</dd><dt>B</dt><dd>arsenal na fase de compra</dd><dt>F</dt><dd>plantar ou desarmar (segure)</dd><dt>Tab</dt><dd>placar</dd></dl>
+  <button id="retomar">Voltar ao jogo</button><button class="abreOp sec">Opções</button><button id="sair" class="sec">Sair para o menu</button></section>
+
+<div id="tabela" class="tabs" hidden></div>
+<section id="fim" class="painel" hidden><h2 id="fimT"></h2><p id="fimS"></p><dl id="fimN"></dl><button id="fimGo"></button><button id="fimSair" class="sec">Voltar ao lobby</button></section>
+
+<dialog id="opcoes"><h2>Opções</h2>
+  <label>Sensibilidade<input id="opSens" type="range" min=".2" max="3" step=".05"></label>
+  <label>Volume<input id="opVol" type="range" min="0" max="1" step=".05"></label>
+  <label>Gráficos<select id="opQual"><option value="auto">Automático</option><option value="baixa">Leve</option><option value="media">Médio</option><option value="alta">Alto</option></select></label>
+  <label class="chk"><input id="opAuto" type="checkbox">Tiro automático no celular</label>
+  <button id="opFechar">Pronto</button></dialog>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>
