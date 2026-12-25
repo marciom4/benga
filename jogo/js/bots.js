@@ -39,10 +39,10 @@ function procurar(e) {
   } return m;
 }
 function atirar(e, alvo) {
-  const w = ARMAS[e.arma], I = IA[G.dificuldade], k = e.time ? 1 : 0.86, esc = e.arma === 'jiboia' ? 5 : 1; const lado = 0.1, s = Math.sin(e.yaw), c = Math.cos(e.yaw);
+  const w = ARMAS[e.arma], I = IA[G.dificuldade], k = e.time ? 1 : 0.8, esc = e.arma === 'jiboia' ? 5 : 1; const lado = 0.1, s = Math.sin(e.yaw), c = Math.cos(e.yaw);
   olho.set(e.pos.x + c * lado - s * 0.7, e.pos.y + e.h * 0.73, e.pos.z - s * lado - c * 0.7); al.set(alvo.pos.x, alvo.pos.y + alvo.h * (Math.random() < 0.16 ? 0.93 : 0.62), alvo.pos.z); const dist = al.distanceTo(olho), mov = Math.hypot(alvo.vel.x, alvo.vel.z);
   const err = (I.disp * (e.arma === 'gaviao' ? 0.35 : e.arma === 'jiboia' ? 1.5 : 1) * (1 + mov * 0.07) * (1 + Math.hypot(e.vx, e.vz) * 0.1)) * k;
-  for (let i = 0; i < esc; i++) { d3.copy(al).sub(olho).normalize(); d3.x += rnd(-err, err); d3.y += rnd(-err, err) * 0.6; d3.z += rnd(-err, err); d3.normalize(); G.projeteis.push({ pos: olho.clone(), dir: d3.clone(), vel: 130, dano: (w.dano * (esc > 1 ? 1.5 : 1) * (e.arma === 'gaviao' ? 0.6 : 1) * (dist > 30 ? 0.8 : 1)) * (e.time ? I.dano : 0.85), vida: 0.6, tam: 0.62, cor: TIMES[e.time].cor, origem: e.pos.clone(), time: e.time, dono: e, arma: e.arma }); }
+  for (let i = 0; i < esc; i++) { d3.copy(al).sub(olho).normalize(); d3.x += rnd(-err, err); d3.y += rnd(-err, err) * 0.6; d3.z += rnd(-err, err); d3.normalize(); G.projeteis.push({ pos: olho.clone(), dir: d3.clone(), vel: 130, dano: (w.dano * (esc > 1 ? 1.5 : 1) * (e.arma === 'gaviao' ? 0.6 : 1) * (dist > 30 ? 0.8 : 1)) * (e.time ? I.dano : 0.95), vida: 0.6, tam: 0.62, cor: TIMES[e.time].cor, origem: e.pos.clone(), time: e.time, dono: e, arma: e.arma }); }
   e.coice = 1; e.pente--; som(e.arma, olho, 0.55); fx.clarao(olho, 0xffa050, 7, 24, 7); fx.brasa(olho.x, olho.y, olho.z, 0, 0, 0, 0.05, 0.42, 0.15, 0xffb060, 4); G.barulho(e); e.visto = Math.max(e.visto, 1);
 }
 function usarPoder(e, alvo, dist) { // versão enxuta dos poderes: um uso por rodada
