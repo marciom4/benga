@@ -1,6 +1,6 @@
 // Bots do 5v5: enxergam, se movem por rotas, trocam tiros e cumprem o objetivo.
 import { G, V, clamp, suave, rnd, sorteio } from './estado.js';
-import { AGENTES, ARMAS, IA } from './dados.js';
+import { AGENTES, ARMAS, IA, SKINS, TRAJES, comTraje } from './dados.js';
 import { criarOperador, tombar } from './operador.js';
 import { moverCorpo, visao } from './fisica.js';
 import { cortina } from './poderes.js';
@@ -16,7 +16,8 @@ export function campo(x, z) { // campo de distâncias até um ponto, calculado u
 const BOT = { nome: 'Rival', vida: 100, vel: 5, r: 0.34, h: 1.78, cab: 1.75, rc: 0.17, valor: 200 };
 
 export function criarBot(slot, time, x, z, y) {
-  const a = AGENTES[slot.agente], alt = a.forma.altura, m = criarOperador(a, TIMES[time].cor), arma = slot.arma || 'pardal'; m.armar(arma);
+  slot.traje ??= Math.random() < 0.5 ? 'padrao' : sorteio(Object.keys(TRAJES)); slot.skin ??= Math.random() < 0.4 ? 'padrao' : sorteio(Object.keys(SKINS));
+  const a = comTraje(AGENTES[slot.agente], slot.traje), alt = a.forma.altura, m = criarOperador(a, TIMES[time].cor), arma = slot.arma || 'pardal'; m.armar(arma, SKINS[slot.skin]);
   const e = { bot: true, slot, time, d: { ...BOT, nome: slot.nome, h: 1.78 * alt, cab: 1.75 * alt }, ...m, pos: V(x, y, z), vel: V(), r: 0.34, h: 1.78 * alt, noChao: true, vida: 100, max: 100, esc: slot.colete || 0, yaw: time === G.atacante ? Math.PI : 0, nasce: 0, arma, pente: ARMAS[arma].pente, rec: 0, t: 0, tiros: 0, reacao: 0, alvo: null, tVe: rnd(0.2), lado: 1, tLado: 0, lento: 0, paralisa: 0, queima: 0, tQueima: 0, revela: 0, cego: 0, visto: 0, empurra: V(), passo: rnd(6), flash: 0, coice: 0, pitch: 0, poder: 1, preso: 0, rota: [], agacha: 0, varre: rnd(6), vx: 0, vz: 0, tOuve: 0 };
   e.raiz.position.copy(e.pos); G.cena.add(e.raiz); (time ? G.inimigos : G.aliados).push(e); slot.un = e; return e;
 }
@@ -54,7 +55,7 @@ function usarPoder(e, alvo, dist) { // versão enxuta dos poderes: um uso por ro
 }
 
 export function passoBot(e, dt) {
-  const I = IA[G.dificuldade], luta = G.fase === 'combate' && !e.parado; e.lento -= dt; e.paralisa -= dt * 2; e.revela -= dt; e.cego -= dt; e.visto -= dt; e.tOuve -= dt; e.t -= dt; e.flash = Math.max(0, e.flash - dt * 9); e.coice = Math.max(0, e.coice - dt * 10);
+  const I = IA[G.dificuldade], luta = G.fase === 'combate' && !e.parado && !(G.adm.gelo && e.time); e.lento -= dt; e.paralisa -= dt * 2; e.revela -= dt; e.cego -= dt; e.visto -= dt; e.tOuve -= dt; e.t -= dt; e.flash = Math.max(0, e.flash - dt * 9); e.coice = Math.max(0, e.coice - dt * 10);
   if (e.queima > 0) { e.queima -= dt * 1.5; if (Math.random() < dt * 20) fx.brasa(e.pos.x + rnd(-0.3, 0.3), e.pos.y + rnd(1.7), e.pos.z + rnd(-0.3, 0.3), 0, 2, 0, 0.45, 0.4, 0.05, 0xff7a2a, 2.4); }
   let mx = 0, mz = 0, vel = ARMAS[e.arma].vel * 5.1 * (e.lento > 0 ? 0.5 : 1), virar = e.yaw, pitch = 0, agacha = 0;
   if (e.rec > 0 && (e.rec -= dt) <= 0) e.pente = ARMAS[e.arma].pente;

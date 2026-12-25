@@ -1,7 +1,7 @@
 // Jogador: movimento, câmera, armas em primeira pessoa e poderes.
 import * as THREE from 'three';
 import { G, V, clamp, lerp, suave, rnd, efeito } from './estado.js';
-import { ARMAS, AGENTES, DIFIC, SKINS } from './dados.js';
+import { ARMAS, AGENTES, DIFIC, SKINS, comTraje } from './dados.js';
 import { criarArma } from './armas.js';
 import { criarBracos } from './operador.js';
 import { moverCorpo, raio } from './fisica.js';
@@ -9,7 +9,7 @@ import { raioInimigos, ferir, centro } from './inimigos.js';
 import { SOL } from './cenario.js';
 import { PODERES } from './poderes.js';
 import * as fx from './efeitos.js';
-import { som } from './audio.js';
+import { som, somSkin } from './audio.js';
 
 const vm = { cena: new THREE.Scene(), cam: new THREE.PerspectiveCamera(52, 1, 0.01, 10), raiz: new THREE.Group(), armas: {}, sol: new THREE.DirectionalLight(0xffe3c2, 4), amb: new THREE.HemisphereLight(0xaec4d8, 0x8a7a68, 0.75), luzTiro: new THREE.PointLight(0xffa050, 0, 3) };
 vm.cena.add(vm.cam, vm.sol, vm.sol.target, vm.amb); vm.cam.add(vm.raiz, vm.luzTiro); vm.sol.position.copy(SOL); vm.luzTiro.position.set(0.1, 0, -0.8);
@@ -32,7 +32,7 @@ export function criarJogador() {
   });
 
   J.vestir = () => { // monta armas e braços nas cores do agente
-    const ag = AGENTES[G.agente]; vm.raiz.clear(); vm.armas = {}; if (vm.bracos) vm.cam.remove(vm.bracos.g); vm.bracos = criarBracos(ag); vm.cam.add(vm.bracos.g);
+    const ag = comTraje(AGENTES[G.agente], G.trajes?.[G.agente]); vm.raiz.clear(); vm.armas = {}; if (vm.bracos) vm.cam.remove(vm.bracos.g); vm.bracos = criarBracos(ag); vm.cam.add(vm.bracos.g);
     for (const id in ARMAS) {
       const g = criarArma(id, ag.corHex, SKINS[G.skins?.[id]]); g.visible = false; g.traverse((o) => { o.castShadow = o.receiveShadow = false; }); vm.raiz.add(g); vm.armas[id] = g;
     }
@@ -41,10 +41,10 @@ export function criarJogador() {
   J.carga = (v) => { if (J.sobrecarga > 0) return; const a = J.ult; J.ult = Math.min(100, J.ult + v); if (a < 100 && J.ult >= 100) { som('pronto'); G.aviso?.(`${AGENTES[G.agente].poderes.x.nome} pronto`); } };
   J.reabastecer = (tudo) => { const a = ARMAS[J.arma], m = J.municao[J.arma]; if (tudo) { m.pente = a.pente; J.recarregando = 0; } };
   J.recarregar = () => { const a = ARMAS[J.arma], m = J.municao[J.arma]; if (J.recarregando > 0 || m.pente >= a.pente || m.reserva <= 0 || J.troca > 0) return; J.tRec = a.recarga * (G.agente === 'trovao' ? 0.7 : 1); J.recarregando = J.tRec; J.recSom = false; som('recarga1'); };
-  J.trocar = (id) => { if (!id || id === J.arma || !J.arsenal.includes(id)) return; J.arma = id; J.troca = 0.35; J.recarregando = 0; J.prox = Math.max(J.prox, 0.3); som('recarga1', null, 0.6); };
+  J.trocar = (id) => { if (!id || id === J.arma || !J.arsenal.includes(id)) return; J.arma = id; J.troca = 0.35; J.recarregando = 0; J.prox = Math.max(J.prox, 0.3); som('trocar'); };
   J.time = 0; J.mortos = 0;
   J.sofrer = (d, origem, por = null) => {
-    if (G.fase !== 'combate' || J.vida <= 0 || G.modo === 'treino') return; if (G.modo === 'sobrevivencia') d *= DIFIC[G.dificuldade].dano; const ab = Math.min(J.escudo, d * 0.66); J.escudo -= ab; J.vida -= d - ab; J.tDano = 0; G.dor = Math.min(1, (G.dor || 0) + d / 30); fx.tremer(0.2 + d * 0.012); som('dano'); G.indicarDano?.(origem);
+    if (G.adm.deus || G.fase !== 'combate' || J.vida <= 0 || G.modo === 'treino') return; if (G.modo === 'sobrevivencia') d *= DIFIC[G.dificuldade].dano; const ab = Math.min(J.escudo, d * 0.66); J.escudo -= ab; J.vida -= d - ab; J.tDano = 0; G.dor = Math.min(1, (G.dor || 0) + d / 30); fx.tremer(0.2 + d * 0.012); som('dano'); G.indicarDano?.(origem);
     if (J.vida <= 0) { J.vida = 0; G.aoMorrer?.(por); }
   };
   J.poder = (k) => {
@@ -56,9 +56,9 @@ export function criarJogador() {
   const dir = V(), o = V(), fim = V(), ini = V(), dd = V(), cima = V(), lado = V();
   function disparar() {
     const a = ARMAS[J.arma], m = J.municao[J.arma], c = G.camera, sob = J.sobrecarga > 0;
-    if (!sob) m.pente--; J.prox = a.cad / (sob ? 1.4 : 1); G.tiros++; som(J.arma); c.getWorldDirection(dir); c.getWorldPosition(o); lado.set(1, 0, 0).applyQuaternion(c.quaternion); cima.set(0, 1, 0).applyQuaternion(c.quaternion);
+    const sk = SKINS[G.skins?.[J.arma]]; if (!sob && !G.adm.bala) m.pente--; J.prox = a.cad / (sob ? 1.4 : 1); G.tiros++; som(J.arma); if (sk?.eco) somSkin(sk.eco); c.getWorldDirection(dir); c.getWorldPosition(o); lado.set(1, 0, 0).applyQuaternion(c.quaternion); cima.set(0, 1, 0).applyQuaternion(c.quaternion);
     const v = Math.hypot(J.vel.x, J.vel.z), esp = lerp(a.disp, a.mira, J.mira) * (1 + v * 0.09 * (1 - J.mira * 0.6)) * (J.noChao ? 1 : 1.9) * (J.h < 1.5 ? 0.75 : 1) + J.abertura * lerp(1, 0.45, J.mira);
-    ini.copy(o).addScaledVector(dir, 0.9).addScaledVector(lado, 0.2 * (1 - J.mira)).addScaledVector(cima, -0.13); const corT = sob ? 0xffe45a : 0xffc27a; let acertou = false, critico = false; const soma = new Map();
+    ini.copy(o).addScaledVector(dir, 0.9).addScaledVector(lado, 0.2 * (1 - J.mira)).addScaledVector(cima, -0.13); const corT = sob ? 0xffe45a : sk?.luz || 0xffc27a; let acertou = false, critico = false; const soma = new Map();
     for (let i = 0; i < (a.balins || 1); i++) {
       const an = rnd(6.283), q = Math.sqrt(Math.random()) * esp; dd.copy(dir).addScaledVector(lado, Math.cos(an) * q).addScaledVector(cima, Math.sin(an) * q).normalize();
       const h = raio(o, dd, 160), t = h ? h.t : 160, nx = h?.nx, ny = h?.ny, nz = h?.nz; let ate = t;
@@ -70,12 +70,13 @@ export function criarJogador() {
       fim.copy(o).addScaledVector(dd, ate); if (i < 6) fx.rastro(ini, fim, corT, a.luneta ? 0.05 : 0.018, a.luneta ? 0.35 : 0.07, 3); if (h && ate === t) fx.impacto(fim, nx, ny, nz);
     }
     for (const [e, s] of soma) {
-      ferir(e, s.d, { critico: s.c, p: s.p, dir: dir.clone(), arma: J.arma });
+      ferir(e, s.d * G.adm.dano, { critico: s.c, p: s.p, dir: dir.clone(), arma: J.arma });
+      if (e.morto && sk?.tipo) { const q = centro(e).clone(); fx.anel(e.pos, sk.luz, 2.2, 0.6); fx.esferaLuz(q, sk.luz, 1.1, 0.3, 1.6, 0.35); fx.faisca(q, sk.luz, 22, 6, 0.09, 0.7); } // abate com skin estampada
       if (sob) { const c0 = centro(e), v2 = G.inimigos.filter((x) => x !== e && centro(x).distanceTo(c0) < 8).slice(0, 2); for (const x of v2) { fx.raioEletrico(c0, centro(x), 0xffe45a, 0.14); ferir(x, s.d * 0.4, { mudo: false }); } }
     }
     if (acertou) { G.acertos++; som(critico ? 'critico' : 'acerto'); G.marcarAcerto?.(critico); }
     const k = a.coice * lerp(1, 0.72, J.mira); J.coice += k; J.coiceX += rnd(-0.45, 0.45) * k; J.abertura = Math.min(0.05, J.abertura + a.coice * 0.32); J.empurrao = Math.min(1.4, J.empurrao + (a.coice > 0.03 ? 1.2 : 0.55)); J.clarT = 0.045; G.barulho?.(J); fx.tremer(a.coice * 5);
-    fx.clarao(ini, 0xffa050, 22, 24, 11); clarao.rotation.z = rnd(6); clarao.scale.setScalar(rnd(0.7, 1.15) * (a.coice > 0.03 ? 1.6 : 1) * (J.mira > 0.7 ? 0.6 : 1)); vm.armas[J.arma].add(clarao); clarao.position.set(0, 0.052, vm.armas[J.arma].userData.boca - 0.04);
+    clarao.material.color.set(sk?.tipo ? sk.luz : 0xffe0b0).multiplyScalar(3.6); fx.clarao(ini, sk?.tipo ? sk.luz : 0xffa050, 22, 24, 11); clarao.rotation.z = rnd(6); clarao.scale.setScalar(rnd(0.7, 1.15) * (a.coice > 0.03 ? 1.6 : 1) * (J.mira > 0.7 ? 0.6 : 1)); vm.armas[J.arma].add(clarao); clarao.position.set(0, 0.052, vm.armas[J.arma].userData.boca - 0.04);
     if (J.arma === 'jiboia') setTimeout(() => (J.bombeia = 0.3), 360); if (m.pente <= 0) setTimeout(() => m.pente <= 0 && J.recarregar(), 260);
   }
 
@@ -87,10 +88,11 @@ export function criarJogador() {
     const s = Math.sin(J.yaw), c = Math.cos(J.yaw), l = Math.hypot(E.mx, E.mz), n = l > 1 ? 1 / l : 1; J.desejo.set((E.mx * c + E.mz * s) * n, 0, (-E.mx * s + E.mz * c) * n); if (!jogando) J.desejo.set(0, 0, 0);
     const correndo = E.corre && E.mz < -0.2 && !E.mira && !E.fogo && J.noChao; const alvoH = E.agacha ? 1.15 : 1.75;
     if (alvoH !== J.h) { if (alvoH > J.h) { o.set(J.pos.x, J.pos.y + 1.1, J.pos.z); const h = raio(o, V(0, 1, 0), 0.7); if (!h) J.h = alvoH; } else J.h = alvoH; }
-    let vel = 5.6 * a.vel * (ag === 'brisa' ? 1.1 : 1); if (correndo) vel *= 1.38; if (J.h < 1.5) vel *= 0.5; vel *= lerp(1, 0.62, J.mira);
+    let vel = 5.6 * a.vel * (ag === 'brisa' ? 1.1 : 1); if (correndo) vel *= 1.38; if (J.h < 1.5) vel *= 0.5; vel *= lerp(1, 0.62, J.mira) * G.adm.vel;
     const ac = J.noChao ? 13 : 3.2; J.vel.x = suave(J.vel.x, J.desejo.x * vel, ac, dt); J.vel.z = suave(J.vel.z, J.desejo.z * vel, ac, dt); if (J.impulso) { J.vel.x = J.impulso.x; J.vel.z = J.impulso.z; if ((J.impulso.t -= dt) <= 0) { J.impulso = null; J.vel.x *= 0.35; J.vel.z *= 0.35; } }
     if (J.noChao) J.pulos = 0; if (E.pulo && jogando) { if (J.noChao || (ag === 'brisa' && J.pulos < 1)) { if (!J.noChao) { J.pulos++; fx.anel(J.pos, 0x37e0c8, 1.2, 0.3); som('vento', null, 0.4); } J.vel.y = 7.2; J.noChao = false; som('pulo'); } } E.pulo = false;
-    J.vel.y -= 19 * dt; const y0 = J.pos.y, vy = J.vel.y, ar = !J.noChao; moverCorpo(J, dt); if (J.noChao && ar && vy < -6) { J.bal.y -= 0.05; som('passo', null, 1.6); } const dy = J.pos.y - y0; if (J.noChao && Math.abs(dy) > 0.1 && Math.abs(dy) < 0.6) J.degrau = (J.degrau || 0) - dy; J.degrau = suave(J.degrau || 0, 0, 14, dt);
+    const voa = G.adm.voar && jogando; if (voa) { J.vel.y = suave(J.vel.y, ((E.sobe ? 1 : 0) - (E.agacha ? 1 : 0)) * 6 * G.adm.vel, 12, dt); J.pos.addScaledVector(J.vel, dt * 1.4); J.pos.y = clamp(J.pos.y, 0, 40); J.pos.x = clamp(J.pos.x, -60, 60); J.pos.z = clamp(J.pos.z, -60, 60); J.noChao = false; }
+    else J.vel.y -= 19 * dt; const y0 = J.pos.y, vy = J.vel.y, ar = !J.noChao; if (!voa) moverCorpo(J, dt); if (J.noChao && ar && vy < -6) { J.bal.y -= 0.05; som('passo', null, 1.6); } const dy = J.pos.y - y0; if (J.noChao && Math.abs(dy) > 0.1 && Math.abs(dy) < 0.6) J.degrau = (J.degrau || 0) - dy; J.degrau = suave(J.degrau || 0, 0, 14, dt);
     const v = Math.hypot(J.vel.x, J.vel.z); if (J.noChao && v > 1) { const f0 = J.bal.fase; J.bal.fase += dt * v * 1.55; if (Math.floor(f0 / Math.PI) !== Math.floor(J.bal.fase / Math.PI) && J.h > 1.5) som('passo'); }
     // estado
     J.prox -= dt; J.troca = Math.max(0, J.troca - dt); J.sobrecarga = Math.max(0, J.sobrecarga - dt); J.atravessa = Math.max(0, (J.atravessa || 0) - dt); J.gesto = Math.max(0, (J.gesto || 0) - dt); J.tDano += dt; for (const k in J.cd) J.cd[k] = Math.max(0, J.cd[k] - dt); if (G.fase === 'combate') J.carga(dt * 0.55); if (ag === 'jaci' && J.tDano > 4 && jogando) J.vida = Math.min(J.max, J.vida + 5 * dt);

@@ -103,7 +103,7 @@ export function aoAbater(e, critico, info = {}) {
 }
 export function aoMorrer(p) { const s = p?.dono?.slot; eu().m++; if (s) { s.k++; s.creditos = Math.min(R.teto, s.creditos + R.abate); } largar(G.jogador); hud.feedMorte(s, eu(), p?.arma, false, false); Object.assign(G.jogador, { arsenal: ['pardal'], primaria: null, escudo: 0 }); som('derrota', null, 0.5); soltarTudo(); P.assistir = 1.3; hud.montarPlacar(P); }
 
-function fimRodada(venc, motivo) {
+export function fimRodada(venc, motivo) {
   if (G.fase !== 'combate') return; G.fase = 'intervalo'; P.t = 5; P.placar[venc]++; P.motivo = motivo; const g = venc === 0; for (const t of [0, 1]) for (const s of P.slots[t]) { s.creditos = Math.min(R.teto, s.creditos + (t === venc ? R.vitoria : R.derrota)); if (s.un && !s.un.morto) s.colete = Math.round(s.un.esc); } G.creditos = Math.min(R.teto, G.creditos + (g ? R.vitoria : R.derrota)); P.ator = null; som(g ? 'vitoria' : 'derrota'); hud.anunciar(g ? 'Rodada vencida' : 'Rodada perdida', motivo); hud.montarPlacar(P);
 }
 const camP = V(), camO = V(), dd = V(); let tVis = 0;

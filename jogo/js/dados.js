@@ -12,32 +12,32 @@ export const ORDEM_ARMAS = ['pardal', 'vespa', 'jiboia', 'carcara', 'gaviao', 'o
 export const AGENTES = {
   brisa: {
     id: 'brisa', uni: { placa: 0xcfd8d6, pano: 0x1f7f7a, escuro: 0x1c2a33 }, nome: 'Brisa', papel: 'Duelista', corHex: 0x37e0c8, css: '#37e0c8', frase: 'Entra rápido, sai antes do eco.', passiva: ['Pé leve', 'Corre 10% mais rápido e pula duas vezes.'], fase: 0,
-    pele: 0xb9805a, cabelo: 0x2d2320, roupa: 0xf4ead6, manga: 0x1f8c86, calca: 0x2f4858, bota: 0xf0603f, luva: 0x274049, metal: 0xd9dde0, detalhe: 0x37c9b6, forma: { largo: 0.93, altura: 0.98, olho: 0x2d5b46, bracoNu: true },
+    pele: 0xb9805a, cabelo: 0x2d2320, roupa: 0xf4ead6, manga: 0x1f8c86, calca: 0x2f4858, bota: 0xf0603f, luva: 0x274049, metal: 0xd9dde0, detalhe: 0x37c9b6, forma: { largo: 0.93, altura: 0.955, tronco: -0.07, braco: -0.1, perna: -0.05, olho: 0x2d5b46, bracoNu: true },
     poderes: { q: { nome: 'Arrancada', desc: 'Dispara na direção em que você anda.', cd: 6 }, e: { nome: 'Rajada', desc: 'Empurra e fere quem está à frente. Mire no chão para se lançar para cima.', cd: 11 }, x: { nome: 'Vendaval', desc: 'Um tornado avança, suga e tritura os rivais.' } },
   },
   brasa: {
     id: 'brasa', uni: { placa: 0xc2452e, pano: 0x4a2630, escuro: 0x231b22 }, nome: 'Brasa', papel: 'Incendiário', corHex: 0xff7a2a, css: '#ff8a3c', frase: 'Se está frio, é porque ainda não cheguei.', passiva: ['Combustão', 'Cada abate devolve 12 de vida.'], fase: 1.7,
-    pele: 0x70452f, cabelo: 0x1d1514, roupa: 0xa8322a, manga: 0x7c231f, calca: 0x2e2a30, bota: 0x4a3128, luva: 0x2a2224, metal: 0xd99a45, detalhe: 0xf2b23e, forma: { largo: 1.05, altura: 1.02, olho: 0x5a2c12 },
+    pele: 0x70452f, cabelo: 0x1d1514, roupa: 0xa8322a, manga: 0x7c231f, calca: 0x2e2a30, bota: 0x4a3128, luva: 0x2a2224, metal: 0xd99a45, detalhe: 0xf2b23e, forma: { largo: 1.05, altura: 1.03, tronco: 0.13, braco: 0.14, perna: 0.07, olho: 0x5a2c12 },
     poderes: { q: { nome: 'Coquetel', desc: 'Granada que deixa uma poça de fogo.', cd: 11 }, e: { nome: 'Muralha', desc: 'Parede de chamas que queima e barra disparos.', cd: 18 }, x: { nome: 'Meteoro', desc: 'Um meteoro cai exatamente onde você mira.' } },
   },
   jaci: {
     id: 'jaci', uni: { placa: 0x4f86c9, pano: 0xc9d4de, escuro: 0x1b2740 }, nome: 'Jaci', papel: 'Sentinela', corHex: 0x5aa8ff, css: '#7dbcff', frase: 'A maré sempre volta. Eu também.', passiva: ['Lua cheia', 'Recupera vida devagar depois de 4 s sem levar dano.'], fase: 3.1,
-    pele: 0x96603f, cabelo: 0x15151d, roupa: 0xe9edf2, manga: 0x2e5f9e, calca: 0x24385c, bota: 0xd8c9ae, luva: 0x2a4470, metal: 0xe3c67c, detalhe: 0x3568b0, forma: { largo: 0.95, altura: 1, olho: 0x2a1c16, bracoNu: true },
+    pele: 0x96603f, cabelo: 0x15151d, roupa: 0xe9edf2, manga: 0x2e5f9e, calca: 0x24385c, bota: 0xd8c9ae, luva: 0x2a4470, metal: 0xe3c67c, detalhe: 0x3568b0, forma: { largo: 0.95, altura: 0.985, tronco: -0.02, braco: -0.03, perna: 0, olho: 0x2a1c16, bracoNu: true },
     poderes: { q: { nome: 'Maré mansa', desc: 'Cura 60 de vida e dá 25 de escudo.', cd: 16 }, e: { nome: 'Domo', desc: 'Bolha d’água que bloqueia os disparos inimigos.', cd: 18 }, x: { nome: 'Ressaca', desc: 'Uma onda gigante varre tudo à sua frente.' } },
   },
   trovao: {
     id: 'trovao', uni: { placa: 0xd9a92e, pano: 0x2d3a52, escuro: 0x1b2230 }, nome: 'Trovão', papel: 'Iniciador', corHex: 0xffd83a, css: '#ffdc4f', frase: 'Conte até três depois do clarão.', passiva: ['Mão firme', 'Recarrega 30% mais rápido.'], fase: 4.6,
-    pele: 0xd9a27c, cabelo: 0x6b3a22, roupa: 0x3b4a5e, manga: 0x2d3a4b, calca: 0x4b4238, bota: 0x2b2622, luva: 0x33383f, metal: 0xc9a04c, detalhe: 0xffd83a, forma: { largo: 1.16, altura: 1.05, olho: 0x33506b },
+    pele: 0xd9a27c, cabelo: 0x6b3a22, roupa: 0x3b4a5e, manga: 0x2d3a4b, calca: 0x4b4238, bota: 0x2b2622, luva: 0x33383f, metal: 0xc9a04c, detalhe: 0xffd83a, forma: { largo: 1.16, altura: 1.065, tronco: 0.24, braco: 0.27, perna: 0.14, olho: 0x33506b },
     poderes: { q: { nome: 'Varredura', desc: 'Pulso que revela os inimigos através das paredes e os deixa lentos.', cd: 13 }, e: { nome: 'Corrente', desc: 'Raio que salta entre até 5 inimigos e os paralisa.', cd: 10 }, x: { nome: 'Sobrecarga', desc: 'Por 9 s: munição infinita, cadência maior e tiros que soltam faíscas.' } },
   },
   nevoa: {
     id: 'nevoa', uni: { placa: 0x6a4fa3, pano: 0x2a2144, escuro: 0x15121f }, nome: 'Névoa', papel: 'Controladora', corHex: 0xb08cff, css: '#bfa2ff', frase: 'Você só vê o que eu deixo.', passiva: ['Passo mudo', 'Invasores e rivais demoram mais para reagir a ela.'], fase: 2.4,
-    pele: 0xe3b795, cabelo: 0xe9e4f2, roupa: 0x3a3154, manga: 0x4d4070, calca: 0x292438, bota: 0x1f1c2b, luva: 0x6d5a9c, metal: 0xc9c3dc, detalhe: 0x7a5fc0, forma: { largo: 0.94, altura: 1.01, olho: 0x5a3f8c },
+    pele: 0xe3b795, cabelo: 0xe9e4f2, roupa: 0x3a3154, manga: 0x4d4070, calca: 0x292438, bota: 0x1f1c2b, luva: 0x6d5a9c, metal: 0xc9c3dc, detalhe: 0x7a5fc0, forma: { largo: 0.94, altura: 1.0, tronco: -0.1, braco: -0.12, perna: -0.09, olho: 0x5a3f8c },
     poderes: { q: { nome: 'Cortina', desc: 'Esfera de fumaça onde você mira. Ninguém enxerga através dela.', cd: 15 }, e: { nome: 'Passo sombrio', desc: 'Teleporta até 14 m na direção da mira.', cd: 12 }, x: { nome: 'Noite', desc: 'Escurece o mapa: todos os rivais ficam cegos e marcados por 6 s.' } },
   },
   lince: {
     id: 'lince', uni: { placa: 0x6f9a45, pano: 0xb39a6d, escuro: 0x2a2c24 }, nome: 'Lince', papel: 'Rastreador', corHex: 0x9be04a, css: '#a9e85c', frase: 'Já te vi. Pode continuar se escondendo.', passiva: ['Caçador', 'Rivais feridos aparecem marcados por 2 s.'], fase: 5.4,
-    pele: 0x86573a, cabelo: 0x2a1b14, roupa: 0x5e7a3a, manga: 0x4a6130, calca: 0x6b5a3e, bota: 0x3b2c22, luva: 0x3b3a30, metal: 0xb8a878, detalhe: 0xe08a3a, forma: { largo: 1.03, altura: 1.03, olho: 0x3f6a22, bracoNu: true },
+    pele: 0x86573a, cabelo: 0x2a1b14, roupa: 0x5e7a3a, manga: 0x4a6130, calca: 0x6b5a3e, bota: 0x3b2c22, luva: 0x3b3a30, metal: 0xb8a878, detalhe: 0xe08a3a, forma: { largo: 1.03, altura: 1.035, tronco: 0.03, braco: 0.05, perna: 0, olho: 0x3f6a22, bracoNu: true },
     poderes: { q: { nome: 'Clarão', desc: 'Granada de luz que cega quem estiver olhando.', cd: 12 }, e: { nome: 'Torreta', desc: 'Planta uma torreta que atira sozinha por 14 s.', cd: 22 }, x: { nome: 'Olho do Lince', desc: 'Por 8 s você vê todos os rivais e seus tiros atravessam paredes.' } },
   },
 };
@@ -60,8 +60,32 @@ export const DIFIC = { facil: { nome: 'Fácil', dano: 0.55, vida: 0.85 }, normal
 export const REGRAS = { vencer: 5, metade: 4, compra: 22, rodada: 100, explode: 40, plantar: 3.2, desarmar: 5.5, inicio: 800, vitoria: 3000, derrota: 2000, abate: 200, planta: 300, teto: 9000 };
 export const IA = { facil: { reacao: 0.62, disp: 0.062, dano: 0.5 }, normal: { reacao: 0.38, disp: 0.042, dano: 0.75 }, dificil: { reacao: 0.22, disp: 0.028, dano: 1 } };
 export const APELIDOS = ['Tainá', 'Caju', 'Zeca', 'Pipoca', 'Iara', 'Cuscuz', 'Bento', 'Maresia', 'Dendê', 'Jurema', 'Tuca', 'Sagui', 'Farofa', 'Lampião', 'Nina', 'Mangue', 'Bituca', 'Açaí'];
+// skins de arma. c: cores das peças lisas; tipo e "e": estampa animada e suas cores; luz: traçante e clarão; eco: camada extra no som do tiro
 export const SKINS = {
-  padrao: { nome: 'Padrão', nivel: 1 }, azulejo: { nome: 'Cobalto', nivel: 2, c: [0x2c4a6e, 0x23384f, 0x15191e, 0x9aa4ad], luz: 0x7dbcff }, poente: { nome: 'Deserto', nivel: 3, c: [0x9a8159, 0x7d6a4c, 0x2a2620, 0xb5a68a], luz: 0xffa03a },
-  bandeirinha: { nome: 'Rubra', nivel: 5, c: [0x7a1d1a, 0x26282b, 0x121314, 0x9a9ea2], luz: 0xff5fa0 }, ouro: { nome: 'Ouro velho', nivel: 8, c: [0xa9803a, 0x2a2622, 0x17140f, 0xd6b566], luz: 0xffe9a0 },
+  padrao: { nome: 'Padrão', nivel: 1 },
+  azulejo: { nome: 'Cobalto', nivel: 2, c: [0x2c4a6e, 0x23384f, 0x15191e, 0x9aa4ad], luz: 0x7dbcff },
+  poente: { nome: 'Deserto', nivel: 3, c: [0x9a8159, 0x7d6a4c, 0x2a2620, 0xb5a68a], luz: 0xffa03a },
+  selva: { nome: 'Mata fechada', nivel: 4, c: [0x4d5a38, 0x39432c, 0x1c2018, 0x8d9184], tipo: 'camuflagem', e: [0x55663a, 0x2c3822, 0x8d7f55], luz: 0xffc27a },
+  bandeirinha: { nome: 'Rubra', nivel: 5, c: [0x7a1d1a, 0x26282b, 0x121314, 0x9a9ea2], luz: 0xff5f6a },
+  pintada: { nome: 'Pintada', nivel: 6, c: [0xc98a34, 0x2a221a, 0x15120e, 0xd9b36a], tipo: 'pintada', e: [0xd9963a, 0x1c130c, 0x8a5418], luz: 0xffb03a },
+  calcadao: { nome: 'Calçadão', nivel: 7, c: [0xe8e6de, 0x24262a, 0x141517, 0xc9ccd0], tipo: 'calcadao', e: [0xe9e6dc, 0x17181b, 0], luz: 0xffffff },
+  ouro: { nome: 'Ouro velho', nivel: 8, c: [0xa9803a, 0x2a2622, 0x17140f, 0xd6b566], luz: 0xffe9a0 },
+  grafite: { nome: 'Grafite', nivel: 9, c: [0x2b2c33, 0x2b2c33, 0x141417, 0xd0d2d6], tipo: 'grafite', e: [0x2458c9, 0xe8408c, 0x1fc978], luz: 0xff6ad0 },
+  neon: { nome: 'Neon DRN', nivel: 10, c: [0x111814, 0x0c110e, 0x090b0a, 0x36e566], tipo: 'circuito', e: [0x101a14, 0x1c3324, 0x36e566], luz: 0x4dff80, eco: 'eletrico' },
+  chama: { nome: 'Queimada', nivel: 12, c: [0x2a1512, 0x1c1210, 0x100c0b, 0xe08a3a], tipo: 'chama', e: [0x1d1110, 0xc2301a, 0xffa22e], luz: 0xff7a2a, eco: 'fogo' },
+  magma: { nome: 'Magma', nivel: 14, c: [0x241c1c, 0x1a1516, 0x0d0b0b, 0x8a6a5c], tipo: 'magma', e: [0x1b1414, 0x3a2824, 0xff4a12], luz: 0xff5a1a, eco: 'fogo' },
+  aurora: { nome: 'Aurora', nivel: 16, c: [0xc9d6e8, 0x8fa2c4, 0x2a2f42, 0xf0f4ff], tipo: 'aurora', e: [0xdfe8ff, 0, 0], luz: 0x9ae0ff, eco: 'cristal' },
+  cosmo: { nome: 'Cosmo', nivel: 20, c: [0x15122c, 0x0e0c1f, 0x08070f, 0xb9a6ff], tipo: 'cosmo', e: [0x0a0820, 0x4a1f9a, 0x3fc4ff], luz: 0xb48cff, eco: 'cristal' },
 };
+// trajes dos agentes: sem "uni", vale a cor original de cada um
+export const TRAJES = {
+  padrao: { nome: 'Original', nivel: 1 },
+  noturno: { nome: 'Noturno', nivel: 2, uni: { placa: 0x59636e, pano: 0x20252c, escuro: 0x101317 } },
+  mata: { nome: 'Mata', nivel: 4, uni: { placa: 0x7d8558, pano: 0x4d5636, escuro: 0x1d2118 }, tipo: 'camuflagem', e: [0x66753f, 0x333f26, 0xa39365] },
+  calcadao: { nome: 'Calçadão', nivel: 6, uni: { placa: 0xe6e3da, pano: 0x2a2c30, escuro: 0x141518 }, tipo: 'calcadao', e: [0xe9e6dc, 0x1b1c20, 0] },
+  drn: { nome: 'DRN', nivel: 8, uni: { placa: 0x26332b, pano: 0x18211b, escuro: 0x0a0d0b }, tipo: 'circuito', e: [0x141d17, 0x22402c, 0x36e566] },
+  magma: { nome: 'Magma', nivel: 12, uni: { placa: 0x3a2c2a, pano: 0x241a1a, escuro: 0x100c0c }, tipo: 'magma', e: [0x221817, 0x4a312b, 0xff4a12] },
+  cosmo: { nome: 'Cosmo', nivel: 16, uni: { placa: 0x3a2f78, pano: 0x1a1638, escuro: 0x0b0a16 }, tipo: 'cosmo', e: [0x120e33, 0x5a28b0, 0x4fd0ff] },
+};
+export const comTraje = (a, id) => { const t = TRAJES[id]; return t?.uni ? { ...a, uni: t.uni, traje: t } : a; };
 export const PATENTES = [['Areia', 0], ['Concha', 100], ['Coral', 220], ['Pérola', 360], ['Farol', 520], ['Lenda', 720]];

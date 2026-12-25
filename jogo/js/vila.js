@@ -4,6 +4,7 @@ import { G, V } from './estado.js';
 import { colisor } from './fisica.js';
 import { mat4 } from './lote.js';
 import { oficina } from './cenario.js';
+import { darVida, bandeirinhas } from './vida.js';
 
 export function montarVila(grupo) {
   const { cena, L, contato, solido, sr, flor, arbusto, caixote, barril, canteiro, banco, barraca, palmeira, fio, morro, fechar } = oficina(grupo, 'vMu.y>1.99&&vMu.z>15.9?2.:0.');
@@ -105,6 +106,8 @@ export function montarVila(grupo) {
     for (let k = 0; k < 8; k++) { const h = (k + 1) * 0.25, z = 12.25 + k * 0.5; solido('cantaria', cx, 0, z, w, h, 0.5, k % 2 ? 0xf0e0c8 : 0xe4d2b8, k === 0); }
     if (w > 5) for (const s of [-1, 1]) { solido('cantaria', cx + s * (w / 2 + 0.3), 0, 14, 0.6, 2.5, 4.2, 0xd9c6ac); esferaPedra(cx + s * (w / 2 + 0.3), 2.8, 12.2); }
   }
+  // muretas em degrau dos dois lados das escadas laterais: ninguém entra por cima da quina
+  for (const s of [-1, 1]) for (const x of [s * 21.66, s * 26.34]) for (let k = 0; k < 4; k++) { const z = 12.5 + k, h = 1.35 + k * 0.5; solido('cantaria', x, 0, z, 0.28, h, 1, 0xe2cfb5, k === 0); L.cantaria.caixa(x, h + 0.05, z, 0.38, 0.1, 1.04, 0xf3e6d0); }
   function esferaPedra(x, y, z) { L.cantaria.geo(new THREE.SphereGeometry(0.34, 16, 12), mat4(x, y, z), 0xf0e0c8); }
   const balaustre = new THREE.LatheGeometry([[0.06, 0], [0.12, 0.06], [0.06, 0.14], [0.13, 0.32], [0.06, 0.52], [0.1, 0.6]].map(([a, b]) => new THREE.Vector2(a, b)), 8);
   const guarda = (x0, x1, y, z) => {
@@ -190,6 +193,9 @@ export function montarVila(grupo) {
 
   fio(V(-9, 6, 1), V(9, 7.4, 2.5)); fio(V(-9, 6.2, 1.2), V(9, 7.1, 2.8), 0.8); fio(V(-9, 7.6, 9), V(9, 6, 8.4)); fio(V(-28, 6, -12), V(-9.2, 5.8, 1), 1); fio(V(28, 6, -12), V(9.2, 7.6, 1), 1); fio(V(28, 6.3, -12), V(9.2, 7.9, 1), 1.2);
 
+  // festa na praça: bandeirinhas, mesas de café e redes de pesca
+  for (const [a, b, f] of [[V(-9, 6, 4), V(9, 6.4, 5), 0.9], [V(-9, 5.8, 7.4), V(9, 5.6, 7), 0.9], [V(-6.5, 3.5, -20.8), V(6.5, 3.5, -20.8), 0.5], [V(-28, 5.4, -4), V(-20, 5.6, 1), 0.6], [V(28, 5.4, -4), V(20, 5.6, 1), 0.6]]) bandeirinhas(L, fio, a, b, f);
+  for (const [x, z, c] of [[-10.6, -1.6, 0xf4efe2], [-13.4, -1.7, 0xf4efe2], [12.6, -1.6, 0x4fa39c]]) { L.metal.geo(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 24), mat4(x, 0.74, z), c); L.metal.geo(new THREE.CylinderGeometry(0.035, 0.05, 0.72, 10), mat4(x, 0.37, z), 0x24393a); L.metal.geo(new THREE.CylinderGeometry(0.24, 0.26, 0.03, 18), mat4(x, 0.02, z), 0x24393a); colisor(x - 0.38, 0, z - 0.38, x + 0.38, 0.78, z + 0.38); contato(x - 0.3, z - 0.3, x + 0.3, z + 0.3, 0, 0.6); for (const s of [-1, 1]) { L.madeira.caixa(x + s * 0.78, 0.46, z, 0.42, 0.05, 0.42, 0xb58a5c); L.madeira.caixa(x + s * 0.97, 0.76, z, 0.04, 0.5, 0.4, 0xb58a5c); for (const a of [-1, 1]) for (const b of [-1, 1]) L.metal.caixa(x + s * 0.78 + a * 0.17, 0.22, z + b * 0.17, 0.035, 0.44, 0.035, 0x24393a); } L.madeira.geo(new THREE.CylinderGeometry(0.03, 0.03, 2.5, 8), mat4(x, 1.3, z), 0x8a6a48); L.pano.geo(new THREE.ConeGeometry(1.25, 0.5, 8, 1, true), mat4(x, 2.5, z), c === 0x4fa39c ? 0xf4efe2 : 0xd86a52); }
   // barcos no mar
   for (const [x, z, r, c, s] of [[-24, -52, 0.4, 0x8a5a4c, 1.2], [14, -60, -0.5, 0x5f7a80, 1.4], [38, -80, 0.9, 0xb8b4aa, 1.6], [-70, -120, 0.2, 0xc4c0b6, 2.4]]) {
     const casco = new THREE.SphereGeometry(1, 20, 10, 0, 6.29, Math.PI / 2, Math.PI / 2);
@@ -211,5 +217,6 @@ export function montarVila(grupo) {
   }
   cena.add(casinhas, tetos);
 
-  fechar(); return { fonte: V(0, 3.4, fz) };
+  const animar = darVida(cena, { aves: 16, ave: 0xf2f4f4 });
+  fechar(); return { fonte: V(0, 3.4, fz), animar };
 }

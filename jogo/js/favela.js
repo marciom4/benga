@@ -4,6 +4,7 @@ import { G, V } from './estado.js';
 import { colisor } from './fisica.js';
 import { mat4 } from './lote.js';
 import { oficina } from './cenario.js';
+import { darVida, bandeirinhas } from './vida.js';
 
 const CORES = [0x5aaed0, 0xf2bb4c, 0xe87a5c, 0x84c795, 0xf4e8d0, 0xe08aa6, 0x4f97c4, 0xf0a765, 0x6fc3b4, 0xf4e8d0];
 const ROUPA = [0xf2f0ea, 0xd9483b, 0x2f74b8, 0xf0c23c, 0x3a9a63, 0xe58fb0, 0x2c3440];
@@ -184,8 +185,29 @@ export function montarFavela(grupo) {
   for (const [p, x, y, z] of [[0, -8, 5.6, -13], [0, -6, 4.8, -17], [1, 7, 5.4, -14.6], [1, 11, 5.6, -14.6], [2, 26, 5.6, -13], [2, 16, 6, -14.6], [3, -26, 6, -13], [3, -14, 5.4, -13], [4, 6.2, 7.4, 3], [4, -5, 7, 2], [5, -25.5, 7, 0], [5, -13, 7, 0], [6, 25.5, 8, 0], [6, 14, 8.6, 0.2], [7, -6.5, 6.8, 20], [7, 0, 11, 28], [8, 6.6, 8.6, 20], [8, 16, 9, 28]]) fio(pe[p].clone(), V(x, y, z), 0.35 + sr() * 0.5);
   varal(V(-4.9, 7.4, 3), V(6, 7.2, 4)); varal(V(-4.9, 4.4, -9.5), V(5, 4.6, -9)); varal(V(17.2, 6.6, 9), V(25.4, 6.8, 10.5));
   // bandeirinhas entre os becos
-  const bandeiras = (a, b, folga) => { fio(a, b, folga); const n = Math.floor(a.distanceTo(b) / 0.42); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, p = a.clone().lerp(b, t), d = b.clone().sub(a).normalize().multiplyScalar(0.13); p.y -= Math.sin(t * Math.PI) * folga; L.pano.poli([V(p.x + d.x, p.y, p.z + d.z), V(p.x - d.x, p.y, p.z - d.z), V(p.x, p.y - 0.34, p.z)], [0x36c56a, 0xf6cf3d, 0x2f74c8, 0xf4f2ea][k % 4]); } };
+  const bandeiras = (a, b, f) => bandeirinhas(L, fio, a, b, f);
   bandeiras(V(-5, 5.2, -13), V(5, 5.4, -14.6), 0.6); bandeiras(V(-5, 4.9, -10.5), V(5, 5, -11.4), 0.6); bandeiras(V(-5, 7.4, 6.8), V(6, 7.4, 6.4), 0.7); bandeiras(V(-5, 8, 22), V(5, 8.4, 22), 0.8);
+  // ---- vida de rua ----
+  const cadeira = (x, y, z, ry, c) => { const M = mat4(x, y, z, 0, ry, 0), p = (w, h, d, a, b, e, rx = 0) => L.liso.geo(new THREE.BoxGeometry(w, h, d), M.clone().multiply(mat4(a, b, e, rx)), c); p(0.44, 0.04, 0.44, 0, 0.44, 0); p(0.44, 0.46, 0.04, 0, 0.7, 0.22, 0.14); for (const a of [-1, 1]) { for (const b of [-1, 1]) p(0.045, 0.44, 0.045, a * 0.19, 0.22, b * 0.19); p(0.04, 0.03, 0.42, a * 0.22, 0.64, 0.02); } };
+  const mesa = (x, y, z, c) => { L.liso.caixa(x, y + 0.72, z, 0.76, 0.05, 0.76, c); for (const a of [-1, 1]) for (const b of [-1, 1]) L.liso.caixa(x + a * 0.3, y + 0.36, z + b * 0.3, 0.05, 0.72, 0.05, c); cil('vidro', x + 0.12, y + 0.745, z - 0.08, 0.035, 0.24, 0x6a3a18, 0.02); for (const q of [-0.16, 0.22]) cil('vidro', x + q, y + 0.745, z + 0.16, 0.03, 0.09, 0xd9b04a, 0.035); colisor(x - 0.4, y, z - 0.4, x + 0.4, y + 0.76, z + 0.4); contato(x - 0.35, z - 0.35, x + 0.35, z + 0.35, y, 0.6); };
+  for (const [x, z, c] of [[-12.6, -18.9, 0xe8c22e], [-14.9, -19, 0xd8322a]]) { mesa(x, 0, z, c); cadeira(x - 0.72, 0, z, Math.PI * 1.5, c); cadeira(x + 0.72, 0, z + 0.1, Math.PI * 0.5, c); }
+  const toldo = (x, y, z, w, sz, c1, c2) => { const n = Math.round(w / 0.42); for (let k = 0; k < n; k++) { const a = x - w / 2 + (k * w) / n, b = a + w / n, q = [V(a, y, z), V(a, y - 0.42, z + sz * 1.25), V(b, y - 0.42, z + sz * 1.25), V(b, y, z)], c = k % 2 ? c1 : c2; L.pano.poli(sz < 0 ? q.reverse() : q, c); L.pano.poli([V(a, y - 0.64, z + sz * 1.25), V(b, y - 0.64, z + sz * 1.25), V(b, y - 0.42, z + sz * 1.25), V(a, y - 0.42, z + sz * 1.25)], c); } for (const s of [-1, 1]) barra('metal', V(x + s * w / 2, y - 0.42, z + sz * 1.25), V(x + s * w / 2, y - 0.75, z), 0.02, 0x4a5052); };
+  toldo(-14.6, 2.78, -16.95, 3.6, -1, 0xd8322a, 0xf4efe2); toldo(14.6, 2.78, -18.1, 3.6, -1, 0x2f8f5a, 0xf4efe2); toldo(-22.2, 2.78, -30.65, 3, 1, 0x5a2d82, 0xf4efe2);
+  // churrasqueira de tambor
+  L.metal.geo(new THREE.CylinderGeometry(0.3, 0.3, 0.95, 20, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(Math.PI / 2), mat4(-16.4, 0.86, -18.2), 0x2c2a2a); for (const a of [-1, 1]) for (const b of [-1, 1]) L.metal.caixa(-16.4 + a * 0.4, 0.36, -18.2 + b * 0.16, 0.04, 0.72, 0.04, 0x3a3838); L.luz.caixa(-16.4, 0.83, -18.2, 0.85, 0.02, 0.46, 0xc23a10); for (let k = 0; k < 9; k++) L.metal.caixa(-16.78 + k * 0.095, 0.9, -18.2, 0.015, 0.015, 0.6, 0x9a9c9c); for (let k = 0; k < 4; k++) { barra('metal', V(-16.7 + k * 0.2, 0.93, -18.55), V(-16.7 + k * 0.2, 0.93, -17.95), 0.007, 0xb9bcbe); for (const q of [-18.35, -18.24, -18.13]) L.liso.caixa(-16.7 + k * 0.2, 0.94, q, 0.07, 0.06, 0.08, 0x6a2e1a); } colisor(-16.95, 0, -18.55, -15.9, 1, -17.9);
+  // paredão de som na quadra
+  { const x = 12.3, z = 15.95, y = 4; solido('liso', x, y, z, 2.6, 2.3, 0.95, 0x17191c); for (const a of [-0.86, 0, 0.86]) for (const [b, r] of [[0.52, 0.36], [1.34, 0.36], [1.98, 0.17]]) for (const s of [1, -1]) { const g = (q, w, c, o) => L.liso.geo(new THREE.CylinderGeometry(q, q, w, 26).rotateX(Math.PI / 2), mat4(x + a, y + b, z + s * (0.475 + o)), c); g(r, 0.03, 0x33383d, 0); g(r * 0.86, 0.035, 0x0c0d0e, 0.004); g(r * 0.34, 0.06, 0x36e566, 0.004); } L.luz.caixa(x, y + 2.31, z - 0.48, 2.5, 0.03, 0.02, 0x36e566); L.luz.caixa(x, y + 2.31, z + 0.48, 2.5, 0.03, 0.02, 0x36e566); }
+  // trailer de lanche no largo
+  { const x = -26.3, z = 22.4, y = 4; solido('liso', x, y + 0.42, z, 1.8, 2, 3.8, 0xe04a34); G.colisores.at(-1).y0 = y; L.liso.caixa(x, y + 0.95, z, 1.84, 0.32, 3.84, 0xf4efe2); L.chapa.caixa(x, y + 2.46, z, 2, 0.1, 4, 0xd8dcdc); L.luz.caixa(x + 0.905, y + 1.72, z, 0.02, 0.78, 2.3, 0xd98a3a); L.metal.caixa(x + 1.02, y + 1.28, z, 0.28, 0.05, 2.5, 0xc9cccd); for (const a of [-1, 1]) L.liso.geo(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 22).rotateZ(Math.PI / 2), mat4(x + 0.86, y + 0.32, z + a * 1.1), 0x1a1b1d); const n = 7; for (let k = 0; k < n; k++) { const a = z - 1.3 + (k * 2.6) / n, b = a + 2.6 / n; L.pano.poli([V(x + 0.92, y + 2.38, a), V(x + 1.75, y + 2.02, a), V(x + 1.75, y + 2.02, b), V(x + 0.92, y + 2.38, b)].reverse(), k % 2 ? 0xe04a34 : 0xf4efe2); } painel(placa('LANCHE DO CAJU', '#1d2b24', '#ffd95a'), 2.3, 0.4, x + 0.93, y + 1.02, z, Math.PI / 2); }
+  // vasos, sacos de entulho e botijões junto às paredes
+  const vaso = (x, y, z, r = 0.2) => { cil('telha', x, y, z, r * 0.72, r * 1.7, 0xc8744a, r); tufo(x, y + r * 1.9, z, r * 1.5, 5); };
+  for (const [x, y, z] of [[-4.72, 0, -9.3], [-4.72, 0, -10.6], [4.75, 0, -8.6], [17.3, 0, -10.8], [-4.7, 2, 3], [-4.7, 2, 9.2], [17.3, 2, 3.6], [-17.3, 2, 7.2], [25.3, 2, -2.4], [-25.2, 2, 5], [8.3, 4, 24.1], [-8.3, 4, 20]]) vaso(x, y, z, 0.18 + sr() * 0.08);
+  for (const [x, y, z] of [[17.45, 0, -16.6], [-17.45, 0, -16.4], [25.4, 2, 7.6]]) for (let k = 0; k < 3; k++) L.liso.geo(new THREE.SphereGeometry(0.3, 14, 10), mat4(x + (k - 1) * 0.12, y + 0.2 + (k === 1 ? 0.24 : 0), z + (k - 1) * 0.34, 0, k, 0.2, 1, 0.78, 1), [0x1d2023, 0xe2dfd6, 0x24272b][k]);
+  for (const [x, y, z] of [[-25.6, 0, -9.4], [25.6, 0, -9.8], [5.65, 2, 8.6]]) { cil('liso', x, y, z, 0.18, 0.46, 0x3c6fa8, 0.18, 18); cil('metal', x, y + 0.46, z, 0.1, 0.12, 0x9aa0a3, 0.08); }
+  // bola na quadra
+  L.liso.geo(new THREE.IcosahedronGeometry(0.15, 2), mat4(21, 4.17, 23.4), 0xf4f2ea);
+  mural('pipa', 5.4, 2.4, -13.9, 5.1, 10.62, 0); mural('alta', 7, 1.6, 19, 5.1, 27.6 + 0.36, Math.PI, true);
+  const animar = darVida(cena, { aves: 12, ave: 0x1d2024, fumaca: V(-16.4, 1.05, -18.2), pipas: [[-14, 27, 34, 0xf2443a, 0xf6cf3d], [9, 31, 42, 0x2f74c8, 0xf4f2ea], [24, 25, 30, 0x36c56a, 0xf6cf3d], [-30, 30, 50, 0xf08a2c, 0x5a2d82], [2, 24, 54, 0xe8568c, 0xf4f2ea], [38, 33, 58, 0xf6cf3d, 0x2f74c8], [-44, 26, 20, 0x3fb8c9, 0xf2443a]] });
   // mato nas frestas
   for (const [x, y, z] of [[-6.2, 0, -7.4], [15.8, 0, -4.4], [-16.4, 0, -4.4], [25.4, 0, -4.5], [-25.5, 0, -4.6], [-16, 2, 13.6], [16.6, 2, 13.5], [-3.2, 2, 13.6], [27.4, 4, 27.2], [-27.3, 4, 27.2], [-27.2, 4, 15], [9.2, 4, 27.3]]) tufo(x, y + 0.1, z, 0.5, 8);
 
@@ -204,5 +226,5 @@ export function montarFavela(grupo) {
   // torre de antenas no alto
   for (const [x, z, h] of [[-52, 74, 26], [40, 82, 20]]) { const y = alto(x, z) + 2; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) barra('metal', V(x + a * 1.5, y, z + b * 1.5), V(x + a * 0.3, y + h, z + b * 0.3), 0.14, 0xc24a38); for (let k = 0; k < 9; k++) { const r = 1.5 - 1.2 * k / 9, q = y + h * k / 9; for (const s of [-1, 1]) { barra('metal', V(x - r, q, z + s * r), V(x + r, q + h / 9, z + s * r), 0.07, k % 2 ? 0xf2efe8 : 0xc24a38); barra('metal', V(x + s * r, q, z - r), V(x + s * r, q + h / 9, z + r), 0.07, k % 2 ? 0xf2efe8 : 0xc24a38); } } L.luz.caixa(x, y + h + 0.3, z, 0.5, 0.5, 0.5, 0xff4030); }
   morro(-150, -190, 38, 92, 0x6d7f86); morro(-205, -185, 62, 46, 0x6d7f86); morro(170, -250, 80, 50, 0x6d7f86); morro(235, -210, 70, 84, 0x6d7f86); morro(-150, 60, 60, 74, 0x5d7a62); morro(155, 80, 66, 80, 0x5d7a62); morro(-40, 170, 90, 86, 0x5d7a62); morro(80, 165, 80, 96, 0x5d7a62);
-  fechar(); return { fonte: null };
+  fechar(); return { fonte: null, animar };
 }

@@ -3,11 +3,18 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Lote, mat4 } from './lote.js';
 import { TEX } from './recursos.js';
+import { GLSL, unifEstampa } from './estampas.js';
 
 const ACO = 0x8b949c, NEGRO = 0x3a4149, GRAFITE = 0x5f6973, CLARO = 0xc3c9ce, POLI = 0x343b43, AREIA = 0xb9b3a4, OLIVA = 0x66756a, NOGUEIRA = 0x9a7a5c, LATAO = 0xa8803e;
 const cx = new Map(), rbox = (w, h, d, r) => { const k = [w, h, d, r].join(); if (!cx.has(k)) cx.set(k, new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.02, h / 2.02, d / 2.02))); return cx.get(k); };
 const cilZ = new THREE.CylinderGeometry(1, 1, 1, 28).rotateX(Math.PI / 2), cilX = new THREE.CylinderGeometry(1, 1, 1, 20).rotateZ(Math.PI / 2), hex = new THREE.CylinderGeometry(1, 1, 1, 6).rotateZ(Math.PI / 2);
-let mats; let pal = null;
+let mats; let pal = null, estamp = null;
+const mEst = new Map();
+function matEstampa(s) { // peças com estampa: um material por skin
+  if (mEst.has(s)) return mEst.get(s); const t = TEX.arma, brilho = ['aurora', 'cosmo'].includes(s.tipo);
+  const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughnessMap: t.roughnessMap, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.25, 0.25), metalness: brilho ? 0.55 : 0.2, roughness: brilho ? 0.4 : 0.62, clearcoat: 0.55, clearcoatRoughness: 0.25, envMapIntensity: 1.2 });
+  const u = unifEstampa(s); m.onBeforeCompile = (h) => { Object.assign(h.uniforms, u); h.vertexShader = 'varying vec3 vPe,vNe;\n' + h.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPe=position;vNe=normal;'); h.fragmentShader = 'varying vec3 vPe,vNe;\n' + GLSL + h.fragmentShader.replace('#include <map_fragment>', 'vec4 es=estampa(vPe,vNe);diffuseColor.rgb*=es.rgb;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=es.rgb*es.a*vColor.rgb;'); }; m.customProgramCacheKey = () => 'estampa'; mEst.set(s, m); return m;
+}
 function materiais() {
   if (mats) return mats; const t = TEX.arma, m = TEX.madeira, rel = new THREE.Vector2(0.35, 0.35);
   mats = {
@@ -19,8 +26,8 @@ function materiais() {
   }; mats.luz.color.setScalar(2.2); return mats;
 }
 class Peca {
-  constructor() { this.l = {}; for (const k of ['aco', 'poli', 'mad', 'vidro', 'luz']) this.l[k] = new Lote(); }
-  g(geo, m, cor, k) { this.l[k].geo(geo, m, pal ? pal(cor, k) : cor); return this; }
+  constructor() { this.l = {}; for (const k of ['aco', 'poli', 'mad', 'vidro', 'luz', 'est']) this.l[k] = new Lote(); }
+  g(geo, m, cor, k) { const c = pal ? pal(cor, k) : cor; if (estamp && (c === estamp.c[0] || c === estamp.c[1]) && k !== 'luz' && k !== 'vidro') this.l.est.geo(geo, m, c === estamp.c[0] ? 0xffffff : 0xc4c4c4); else this.l[k].geo(geo, m, c); return this; }
   c(w, h, d, x, y, z, cor = NEGRO, k = 'aco', rx = 0, ry = 0, rz = 0, r = 0.0025) { return this.g(rbox(w, h, d, r), mat4(x, y, z, rx, ry, rz), cor, k); }
   z(r, len, x, y, z, cor = NEGRO, k = 'aco', r2 = r) { return this.g(r2 === r ? cilZ : new THREE.CylinderGeometry(r2 / r, 1, 1, 28).rotateX(-Math.PI / 2), mat4(x, y, z, 0, 0, 0, r, r, len), cor, k); }
   x(r, len, y, z, cor = CLARO, k = 'aco', x = 0) { return this.g(cilX, mat4(x, y, z, 0, 0, 0, len, r, r), cor, k); }
@@ -35,7 +42,7 @@ class Peca {
   pinos(l, w, cor = CLARO) { for (const [z, y, r = 0.0035] of l) this.x(r, w, y, z, cor); return this; }
   malhas(sombra = true) {
     const g = new THREE.Group(), M = materiais();
-    for (const k in this.l) { const l = this.l[k]; if (!l.i.length) continue; const ge = l.geometria(), P = ge.attributes.position, N = ge.attributes.normal, U = ge.attributes.uv, esc = k === 'mad' ? 2.2 : 7; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.abs(N.getX(i)), b = Math.abs(N.getY(i)), c = Math.abs(N.getZ(i)); a >= b && a >= c ? U.setXY(i, y * esc, z * esc) : b >= c ? U.setXY(i, x * esc, z * esc) : U.setXY(i, x * esc, y * esc); } const m = new THREE.Mesh(ge, M[k]); m.castShadow = sombra && k !== 'vidro'; m.receiveShadow = sombra; g.add(m); }
+    for (const k in this.l) { const l = this.l[k]; if (!l.i.length) continue; const ge = l.geometria(), P = ge.attributes.position, N = ge.attributes.normal, U = ge.attributes.uv, esc = k === 'mad' ? 2.2 : 7; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.abs(N.getX(i)), b = Math.abs(N.getY(i)), c = Math.abs(N.getZ(i)); a >= b && a >= c ? U.setXY(i, y * esc, z * esc) : b >= c ? U.setXY(i, x * esc, z * esc) : U.setXY(i, x * esc, y * esc); } const m = new THREE.Mesh(ge, k === 'est' ? matEstampa(this.skin) : M[k]); m.castShadow = sombra && k !== 'vidro'; m.receiveShadow = sombra; g.add(m); }
     return g;
   }
 }
@@ -104,6 +111,7 @@ const escuro = (c) => { const h = {}; new THREE.Color(c).getHSL(h); return h.l <
 export function criarArma(id, corAc = 0, skin = null, simples = false) {
   const p = new Peca(), m = simples ? p : new Peca(), s = simples ? p : new Peca();
   if (skin?.c) { const [a, b, c, d] = skin.c; pal = (x, k) => (k === 'luz' || k === 'vidro' || escuro(x) && k === 'aco' && x < 0x181818 ? x : x === LATAO ? d : x === CLARO ? d : x === NEGRO ? c : x === ACO || x === POLI ? b : x < 0x181818 ? x : a); }
-  FORMAS[id](p, m, s, corAc); pal = null; if (simples) return p.malhas();
+  if (skin?.tipo) { estamp = skin; for (const x of [p, m, s]) x.skin = skin; }
+  FORMAS[id](p, m, s, corAc); pal = estamp = null; if (simples) return p.malhas();
   const g = new THREE.Group(), pente = m.malhas(), ferrolho = s.malhas(); g.add(p.malhas(), pente, ferrolho); g.userData = { pente, ferrolho, boca: BOCA[id] }; return g;
 }

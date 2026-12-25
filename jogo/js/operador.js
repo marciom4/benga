@@ -5,11 +5,21 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { OPER, TEX } from './recursos.js';
 import { Lote, mat4 } from './lote.js';
 import { G, rnd } from './estado.js';
+import { GLSL, unifEstampa } from './estampas.js';
 import { criarArma, APOIO, OMBRO } from './armas.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const EIXO_Y = V(0, 1, 0);
 let clipes, molde;
+const ss = THREE.MathUtils.smoothstep, corpos = {};
+// corpo de cada agente: engrossa ou afina tronco, braços e pernas em torno do eixo de cada parte (malha em cm, z para cima)
+function corpoDe(a, g, nome) {
+  const k = a.id + nome; if (corpos[k]) return corpos[k]; const n = g.clone(), p = n.attributes.position, { tronco: T = 0, braco: B = 0, perna: P = 0 } = a.forma, o = molde.o, az = o.LeftArm.pw.y * 100, ay = -o.LeftArm.pw.z * 100;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const l = Math.abs(x), alto = z > 118 ? 1 : 0, mB = ss(l, 15, 25) * (1 - ss(l, 56, 68)) * alto, mT = ss(z, 84, 100) * (1 - ss(z, 143, 154)) * (1 - ss(l, 15, 25) * alto), mP = (1 - ss(z, 80, 96)) * ss(z, 9, 20) * (1 - ss(l, 24, 30)), cx = Math.sign(x) * 9.5 * (1 - ss(z, 72, 90));
+    x *= 1 + T * mT; y *= 1 + T * 0.8 * mT; y = ay + (y - ay) * (1 + B * mB); z = az + (z - az) * (1 + B * mB) * 1; x = cx + (x - cx) * (1 + P * mP); y *= 1 + P * mP; p.setXYZ(i, x, y, z);
+  } p.needsUpdate = true; n.boundingBox = null; return (corpos[k] = n);
+}
 
 function preparar() {
   if (molde) return; const T = OPER.clipes.find((c) => c.name === 'TPose');
@@ -26,18 +36,20 @@ function preparar() {
 function uniforme(a, corTime, fp) {
   const m = new THREE.MeshStandardMaterial({ map: OPER.map, normalMap: OPER.normalMap, roughness: 1, metalness: 0, envMapIntensity: 1 }); m.normalScale.set(0.7, 0.7);
   const u = { cA: { value: new THREE.Color(a.uni.placa) }, cP: { value: new THREE.Color(a.uni.pano) }, cE: { value: new THREE.Color(a.uni.escuro) }, cD: { value: new THREE.Color(a.corHex) }, cT: { value: new THREE.Color(corTime || 0) }, kT: { value: corTime ? 1 : 0 } };
-  m.userData.u = u; m.onBeforeCompile = (s) => {
+  Object.assign(u, unifEstampa(a.traje?.tipo ? a.traje : null)); m.userData.u = u; m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.fragmentShader = 'uniform vec3 cA,cP,cE,cD,cT;uniform float kT;float mPl,mMe;\n' + s.fragmentShader.replace('#include <map_fragment>', `
+    s.vertexShader = 'varying vec3 vPe,vNe;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPe=position*.0028;vNe=normal;');
+    s.fragmentShader = 'varying vec3 vPe,vNe;uniform vec3 cA,cP,cE,cD,cT;uniform float kT;float mPl,mMe,bEs;vec3 cEs;\n' + GLSL + s.fragmentShader.replace('#include <map_fragment>', `
       vec3 t0=texture2D(map,vMapUv).rgb; float l0=dot(t0,vec3(.3,.59,.11)), sat=t0.r-t0.b;
       float mVerm=smoothstep(.12,.25,t0.r-t0.g*2.2), mBege=smoothstep(.10,.22,sat)*smoothstep(.16,.34,l0)*(1.-mVerm);
       float mVerde=smoothstep(.004,.016,t0.g-t0.b)*(1.-mBege)*(1.-mVerm)*smoothstep(.012,.03,l0); mMe=smoothstep(.015,.05,t0.b-t0.r)*(1.-mBege);
       mPl=max(mBege,mVerm);
       vec3 c0=cE*(.7+min(l0*14.,.75)); c0=mix(c0,cP*(.6+min(l0*16.,.8)),mVerde*.92); c0=mix(c0,cA*(.52+.95*smoothstep(.08,.62,l0))*.86,mBege); c0=mix(c0,cD*.55*(.3+t0.r*1.4),mVerm); c0=mix(c0,vec3(.09,.1,.11)+t0*1.2,mMe);
+      bEs=0.;cEs=vec3(0.);if(eT>.5){vec4 es=estampa(vPe,vNe);float me=max(mBege,mVerde*.85);c0=mix(c0,es.rgb*(.35+.9*smoothstep(.03,.5,l0+mVerde*.2)),me);bEs=es.a*me;cEs=es.rgb;}
       diffuseColor.rgb*=c0;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.92,.58,mPl); roughnessFactor=mix(roughnessFactor,.36,mMe);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mMe*.8;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float fr=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),5.); totalEmissiveRadiance+=cT*kT*fr*.32;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float fr=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),5.); totalEmissiveRadiance+=cT*kT*fr*.32+cEs*bEs*.8;');
   }; m.customProgramCacheKey = () => 'operador'; return m;
 }
 const matVisor = (cor) => new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: 0.12, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05, emissive: cor, emissiveIntensity: 0.07, envMapIntensity: 1.6 });
@@ -46,21 +58,48 @@ let mEq; const matEq = () => (mEq ??= { pano: new THREE.MeshStandardMaterial({ v
 // ---------------------------------------------------------------- equipamento que muda a silhueta de cada agente (modelo olha para -z)
 const rb = (w, h, d, r = 0.015) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), esf = new THREE.SphereGeometry(1, 28, 18), cil = new THREE.CylinderGeometry(1, 1, 1, 20);
 function equipamento(a) {
-  const P = { Head: {}, Spine2: {}, Hips: {} }, U = a.uni, add = (o, k, g, m, c) => { (P[o][k] ??= new Lote()).geo(g, m, c); };
+  const P = { Head: {}, Spine2: {}, Hips: {}, BracoE: {}, BracoD: {}, AnteE: {}, AnteD: {}, PernaE: {}, PernaD: {}, CanelaE: {}, CanelaD: {} }, U = a.uni, add = (o, k, g, m, c) => { (P[o][k] ??= new Lote()).geo(g, m, c); };
   const cx = (o, k, w, h, d, x, y, z, c, rx = 0, ry = 0, rz = 0, r) => add(o, k, rb(w, h, d, r), mat4(x, y, z, rx, ry, rz), c), bola = (o, k, x, y, z, sx, sy, sz, c, rx = 0) => add(o, k, esf, mat4(x, y, z, rx, 0, 0, sx, sy, sz), c), tubo = (o, k, r, h, x, y, z, c, rx = 0, rz = 0) => add(o, k, cil, mat4(x, y, z, rx, 0, rz, r, h, r), c);
   const mochila = (w, h, d, c) => { cx('Spine2', 'pano', w, h, d, 0, 1.3, 0.2 + d / 2, c, 0.04, 0, 0, 0.05); cx('Spine2', 'pano', w * 0.8, h * 0.38, d * 0.5, 0, 1.2, 0.2 + d * 1.12, c, 0.04, 0, 0, 0.035); for (const s of [-1, 1]) cx('Spine2', 'pano', 0.07, h * 0.5, d * 0.7, s * (w / 2 + 0.03), 1.24, 0.2 + d / 2, c, 0, 0, 0, 0.025); for (const y of [1.2, 1.4]) cx('Spine2', 'duro', w * 1.02, 0.022, d * 1.04, 0, y, 0.2 + d / 2, 0x1c1d1e, 0.04, 0, 0, 0.004); };
   const bolsos = (n, c) => { for (let k = 0; k < n; k++) cx('Spine2', 'pano', 0.072, 0.13, 0.045, (k - (n - 1) / 2) * 0.082, 1.14, -0.185, c, 0.12, 0, 0, 0.014); };
-  const capuz = (c, abre = 0.82) => { const g = new THREE.SphereGeometry(1, 40, 26, Math.PI * (1.5 + (1 - abre) / 2 + 0.0), Math.PI * 2 * (1 - (1 - abre) / 2 - 0.1), 0, Math.PI * 0.74), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + Math.sin(y * 13 + x * 7) * 0.022 + Math.sin(z * 11 - y * 9) * 0.018; p.setXYZ(i, x * n, y * n, z * n); } g.computeVertexNormals(); g.rotateY(Math.PI / 2 * 0); return g; };
+  const LD = [[-1, 'E'], [1, 'D']], w3 = (o) => molde.o[o].pw, om = w3('LeftArm'), co = w3('LeftForeArm'), jo = w3('LeftLeg'), ax = Math.abs(om.x), cx1 = Math.abs(co.x), F = 1 + (a.forma.braco || 0), FP = 1 + (a.forma.perna || 0);
+  const calota = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  // ombreira em gomos sobre o braço estendido
+  const ombreira = (n, t, c, lados = LD) => { for (const [s, l] of lados) for (let k = 0; k < n; k++) add('Braco' + l, 'duro', calota, mat4(s * (ax + 0.035 + k * 0.05 * t), om.y + 0.018 - k * 0.006, om.z, 0, 0, s * -(0.28 + k * 0.16), 0.078 * t, 0.082 * t * F, 0.088 * t * F), k % 2 ? U.escuro : c); };
+  const joelheira = (c, t = 1) => { for (const [s, l] of LD) { cx('Canela' + l, 'duro', 0.105 * t * FP, 0.13 * t, 0.05, s * Math.abs(jo.x), jo.y + 0.005, jo.z - 0.068 * FP, c, 0.08, 0, 0, 0.022); cx('Canela' + l, 'duro', 0.07 * t * FP, 0.05, 0.03, s * Math.abs(jo.x), jo.y + 0.005, jo.z - 0.093 * FP, U.escuro, 0.08, 0, 0, 0.012); } };
+  const antebraco = (c, luz) => { for (const [s, l] of LD) { const x = s * (cx1 + 0.12); cx('Ante' + l, 'duro', 0.17, 0.05, 0.095 * F, x, co.y + 0.038 * F, co.z, c, 0, 0, 0, 0.018); if (luz) cx('Ante' + l, 'luz', 0.11, 0.006, 0.012, x, co.y + 0.038 * F + 0.027, co.z, a.corHex); } };
+  const coxa = (l, s, c) => { cx('Perna' + l, 'pano', 0.05, 0.17, 0.12, s * (Math.abs(jo.x) + 0.085 * FP), jo.y + 0.24, jo.z, c, 0, 0, 0, 0.02); cx('Perna' + l, 'duro', 0.056, 0.02, 0.126, s * (Math.abs(jo.x) + 0.085 * FP), jo.y + 0.28, jo.z, 0x17191a, 0, 0, 0, 0.006); };
+  if (a.id === 'brisa') { // corredora: crista no capacete, cachecol comprido e joelheiras leves
+    const cr = new THREE.Shape(); cr.moveTo(-0.1, 0); cr.quadraticCurveTo(-0.02, 0.085, 0.13, 0.1); cr.quadraticCurveTo(0.17, 0.06, 0.13, -0.03); cr.quadraticCurveTo(0.03, 0.02, -0.1, 0); add('Head', 'duro', new THREE.ExtrudeGeometry(cr, { depth: 0.014, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2 }).translate(0, 0, -0.007).rotateY(-Math.PI / 2), mat4(0, 1.79, 0.0), a.corHex);
+    add('Spine2', 'pano', new THREE.TorusGeometry(0.098, 0.036, 12, 30).rotateX(Math.PI / 2), mat4(0, 1.525, 0.015, 0.16, 0, 0, 1, 1, 1.05), a.corHex); for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(0.1, 0.52, 4, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.5 - p.getY(i) / 0.52; p.setZ(i, k * k * 0.2 + Math.sin(k * 8 + s) * 0.018); p.setX(i, p.getX(i) * (1 - k * 0.25) + s * k * 0.05); } g.computeVertexNormals(); add('Spine2', 'pano', g, mat4(s * 0.05, 1.27, 0.13 + s * 0.01), a.corHex); }
+    joelheira(U.placa, 0.92); antebraco(U.pano, true); ombreira(1, 0.86, U.placa, [LD[1]]); }
+  else if (a.id === 'brasa') { // blindagem de demolição: gola alta, filtros e ombreiras pesadas
+    ombreira(3, 1.2, U.placa); joelheira(U.placa, 1.12); antebraco(U.placa); add('Spine2', 'duro', new THREE.CylinderGeometry(0.15, 0.17, 0.1, 30, 1, true, Math.PI * 0.18, Math.PI * 1.64).rotateY(Math.PI), mat4(0, 1.545, 0.02), U.escuro);
+    for (const s of [-1, 1]) { tubo('Head', 'duro', 0.034, 0.05, s * 0.062, 1.625, -0.1, 0x26282a, Math.PI / 2 - 0.25, s * 0.5); tubo('Head', 'luz', 0.017, 0.052, s * 0.062, 1.625, -0.1005, a.corHex, Math.PI / 2 - 0.25, s * 0.5); } cx('Head', 'duro', 0.19, 0.03, 0.1, 0, 1.79, -0.075, U.placa, 0.25, 0, 0, 0.012); coxa('D', 1, U.pano); }
+  else if (a.id === 'jaci') { // sentinela: lua no capacete, meia-capa e braçadeira
+    const lua = new THREE.Shape(); lua.absarc(0, 0, 0.082, 0.2, Math.PI - 0.2, true); lua.absarc(0, 0.036, 0.081, Math.PI + 0.28, -0.28, false); add('Head', 'duro', new THREE.ExtrudeGeometry(lua, { depth: 0.012, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2, curveSegments: 24 }), mat4(0, 1.855, -0.02, -0.1), 0xe3c67c);
+    const g = new THREE.CylinderGeometry(0.17, 0.27, 0.5, 40, 10, true, Math.PI * 0.05, Math.PI * 0.72), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.5 - p.getY(i) / 0.5, an = Math.atan2(p.getX(i), p.getZ(i)), r = 1 + Math.sin(an * 15) * 0.05 * k; p.setX(i, p.getX(i) * r); p.setZ(i, p.getZ(i) * r * 0.9); } g.computeVertexNormals(); add('Spine2', 'pano', g, mat4(0, 1.26, 0.02), 0x3568b0); ombreira(2, 0.98, U.placa); joelheira(U.placa); antebraco(0xe3c67c); coxa('E', -1, U.pano); }
+  else if (a.id === 'trovao') { // tanque: ombros enormes, gola, bobinas nos braços
+    ombreira(3, 1.42, U.placa); joelheira(U.placa, 1.2); antebraco(U.placa, true); for (const [s, l] of LD) for (let k = 0; k < 3; k++) add('Ante' + l, 'duro', new THREE.TorusGeometry(0.058 * F, 0.011, 8, 24).rotateY(Math.PI / 2), mat4(s * (cx1 + 0.07 + k * 0.05), co.y, co.z), 0xc9a04c);
+    add('Spine2', 'duro', new THREE.CylinderGeometry(0.17, 0.2, 0.12, 30, 1, true, Math.PI * 0.2, Math.PI * 1.6).rotateY(Math.PI), mat4(0, 1.55, 0.02), U.escuro); cx('Spine2', 'duro', 0.24, 0.13, 0.05, 0, 1.36, -0.185, U.escuro, 0.1, 0, 0, 0.02); cx('Spine2', 'luz', 0.1, 0.012, 0.01, 0, 1.37, -0.212, a.corHex); cx('Head', 'duro', 0.05, 0.03, 0.22, 0, 1.808, 0.01, U.placa, 0.06, 0, 0, 0.012); coxa('D', 1, U.escuro); coxa('E', -1, U.escuro); }
+  else if (a.id === 'nevoa') { // capuz fundo e manto até o joelho
+    const g = new THREE.SphereGeometry(1, 40, 26, 0, Math.PI * 2, 0, Math.PI * 0.72), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const f = Math.max(0, -z), ab = f > 0.35 && y < 0.62 ? 1 : 0; if (ab) { x = Math.sign(x || 1) * Math.max(Math.abs(x), Math.min(0.92, 0.72 + (0.62 - y) * 0.12)); z = -0.42 - Math.max(0, y) * 0.35; } if (y > 0.5 && z > 0) z += (y - 0.5) * 0.55; p.setXYZ(i, x * (1 + Math.sin(y * 15) * 0.012), y, z); } g.computeVertexNormals(); add('Head', 'pano', g, mat4(0, 1.7, 0.012, 0, 0, 0, 0.142, 0.178, 0.168), U.pano);
+    joelheira(U.placa, 0.92); antebraco(U.placa, true); }
+  else if (a.id === 'lince') { // rastreador: chapéu de selva, manta camuflada e coldre
+    add('Head', 'pano', new THREE.LatheGeometry([[0.001, 0.085], [0.07, 0.082], [0.108, 0.06], [0.119, 0.0], [0.17, -0.012], [0.196, -0.03]].map(([x, y]) => new THREE.Vector2(x, y)).reverse(), 40), mat4(0, 1.768, 0.005, -0.05), U.pano); add('Head', 'duro', new THREE.TorusGeometry(0.119, 0.008, 8, 36).rotateX(Math.PI / 2), mat4(0, 1.785, 0.005, -0.05), U.escuro);
+    const tr = new THREE.BoxGeometry(0.03, 0.1, 0.008); for (let k = 0; k < 70; k++) { const q = Math.sin(k * 12.98) * 43758.5, r = q - Math.floor(q), an = k * 2.399, y = 1.47 - (k % 7) * 0.028, R = 0.17 + (k % 7) * 0.012; add('Spine2', 'pano', tr, mat4(Math.sin(an) * R * 1.12, y, 0.03 + Math.cos(an) * R * 0.85, 0.2 + r * 0.3, an, r * 0.8 - 0.4), [U.pano, U.placa, U.escuro][k % 3]); }
+    joelheira(U.escuro, 0.95); antebraco(U.pano); coxa('D', 1, U.pano); ombreira(1, 0.9, U.placa); }
   if (a.id === 'brisa') { bolsos(3, U.pano); cx('Spine2', 'duro', 0.2, 0.26, 0.09, 0, 1.32, 0.24, U.escuro, 0, 0, 0, 0.03); for (const s of [-1, 1]) { tubo('Spine2', 'duro', 0.034, 0.24, s * 0.075, 1.3, 0.31, 0x34383b); tubo('Spine2', 'luz', 0.0345, 0.012, s * 0.075, 1.37, 0.31, a.corHex); cx('Head', 'duro', 0.02, 0.05, 0.09, s * 0.112, 1.735, 0.01, 0x202224, 0, 0, 0, 0.01); } }
   else if (a.id === 'brasa') { bolsos(4, U.pano); for (const s of [-1, 1]) { tubo('Spine2', 'duro', 0.072, 0.4, s * 0.085, 1.27, 0.27, 0x4b3a30); bola('Spine2', 'duro', s * 0.085, 1.47, 0.27, 0.072, 0.045, 0.072, 0x4b3a30); tubo('Spine2', 'duro', 0.018, 0.05, s * 0.085, 1.52, 0.27, 0x8a8172); } cx('Spine2', 'duro', 0.3, 0.03, 0.17, 0, 1.36, 0.25, 0x191a1a); }
   else if (a.id === 'jaci') { bolsos(3, U.pano); mochila(0.27, 0.34, 0.12, U.pano); cx('Spine2', 'duro', 0.085, 0.024, 0.01, 0, 1.24, 0.383, 0xd8dde0, 0.04, 0, 0, 0.003); cx('Spine2', 'duro', 0.024, 0.085, 0.01, 0, 1.24, 0.383, 0xd8dde0, 0.04, 0, 0, 0.003); }
   else if (a.id === 'trovao') { bolsos(4, U.pano); mochila(0.33, 0.44, 0.17, U.pano); tubo('Spine2', 'duro', 0.0045, 0.75, 0.15, 1.82, 0.27, 0x121314, 0.08, -0.05); cx('Spine2', 'duro', 0.1, 0.17, 0.06, -0.1, 1.42, 0.42, 0x23262a, 0, 0, 0, 0.008); cx('Spine2', 'luz', 0.05, 0.006, 0.004, -0.1, 1.46, 0.451, a.corHex); for (const s of [-1, 1]) tubo('Head', 'duro', 0.047, 0.045, s * 0.122, 1.71, 0.02, 0x202225, 0, Math.PI / 2); }
   else if (a.id === 'nevoa') { bolsos(2, U.escuro); const g = new THREE.CylinderGeometry(0.2, 0.36, 0.86, 48, 12, true, -Math.PI * 0.34, Math.PI * 0.68), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 0.5 - y / 0.86, an = Math.atan2(p.getX(i), p.getZ(i)), r = 1 + Math.sin(an * 17) * 0.05 * k + Math.sin(an * 7 + 1) * 0.05 * k; p.setX(i, p.getX(i) * r); p.setZ(i, p.getZ(i) * r * 0.8); } g.computeVertexNormals(); add('Spine2', 'pano', g, mat4(0, 1.05, 0.02), U.pano); bola('Spine2', 'pano', 0, 1.47, 0.06, 0.23, 0.09, 0.17, U.pano, 0.25); }
-  else if (a.id === 'lince') { bolsos(3, U.pano); mochila(0.29, 0.36, 0.14, U.pano); tubo('Spine2', 'pano', 0.065, 0.36, 0, 1.53, 0.28, U.escuro, 0, Math.PI / 2); cx('Head', 'duro', 0.09, 0.045, 0.05, 0, 1.815, -0.125, 0x1d1f20, 0.3, 0, 0, 0.01); for (const s of [-1, 1]) { tubo('Head', 'duro', 0.021, 0.075, s * 0.032, 1.84, -0.165, 0x1d1f20, Math.PI / 2 + 0.35); tubo('Head', 'luz', 0.016, 0.077, s * 0.032, 1.84, -0.1655, a.corHex, Math.PI / 2 + 0.35); } }
+  else if (a.id === 'lince') { bolsos(3, U.pano); mochila(0.29, 0.36, 0.14, U.pano); tubo('Spine2', 'pano', 0.065, 0.36, 0, 1.53, 0.28, U.escuro, 0, Math.PI / 2); cx('Head', 'duro', 0.09, 0.045, 0.05, 0, 1.775, -0.125, 0x1d1f20, 0.3, 0, 0, 0.01); for (const s of [-1, 1]) { tubo('Head', 'duro', 0.021, 0.075, s * 0.032, 1.765, -0.185, 0x1d1f20, Math.PI / 2 + 0.35); tubo('Head', 'luz', 0.016, 0.077, s * 0.032, 1.765, -0.1855, a.corHex, Math.PI / 2 + 0.35); } }
   return P;
 }
 
 // ---------------------------------------------------------------- esqueleto
+const OSSO = { BracoE: 'LeftArm', BracoD: 'RightArm', AnteE: 'LeftForeArm', AnteD: 'RightForeArm', PernaE: 'LeftUpLeg', PernaD: 'RightUpLeg', CanelaE: 'LeftLeg', CanelaD: 'RightLeg' };
 const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _f = V(), _q = Q(), _q2 = Q(), _p = Q();
 const posM = (o, v) => v.setFromMatrixPosition(o.matrixWorld);
 function girarMundo(b, q) { b.parent.getWorldQuaternion(_p); b.getWorldQuaternion(_q2); b.quaternion.copy(_p.invert().multiply(q).multiply(_q2)); b.updateMatrixWorld(true); }
@@ -108,10 +147,11 @@ let mC; const contorno = (m) => { if (mC) return mC; m.geometry.computeBoundingB
 export function criarOperador(a, corTime = 0) {
   preparar(); const raiz = new THREE.Group(), corpo = new THREE.Group(), giro = new THREE.Group(), modelo = clone(OPER.cena); raiz.add(corpo); corpo.rotation.y = Math.PI; corpo.add(giro); giro.add(modelo); raiz.scale.setScalar(a.forma.altura); raiz.rotation.order = 'YXZ';
   const ossos = {}, raiox = [], linhas = [], mU = uniforme(a, corTime), mV = matVisor(a.corHex), pecas = []; modelo.traverse((o) => { if (o.isBone) { const n = o.name.replace('mixamorig', ''); ossos[n] = o; const z = molde.o[n]; if (z) { o.quaternion.copy(z.q); o.position.copy(z.p); } } else if (o.isSkinnedMesh) pecas.push(o); });
+  for (const m of pecas) if (/mesh/i.test(m.name)) m.geometry = corpoDe(a, m.geometry, m.name);
   for (const m of pecas) { m.material = /visor/i.test(m.name) ? mV : mU; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; const x = new THREE.SkinnedMesh(m.geometry, matX); x.bind(m.skeleton, m.bindMatrix); x.visible = false; x.frustumCulled = false; x.renderOrder = 5; m.parent.add(x); raiox.push(x); }
   if (corTime === 0xff4a3a) for (const m of pecas) { const c = new THREE.SkinnedMesh(m.geometry, contorno(m)); c.bind(m.skeleton, m.bindMatrix); c.frustumCulled = false; m.parent.add(c); linhas.push(c); }
   // prende o equipamento aos ossos na pose neutra
-  corpo.rotation.y = 0; raiz.updateMatrixWorld(true); const k0 = molde.o.Head.pw.y; const M = matEq(), eq = equipamento(a), mE = {}; for (const o in eq) { const g = new THREE.Group(); for (const k in eq[o]) { const me = new THREE.Mesh(eq[o][k].geometria(), (mE[k] ??= k === 'luz' ? M.luz : M[k].clone())); me.castShadow = k !== 'luz'; me.receiveShadow = true; g.add(me); } if (!g.children.length) continue; corpo.add(g); g.updateMatrixWorld(true); ossos[o].attach(g); } corpo.rotation.y = Math.PI;
+  corpo.rotation.y = 0; raiz.updateMatrixWorld(true); const k0 = molde.o.Head.pw.y; const M = matEq(), eq = equipamento(a), mE = {}; for (const o in eq) { const g = new THREE.Group(); for (const k in eq[o]) { const me = new THREE.Mesh(eq[o][k].geometria(), (mE[k] ??= k === 'luz' ? M.luz : M[k].clone())); me.castShadow = k !== 'luz'; me.receiveShadow = true; g.add(me); } if (!g.children.length) continue; if (o === 'Spine2') g.scale.set(1 + (a.forma.tronco || 0) * 0.85, 1, 1 + (a.forma.tronco || 0) * 0.75); corpo.add(g); g.updateMatrixWorld(true); ossos[OSSO[o] || o].attach(g); } corpo.rotation.y = Math.PI;
   const br = prepararBracos(ossos), mix = new THREE.AnimationMixer(modelo), ac = {}; for (const n in clipes) { ac[n] = mix.clipAction(clipes[n]); ac[n].play(); ac[n].setEffectiveWeight(n === 'Idle' ? 1 : 0); }
   const suporte = new THREE.Group(); corpo.add(suporte); let arma, idA, ult = performance.now(), giroA = 0, quadril = ossos.Hips.position.clone();
   const armar = (id, skin = null) => { if (id === idA) return; if (arma) suporte.remove(arma); idA = id; arma = criarArma(id, 0, skin, true); suporte.add(arma); };
@@ -137,13 +177,14 @@ export function criarOperador(a, corTime = 0) {
 export function criarBracos(a) {
   preparar(); const g = new THREE.Group(), m = clone(OPER.cena), ossos = {}; g.add(m); let malha; const fora = [];
   m.traverse((o) => { if (o.isBone) { const n = o.name.replace('mixamorig', ''), z = molde.o[n]; ossos[n] = o; if (z) { o.quaternion.copy(z.q); o.position.copy(z.p); } } else if (o.isSkinnedMesh) /mesh/i.test(o.name) ? (malha = o) : fora.push(o); }); for (const o of fora) o.removeFromParent();
-  malha.geometry = molde.bracos; malha.material = uniforme(a); malha.frustumCulled = false; const br = prepararBracos(ossos); const y = molde.o.RightArm.pw.y; m.position.set(0, -y, 0);
+  malha.geometry = molde.bracos.clone(); malha.geometry.setAttribute('position', corpoDe(a, OPER.cena.getObjectByName(malha.name).geometry, malha.name).attributes.position); malha.material = uniforme(a); malha.frustumCulled = false; const br = prepararBracos(ossos); const y = molde.o.RightArm.pw.y; m.position.set(0, -y, 0);
   return { g, segurar: (arma, id, solta) => { g.updateMatrixWorld(true); segurar(br, arma, id, solta, 0.4); } };
 }
 
 // ---------------------------------------------------------------- agentes do lobby
-export function criarAgente(a) {
-  const o = criarOperador(a); o.armar({ brisa: 'vespa', brasa: 'jiboia', jaci: 'carcara', trovao: 'onca', nevoa: 'carcara', lince: 'gaviao' }[a.id]); let foco = 0; const f0 = a.id.length + a.uni.pano % 7;
+export const ARMA_AG = { brisa: 'vespa', brasa: 'jiboia', jaci: 'carcara', trovao: 'onca', nevoa: 'carcara', lince: 'gaviao' };
+export function criarAgente(a, skinDe) {
+  const id0 = ARMA_AG[a.id], o = criarOperador(a); o.armar(id0, skinDe?.(id0)); let foco = 0; const f0 = a.id.length + a.uni.pano % 7;
   o.raiz.userData.animar = (t, sel, dt) => { foco += ((sel ? 1 : 0) - foco) * Math.min(1, dt * 5); o.pose({ yaw: 0, vx: 0, vz: 0, pitch: Math.sin(t * 0.7 + f0) * 0.015, coice: 0, agacha: 0, baixa: 1 - foco * 0.12 }, dt); };
   o.raiz.userData.animar(0, false, f0 * 0.3); return o.raiz;
 }

@@ -16,7 +16,7 @@
 
 <main id="menu" data-v="jogar" hidden>
   <header><h1><svg class="logo" viewBox="-12 0 152 46" role="img" aria-label="DRN 5v5"><g transform="skewX(-12)"><path fill="#fff" fill-rule="evenodd" d="M4 0H33L43 9V35L33 44H8L12 14H22V34H29L32 31V13L29 10H0Z"/><path fill="var(--verde)" fill-rule="evenodd" d="M49 0H82L90 8V21L84 27L91 46L78 40L72 28H59V44H49ZM59 10V19H77L79 17V12L77 10ZM97 44V0H107L125 25V0H135V44H125L107 19V44Z"/></g></svg><b>5v5</b></h1>
-    <nav id="abas" aria-label="Lobby"><button data-v="jogar">Início</button><button data-v="agentes">Agentes</button><button data-v="arsenal">Arsenal</button><button data-v="carreira">Perfil</button><button class="abreOp">Configurações</button></nav>
+    <nav id="abas" aria-label="Lobby"><button data-v="jogar">Início</button><button data-v="agentes">Agentes</button><button data-v="arsenal">Arsenal</button><button data-v="carreira">Perfil</button><button class="abreOp">Configurações</button><button class="abreAdm">ADM</button></nav>
     <div id="chip"><b id="chipNome"></b><span>nível <b id="chipNv"></b></span></div><button id="chipFoto" aria-label="Abrir perfil"></button></header>
   <div id="palco">
     <section id="esquerda" class="so-jogar"><button id="destaque"><small>Mapa</small><b id="mapaNome"></b><small class="troca">Trocar mapa</small></button><h2>Dificuldade dos bots</h2><fieldset id="dific" aria-label="Dificuldade dos bots"></fieldset></section>
@@ -25,7 +25,7 @@
         <div id="meu"><span class="coroa"><svg viewBox="0 0 24 16" fill="currentColor"><path d="M2 14L1 3l6 4 5-7 5 7 6-4-1 11z"/></svg></span><svg class="logo" viewBox="-12 0 152 46" role="img" aria-label="DRN 5v5"><g transform="skewX(-12)"><path fill="#fff" fill-rule="evenodd" d="M4 0H33L43 9V35L33 44H8L12 14H22V34H29L32 31V13L29 10H0Z"/><path fill="var(--verde)" fill-rule="evenodd" d="M49 0H82L90 8V21L84 27L91 46L78 40L72 28H59V44H49ZM59 10V19H77L79 17V12L77 10ZM97 44V0H107L125 25V0H135V44H125L107 19V44Z"/></g></svg><em>Pronto</em><small><b id="lobAg"></b> <span id="lobPapel"></span></small><label><span class="so-leitor">Seu nome</span><input id="nome" maxlength="14" autocomplete="off"></label></div>
         <button class="vaga" data-i="2"></button><button class="vaga" data-i="3"></button></div></section>
     <section id="lateral" class="so-jogar"><h2>Missões de hoje</h2><ul id="missoes"></ul></section>
-    <section id="ficha" class="so-ficha"><h2 id="agNome"></h2><p id="agPapel"></p><p id="agFrase"></p><ul id="agPod"></ul></section>
+    <section id="ficha" class="so-ficha"><h2 id="agNome"></h2><p id="agPapel"></p><p id="agFrase"></p><div id="trajes" role="group" aria-label="Traje do agente"></div><ul id="agPod"></ul></section>
     <section id="equipe" class="so-selecao"><h2>Seu time</h2><ul id="time"></ul></section>
     <section id="arsenal" class="so-arsenal"><div id="arsLista"></div><div id="arsMeio"><canvas id="arsFoto" width="960" height="400"></canvas><h2 id="arsNome"></h2><p id="arsInfo"></p><div id="skins"></div></div></section>
     <section id="carreira" class="so-carreira"></section>
@@ -53,7 +53,7 @@
   <div id="acao" hidden><span id="acaoT"></span><i><b id="acaoB"></b></i></div>
   <div id="selo"></div>
   <div id="chefe" hidden><span>Colosso</span><div><i id="chefeB"></i></div></div>
-  <div id="canto"><canvas id="mapa" width="200" height="200"></canvas><span id="creditos"></span></div>
+  <div id="canto"><canvas id="mapa" width="200" height="200"></canvas><span id="creditos"></span><span id="admSelo" hidden>ADM</span></div>
   <div id="feed"></div>
   <div id="anuncio" role="status"></div><div id="grito"></div><div id="avisos" role="status"></div>
   <div id="saude"><b id="vidaN"></b><em id="escudoN"></em><div class="bar"><i id="vida"></i></div><div class="bar fina"><i id="escudo"></i></div></div>
@@ -72,19 +72,25 @@
 </section>
 
 <section id="pausa" class="painel" hidden><h2>Pausa</h2>
-  <dl id="teclas"><dt>W A S D</dt><dd>andar</dd><dt>Mouse</dt><dd>olhar, atirar e mirar (botão direito)</dd><dt>Q, E</dt><dd>poderes</dd><dt>X</dt><dd>suprema</dd><dt>R</dt><dd>recarregar</dd><dt>1, 2 ou roda</dt><dd>trocar de arma</dd><dt>Shift</dt><dd>correr</dd><dt>C</dt><dd>agachar</dd><dt>Espaço</dt><dd>pular</dd><dt>B</dt><dd>arsenal na fase de compra</dd><dt>F</dt><dd>plantar ou desarmar (segure)</dd><dt>Tab</dt><dd>placar</dd><dt>L</dt><dd>tela cheia</dd></dl>
-  <button id="retomar">Voltar ao jogo</button><button class="telaCheia sec">Tela cheia</button><button class="abreOp sec">Opções</button><button id="sair" class="sec">Sair para o menu</button></section>
+  <dl id="teclas"><dt>W A S D</dt><dd>andar</dd><dt>Mouse</dt><dd>olhar, atirar e mirar (botão direito)</dd><dt>Q, E</dt><dd>poderes</dd><dt>X</dt><dd>suprema</dd><dt>R</dt><dd>recarregar</dd><dt>1, 2 ou roda</dt><dd>trocar de arma</dd><dt>Shift</dt><dd>correr</dd><dt>C</dt><dd>agachar</dd><dt>Espaço</dt><dd>pular</dd><dt>B</dt><dd>arsenal na fase de compra</dd><dt>F</dt><dd>plantar ou desarmar (segure)</dd><dt>Tab</dt><dd>placar</dd><dt>L</dt><dd>tela cheia</dd><dt>O</dt><dd>painel ADM</dd></dl>
+  <button id="retomar">Voltar ao jogo</button><button class="telaCheia sec">Tela cheia</button><button class="abreOp sec">Opções</button><button class="abreAdm sec">Painel ADM</button><button id="sair" class="sec">Sair para o menu</button></section>
 
 <div id="tabela" class="tabs" hidden></div>
 <section id="fim" class="painel" hidden><h2 id="fimT"></h2><p id="fimS"></p><dl id="fimN"></dl><button id="fimGo"></button><button id="fimSair" class="sec">Voltar ao lobby</button></section>
 
 <dialog id="opcoes"><h2>Opções</h2>
-  <button class="telaCheia sec">Tela cheia</button><p id="tcAviso" role="status" hidden></p>
+  <button class="telaCheia sec">Tela cheia</button><button class="abreAdm sec">Painel ADM</button><p id="tcAviso" role="status" hidden></p>
   <label>Sensibilidade<input id="opSens" type="range" min=".2" max="3" step=".05"></label>
   <label>Volume<input id="opVol" type="range" min="0" max="1" step=".05"></label>
   <label>Gráficos<select id="opQual"><option value="auto">Automático</option><option value="baixa">Leve</option><option value="media">Médio</option><option value="alta">Alto</option></select></label>
   <label class="chk"><input id="opAuto" type="checkbox">Tiro automático no celular</label>
   <button id="opFechar">Pronto</button></dialog>
+<dialog id="adm"><header><h2>Painel ADM</h2><button id="admFechar">Pronto</button></header>
+  <p class="nota">Vale só para as suas partidas contra bots. Partida com o painel ligado não conta XP nem patente.</p><p id="admAviso" role="status"></p>
+  <div id="admLiga"></div><div id="admFaixa"></div>
+  <h3>Na partida</h3><p id="admFora" class="nota">Entre em uma partida para usar estes botões.</p><div id="admAcoes"></div>
+  <h3>Perfil</h3><div id="admPerfil"><button class="sec" id="admLivre"></button><button class="sec" id="admNivel">Subir 5 níveis</button><button class="sec" id="admZera">Desligar tudo</button></div>
+</dialog>
 <script type="module" src="js/principal.js"></script>
 </body>
 </html>

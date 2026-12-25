@@ -31,4 +31,5 @@ export function usarMapa(id, mundo) { // monta na primeira vez e depois só alte
   const p = prontos[id]; for (const k in prontos) prontos[k].grupo.visible = k === id;
   G.mapa = m; G.mapaId = id; G.colisores = p.colisores; mundo.fonte = p.fonte; mundo.ambiente(m.luz); p.navs = iniciarNav(p.navs); definirNav(p.navs[0]);
 }
+export const animarMapa = (t, dt) => prontos[G.mapaId]?.animar?.(t, dt);
 export const navAtual = () => prontos[G.mapaId].navs[0];

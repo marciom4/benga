@@ -6,11 +6,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { G, V, clamp, lerp, suave, rnd, efeito } from './estado.js';
-import { ARMAS, AGENTES, ORDEM_ARMAS, RODADAS, SKINS } from './dados.js';
+import { ARMAS, AGENTES, ORDEM_ARMAS, RODADAS, SKINS, comTraje } from './dados.js';
 import { criarMundo } from './cenario.js';
-import { usarMapa, navAtual } from './mapas.js';
+import { usarMapa, navAtual, animarMapa } from './mapas.js';
 import { carregar, definirAniso } from './recursos.js';
-import { criarAgente } from './operador.js';
+import { criarAgente, ARMA_AG } from './operador.js';
 import { criarArma } from './armas.js';
 import { iniciarTelaCheia, alternarTelaCheia } from './telacheia.js';
 import { criarJogador, vm } from './jogador.js';
@@ -19,11 +19,13 @@ import { iniciarLobby, passoLobby, ver, girar, tabela } from './lobby.js';
 import { perfil, salvarPerfil, nivel as nivelP, patente, progresso, guarda } from './perfil.js';
 import { chaoEm } from './poderes.js';
 import { ferir, nascer, passoInimigos, passoProjeteis, raioInimigos } from './inimigos.js';
-import { raio } from './fisica.js';
+import { raio, livre } from './fisica.js';
 import * as fx from './efeitos.js';
 import * as hud from './hud.js';
 import { E, iniciarEntrada, prender, soltar, soltarTudo } from './entrada.js';
-import { ligarSom, som, volume } from './audio.js';
+import { ligarSom, som, volume, passoAmbiente, ambienteSom } from './audio.js';
+import { iniciarAdmin, abrirAdmin, passoAdmin } from './admin.js';
+import { tempoEst } from './estampas.js';
 
 const $ = (i) => document.getElementById(i);
 Object.assign(G.opcoes, guarda.ler('opcoes') || {});
@@ -45,7 +47,7 @@ async function iniciar() {
   mundo = criarMundo(renderer, q); G.cena = mundo.cena; usarMapa(guarda.ler('mapa') || 'favela', mundo); G.camera = new THREE.PerspectiveCamera(74, 1, 0.08, 900); vm.cena.environment = G.cena.environment; vm.cena.environmentIntensity = 0.7;
   $('carregaT').textContent = 'Equipando os agentes…'; await quadro();
   criarJogador(); fx.iniciarEfeitos(G.cena); hud.iniciarHud(); partida.prepararMapa();
-  Object.values(AGENTES).forEach((a, i) => { const m = criarAgente(a); m.rotation.y = Math.PI; G.cena.add(m); agentes.push(m); });
+  Object.values(AGENTES).forEach((a) => { const m = agenteVestido(a); m.rotation.y = Math.PI; G.cena.add(m); agentes.push(m); });
   $('carregaT').textContent = 'Preparando as armas…'; await quadro();
   retratos(); loja();
   const alvoR = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q.ms }); comp = new EffectComposer(renderer, alvoR);
@@ -64,11 +66,15 @@ function foto(id, skin, grande) { // retrato de uma arma, usado na loja e no ars
   const ch = id + skin + !!grande; if (fotos.has(ch)) return fotos.get(ch); if (!estudio) { const c = new THREE.Scene(); c.background = new THREE.Color(0x26333f); c.environment = G.cena.environment; c.environmentIntensity = 1.5; const l = new THREE.DirectionalLight(0xffffff, 5); l.position.set(-2, 3, 1.5); c.add(l); estudio = c; }
   const w = grande ? 960 : 360, h = grande ? 400 : 150, cam = new THREE.PerspectiveCamera(22, 2.4, 0.1, 10); renderer.setPixelRatio(1); renderer.setSize(w, h, false); const g = criarArma(id, 0xff6a3a, SKINS[skin]), b = new THREE.Box3().setFromObject(g), s = b.getSize(V()), m = b.getCenter(V()); estudio.add(g); cam.position.set(-1, 0.22, 0.12).normalize().multiplyScalar(Math.max(s.z * 1.22, 0.5) / (2 * Math.tan(0.192) * 2.4) + 0.12).add(m); cam.lookAt(m); renderer.setRenderTarget(null); renderer.render(estudio, cam); const k = document.createElement('canvas'); k.width = w; k.height = h; k.getContext('2d').drawImage(renderer.domElement, 0, 0); estudio.remove(g); fotos.set(ch, k); if (comp) tamanho(); return k;
 }
+const agenteVestido = (a) => criarAgente(comTraje(a, perfil.trajes[a.id]), (arma) => SKINS[perfil.skins[arma]]);
+function vestirAgente(id) { // troca o traje de um agente no lobby
+  const i = Object.keys(AGENTES).indexOf(id), v = agentes[i], m = agenteVestido(AGENTES[id]); m.position.copy(v.position); m.rotation.copy(v.rotation); m.visible = v.visible; G.cena.remove(v); G.cena.add(m); agentes[i] = m; retratos(id); tamanho();
+}
 // retrato de cada agente, usado na seleção, no placar e no confronto
-function retratos() {
-  const N = 320, cam = new THREE.PerspectiveCamera(20, 1, 0.1, 10); renderer.setPixelRatio(1); renderer.setSize(N, N, false); G.retrato = {}; G.cartaz = {}; foto('pardal', 'padrao'); const bg = estudio.background; renderer.setSize(N, N, false);
-  Object.values(AGENTES).forEach((a, i) => { const m = agentes[i], p = m.position.clone(), y = m.rotation.y; estudio.background = new THREE.Color(a.corHex).lerp(new THREE.Color(0x0f1a26), 0.45); estudio.add(m); m.position.set(0, 0, 0); m.rotation.y = -0.35; m.updateMatrixWorld(true); const h = 1.6 * a.forma.altura; cam.position.set(-0.25, h + 0.06, 1.95); cam.lookAt(0.02, h - 0.03, 0); renderer.render(estudio, cam); G.retrato[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.88); estudio.background = new THREE.Color(0x07150c); renderer.setSize(600, 960, false); cam.aspect = 300 / 480; cam.updateProjectionMatrix(); cam.position.set(-0.5, 1.45, 4.1); cam.lookAt(0, 1.22, 0); renderer.render(estudio, cam); G.cartaz[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.86); renderer.setSize(N, N, false); cam.aspect = 1; cam.updateProjectionMatrix(); G.cena.add(m); m.position.copy(p); m.rotation.y = y; });
-  estudio.background = bg; fotoMapa();
+function retratos(so) {
+  const N = 320, cam = new THREE.PerspectiveCamera(20, 1, 0.1, 10); renderer.setPixelRatio(1); renderer.setSize(N, N, false); G.retrato ??= {}; G.cartaz ??= {}; foto('pardal', 'padrao'); const bg = estudio.background; renderer.setSize(N, N, false);
+  Object.values(AGENTES).forEach((a, i) => { if (so && a.id !== so) return; const m = agentes[i], vis = m.visible, p = m.position.clone(), y = m.rotation.y; estudio.background = new THREE.Color(a.corHex).lerp(new THREE.Color(0x0f1a26), 0.45); estudio.add(m); m.visible = true; m.position.set(0, 0, 0); m.rotation.y = -0.35; m.updateMatrixWorld(true); const h = 1.6 * a.forma.altura; cam.position.set(-0.25, h + 0.06, 1.95); cam.lookAt(0.02, h - 0.03, 0); renderer.render(estudio, cam); G.retrato[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.88); estudio.background = new THREE.Color(0x07150c); renderer.setSize(600, 960, false); cam.aspect = 300 / 480; cam.updateProjectionMatrix(); cam.position.set(-0.5, 1.45, 4.1); cam.lookAt(0, 1.22, 0); renderer.render(estudio, cam); G.cartaz[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.86); renderer.setSize(N, N, false); cam.aspect = 1; cam.updateProjectionMatrix(); G.cena.add(m); m.visible = vis; m.position.copy(p); m.rotation.y = y; });
+  estudio.background = bg; if (!so) fotoMapa();
 }
 function fotoMapa() { // imagem do mapa em destaque no lobby
   if (fotosMapa[G.mapaId]) { G.mapaFoto = fotosMapa[G.mapaId]; return; } renderer.setPixelRatio(1); for (const m of agentes) m.visible = false; renderer.setSize(960, 540, false); const c2 = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 900); c2.position.set(6, 4.4, -25); c2.lookAt(-1, 4, 0); renderer.render(G.cena, c2); G.mapaFoto = fotosMapa[G.mapaId] = renderer.domElement.toDataURL('image/jpeg', 0.85); for (const m of agentes) m.visible = true;
@@ -84,7 +90,8 @@ function medir(dt) { if (dt > 0.5 || G.semAdaptar) return; sm += dt; if (++nm < 
 // ------------------------------------------------------------------ quadro
 const o = V(), d = V(), olho = V(), mira = V();
 function passo(dt) {
-  G.tempo += dt; mundo.atualizar(G.tempo); const J = G.jogador, jogo = G.fase !== 'menu';
+  if (G.fase !== 'menu' && !G.pausado) { passoAdmin(dt); dt *= G.adm.tempo; }
+  G.tempo += dt; tempoEst.value = G.tempo % 1000; mundo.atualizar(G.tempo); animarMapa(G.tempo, dt); passoAmbiente(dt); const J = G.jogador, jogo = G.fase !== 'menu';
   if (!jogo) { cameraMenu(dt); passoLobby(dt); }
   else if (!G.pausado) {
     if (G.toque && G.opcoes.autoTiro && J.vida > 0) { if (G.alvoMira) { E.fogo = true; E.auto = true; if (!ARMAS[J.arma].auto) E.fogoSegurado = false; } else if (E.auto) { E.fogo = E.auto = false; } }
@@ -108,7 +115,7 @@ function cameraMenu(dt) {
 }
 
 // ------------------------------------------------------------------ rodadas
-function limpar() { G.fase = 'menu'; partida.limparUnidades(); for (const e of G.inimigos) { G.cena.remove(e.raiz); } G.inimigos.length = 0; G.projeteis.length = 0; for (const e of G.efeitos.splice(0)) e.fim?.(); G.efeitos.length = 0; for (const i of G.itens) G.cena.remove(i.m); G.itens.length = 0; fila = []; }
+function limpar() { G.fase = 'menu'; G.admUsado = false; partida.limparUnidades(); for (const e of G.inimigos) { G.cena.remove(e.raiz); } G.inimigos.length = 0; G.projeteis.length = 0; for (const e of G.efeitos.splice(0)) e.fim?.(); G.efeitos.length = 0; for (const i of G.itens) G.cena.remove(i.m); G.itens.length = 0; fila = []; }
 function comecar(salvo) {
   ligarSom(); limpar(); const J = G.jogador; for (const a of agentes) a.visible = false;
   Object.assign(G, { rodada: 1, creditos: 1500, abates: 0, criticos: 0, tiros: 0, acertos: 0, pausado: false }); Object.assign(J, { arsenal: ['pardal'], primaria: null, arma: 'pardal', ult: 0, escudo: 0, sobrecarga: 0 });
@@ -120,9 +127,9 @@ function novoJogo() { ligarSom(); limpar(); Object.assign(G, { abates: 0, critic
 function disputa() { novoJogo(); partida.iniciarDisputa(); }
 function treino() { novoJogo(); partida.iniciarTreino(); prender(); }
 G.aoFimPartida = (venceu, P) => { // resultado, XP e patente
-  soltarTudo(); soltar(); G.pausado = true; const s = P.slots[0].find((x) => x.eu), a = nivelP(), pa = patente().nome, xm = progresso({ abates: s.k, cabeca: G.criticos, vitoria: venceu ? 1 : 0, rodadas: P.placar[0], partidas: 1 }), xp = 200 + P.placar[0] * 60 + s.k * 20 + (venceu ? 250 : 0) + xm, dp = venceu ? 20 + Math.min(15, s.k) : -Math.max(4, 16 - s.k);
-  perfil.xp += xp; perfil.pr = Math.max(0, perfil.pr + dp); perfil[venceu ? 'v' : 'd']++; perfil.ab += s.k; perfil.mo += s.m; perfil.cab += G.criticos; perfil.hist = [{ v: venceu, a: P.placar.join(' a '), ag: s.agente, k: s.k, m: s.m, as: s.a }, ...perfil.hist].slice(0, 6); salvarPerfil(); som(venceu ? 'vitoria' : 'derrota');
-  $('hud').hidden = true; $('fimT').textContent = venceu ? 'Vitória' : 'Derrota'; $('fimS').textContent = `${P.placar.join(' a ')}. +${xp} XP${xm ? ' com missões' : ''}, ${dp >= 0 ? '+' : ''}${dp} pontos de patente (${patente().nome}).${nivelP() > a ? ` Você subiu para o nível ${nivelP()}!` : ''}${patente().nome !== pa ? ` Nova patente: ${patente().nome}.` : ''}`; $('fimN').className = 'tabs'; $('fimN').innerHTML = tabela(P); $('fimGo').hidden = true; $('fimSair').textContent = 'Voltar ao lobby'; $('fim').hidden = false; $('fimSair').focus();
+  soltarTudo(); soltar(); G.pausado = true; const s = P.slots[0].find((x) => x.eu), a = nivelP(), pa = patente().nome, adm = G.admUsado, xm = adm ? 0 : progresso({ abates: s.k, cabeca: G.criticos, vitoria: venceu ? 1 : 0, rodadas: P.placar[0], partidas: 1 }), xp = adm ? 0 : 200 + P.placar[0] * 60 + s.k * 20 + (venceu ? 250 : 0) + xm, dp = adm ? 0 : venceu ? 20 + Math.min(15, s.k) : -Math.max(4, 16 - s.k);
+  perfil.xp += xp; perfil.pr = Math.max(0, perfil.pr + dp); if (!adm) { perfil[venceu ? 'v' : 'd']++; perfil.ab += s.k; perfil.mo += s.m; perfil.cab += G.criticos; } if (!adm) perfil.hist = [{ v: venceu, a: P.placar.join(' a '), ag: s.agente, k: s.k, m: s.m, as: s.a }, ...perfil.hist].slice(0, 6); salvarPerfil(); som(venceu ? 'vitoria' : 'derrota');
+  $('hud').hidden = true; $('fimT').textContent = venceu ? 'Vitória' : 'Derrota'; $('fimS').textContent = adm ? `${P.placar.join(' a ')}. O painel ADM foi usado: esta partida não conta XP nem patente.` : `${P.placar.join(' a ')}. +${xp} XP${xm ? ' com missões' : ''}, ${dp >= 0 ? '+' : ''}${dp} pontos de patente (${patente().nome}).${nivelP() > a ? ` Você subiu para o nível ${nivelP()}!` : ''}${patente().nome !== pa ? ` Nova patente: ${patente().nome}.` : ''}`; $('fimN').className = 'tabs'; $('fimN').innerHTML = tabela(P); $('fimGo').hidden = true; $('fimSair').textContent = 'Voltar ao lobby'; $('fim').hidden = false; $('fimSair').focus();
 };
 function placar(v) { if (G.modo === 'disputa' && G.fase !== 'menu') { $('tabela').hidden = !v; if (v) $('tabela').innerHTML = tabela(partida.P); } }
 function salvar() { const J = G.jogador; guarda.gravar('partida', { g: { rodada: G.rodada, creditos: G.creditos, abates: G.abates, criticos: G.criticos, tiros: G.tiros, acertos: G.acertos, agente: G.agente, dificuldade: G.dificuldade }, arsenal: J.arsenal, primaria: J.primaria, ult: J.ult, escudo: J.escudo }); }
@@ -146,7 +153,7 @@ G.aoAbater = (e, critico, info) => { if (G.modo !== 'sobrevivencia') return part
 G.aoMorrer = (por) => { if (G.modo === 'disputa') return partida.aoMorrer(por); G.fase = 'morto'; som('derrota'); soltarTudo(); efeito(1.7, null, () => G.fase === 'morto' && fim(false)); };
 function fim(venceu) {
   soltarTudo(); soltar(); G.pausado = true; const p = G.tiros ? Math.round((G.acertos / G.tiros) * 100) : 0; $('fimT').textContent = venceu ? 'Setor limpo' : 'Você caiu'; $('fimS').textContent = venceu ? 'O Colosso caiu e o mapa está seguro.' : `Você caiu na rodada ${G.rodada}. Dá para tentar a mesma rodada de novo.`;
-  const xp = G.abates * 10 + G.rodada * 40 + progresso({ planta: G.rodada, abates: G.abates, cabeca: G.criticos }); perfil.xp += xp; salvarPerfil(); $('fimS').textContent += ` +${xp} XP.`; $('fimGo').hidden = false; $('fimSair').textContent = 'Voltar ao lobby'; $('fimN').className = ''; $('fimN').innerHTML = [['Invasores abatidos', G.abates], ['Tiros na cabeça', G.criticos], ['Precisão', p + '%']].map(([a, b]) => `<div><dd>${b}</dd><dt>${a}</dt></div>`).join(''); $('fimGo').textContent = venceu ? 'Continuar no infinito' : 'Tentar de novo'; $('fim').hidden = false; $('fimGo').focus();
+  const xp = G.admUsado ? 0 : G.abates * 10 + G.rodada * 40 + progresso({ planta: G.rodada, abates: G.abates, cabeca: G.criticos }); perfil.xp += xp; salvarPerfil(); $('fimS').textContent += ` +${xp} XP.`; $('fimGo').hidden = false; $('fimSair').textContent = 'Voltar ao lobby'; $('fimN').className = ''; $('fimN').innerHTML = [['Invasores abatidos', G.abates], ['Tiros na cabeça', G.criticos], ['Precisão', p + '%']].map(([a, b]) => `<div><dd>${b}</dd><dt>${a}</dt></div>`).join(''); $('fimGo').textContent = venceu ? 'Continuar no infinito' : 'Tentar de novo'; $('fim').hidden = false; $('fimGo').focus();
 }
 // itens largados pelos robôs
 function item(tipo, p) { const c = tipo === 'vida' ? 0x3fd07a : 0x4aa8ff, m = new THREE.Group(), t = new THREE.MeshStandardMaterial({ color: 0xfaf3e4, roughness: 0.4 }), l = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2) }), cx = (a, b, e, z, mt) => { const k = new THREE.Mesh(new THREE.BoxGeometry(a, b, e), mt); k.position.z = z; m.add(k); }; cx(0.36, 0.28, 0.2, 0, t); if (tipo === 'vida') { cx(0.18, 0.055, 0.23, 0, l); cx(0.055, 0.18, 0.23, 0, l); } else for (const x of [-0.08, 0, 0.08]) { const k = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.11, 4, 8), l); k.scale.z = 4.5; k.position.x = x; m.add(k); } const pos = V(p.x, chaoEm(p.x, p.z, p.y), p.z); m.position.copy(pos); G.cena.add(m); G.itens.push({ tipo, pos, m, t: 25, c }); }
@@ -157,7 +164,7 @@ function itens(dt) {
 }
 
 // ------------------------------------------------------------------ loja, pausa e teclas
-function abrirLoja() { if (G.fase !== 'preparo' && G.modo !== 'treino') { G.aviso('O arsenal só abre na fase de compra'); return; } $('pronto').hidden = G.modo === 'treino'; G.lojaAberta = true; soltarTudo(); soltar(); hud.atualizarLoja(); $('loja').hidden = false; }
+function abrirLoja() { if (G.fase !== 'preparo' && G.modo !== 'treino' && !(G.adm.dinheiro && ['combate', 'intervalo'].includes(G.fase))) { G.aviso('O arsenal só abre na fase de compra'); return; } $('pronto').hidden = G.fase !== 'preparo'; G.lojaAberta = true; soltarTudo(); soltar(); hud.atualizarLoja(); $('loja').hidden = false; }
 function fecharLoja() { G.lojaAberta = false; $('loja').hidden = true; if (!G.pausado) prender(); }
 G.abrirLoja = abrirLoja; G.fecharLoja = () => G.lojaAberta && fecharLoja();
 function comprar(id) {
@@ -167,9 +174,10 @@ function comprar(id) {
 }
 function pausar() { if (G.pausado || !['preparo', 'combate', 'intervalo'].includes(G.fase)) return; G.pausado = true; soltarTudo(); soltar(); $('pausa').hidden = false; }
 function retomar() { G.pausado = false; $('pausa').hidden = true; if (!G.lojaAberta) prender(); }
-function sair() { G.fase = 'menu'; G.pausado = G.lojaAberta = false; limpar(); soltarTudo(); soltar(); for (const i of ['pausa', 'fim', 'loja', 'hud']) $(i).hidden = true; for (const a of agentes) a.visible = true; document.body.classList.remove('jogando'); $('menu').hidden = false; $('tabela').hidden = true; camMenu.pronto = false; partida.encerrar(); G.modo = 'sobrevivencia'; ver('jogar'); }
+function sair() { G.fase = 'menu'; G.pausado = G.lojaAberta = false; limpar(); soltarTudo(); soltar(); for (const i of ['pausa', 'fim', 'loja', 'hud']) $(i).hidden = true; for (const a of agentes) a.visible = true; document.body.classList.remove('jogando'); $('menu').hidden = false; $('tabela').hidden = true; camMenu.pronto = false; $('admSelo').hidden = true; partida.encerrar(); G.modo = 'sobrevivencia'; ver('jogar'); }
 function roda(dy) { const J = G.jogador; J.trocar(J.arma === 'pardal' ? J.primaria : 'pardal'); }
 function tecla(c) {
+  if (document.querySelector('dialog[open]')) return false; if (c === 'F2' || c === 'KeyO') { abrirAdmin(); return true; }
   if (c === 'KeyL' && !document.activeElement?.closest?.('input')) { alternarTelaCheia(); return true; }
   if (G.fase === 'menu') { if ((c === 'ArrowRight' || c === 'ArrowLeft') && !document.activeElement?.closest?.('#dific,#modos,dialog,input')) { girar(c === 'ArrowRight' ? 1 : -1); return true; } return false; }
   if (c === 'Tab' && !G.pausado && !G.lojaAberta) { placar(true); return true; }
@@ -180,15 +188,16 @@ function tecla(c) {
   const J = G.jogador; if (c === 'KeyR') { J.recarregar(); return true; } if (c === 'KeyQ' || c === 'KeyE' || c === 'KeyX') { J.poder(c[3].toLowerCase()); return true; } if (c === 'Digit1') { J.trocar(J.primaria); return true; } if (c === 'Digit2') { J.trocar('pardal'); return true; } return false;
 }
 async function trocarMapa(id) {
-  usarMapa(id, mundo); guarda.gravar('mapa', G.mapaId); vm.cena.environment = G.cena.environment; if (estudio) estudio.environment = G.cena.environment; hud.desenharMapa(); renderer.shadowMap.needsUpdate = true; fotoMapa(); tamanho();
+  usarMapa(id, mundo); guarda.gravar('mapa', G.mapaId); vm.cena.environment = G.cena.environment; if (estudio) estudio.environment = G.cena.environment; hud.desenharMapa(); renderer.shadowMap.needsUpdate = true; fotoMapa(); tamanho(); ambienteSom();
 }
 function menus() {
-  iniciarTelaCheia(); iniciarLobby({ trocarMapa, disputa, treino, sobrevivencia: (v) => { if (v) { G.agente = v.g.agente; G.dificuldade = v.g.dificuldade; } comecar(v); }, foto, skinMudou: loja });
+  iniciarTelaCheia(); iniciarLobby({ trocarMapa, disputa, treino, sobrevivencia: (v) => { if (v) { G.agente = v.g.agente; G.dificuldade = v.g.dificuldade; } comecar(v); }, foto, skinMudou: (arma) => { loja(); const i = Object.values(AGENTES).findIndex((a) => agentes[0] && ARMA_AG[a.id] === arma); if (i >= 0) vestirAgente(Object.keys(AGENTES)[i]); }, vestirAgente });
+  iniciarAdmin({ nascer, livre, pausar, retomar, mudou: () => ver(G.vista) });
   $('retomar').onclick = retomar; $('sair').onclick = $('fimSair').onclick = sair; $('pronto').onclick = combater; $('andar').onclick = fecharLoja;
   $('fimGo').onclick = () => { const s = guarda.ler('partida') || null; if (s) comecar(s); else { const J = G.jogador; $('fim').hidden = true; G.pausado = false; limpar(); J.vida = J.max; preparar(true); } };
   const op = $('opcoes'); for (const b of document.querySelectorAll('.abreOp')) b.onclick = () => { ligarSom(); op.showModal(); }; $('opFechar').onclick = () => op.close();
   const O = G.opcoes, sv = () => guarda.gravar('opcoes', O); $('opSens').value = O.sens; $('opVol').value = O.volume; $('opQual').value = O.qualidade; $('opAuto').checked = O.autoTiro; $('opSens').oninput = (e) => { O.sens = +e.target.value; sv(); }; $('opVol').oninput = (e) => { volume(+e.target.value); sv(); }; $('opAuto').onchange = (e) => { O.autoTiro = e.target.checked; sv(); };
   $('opQual').onchange = (e) => { O.qualidade = e.target.value; sv(); q = QUAL[O.qualidade] || q; bloom.enabled = q.bloom; nivel = 1; mundo.sol.shadow.mapSize.setScalar(q.sombra); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; tamanho(); };
 }
-window.jogo = { nav: () => navAtual(), ferir, partida, disputa, treino, comecar, ver, G, E, nascer, combater, comprar, fecharLoja, passo, comp: () => comp, renderer: () => renderer };
+window.jogo = { abrirAdmin, vestirAgente, nav: () => navAtual(), ferir, partida, disputa, treino, comecar, ver, G, E, nascer, combater, comprar, fecharLoja, passo, comp: () => comp, renderer: () => renderer };
 iniciar().catch((e) => { console.error(e); erroFatal('O jogo não conseguiu carregar. Recarregue a página para tentar de novo.'); });

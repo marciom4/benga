@@ -1,7 +1,7 @@
 // Lobby: abas, modos, missões, arsenal com skins, carreira, seleção de agente e tela de confronto.
 import { G, rnd } from './estado.js';
-import { AGENTES, ARMAS, ORDEM_ARMAS, DIFIC, SKINS } from './dados.js';
-import { perfil, salvarPerfil, nivel, patente, missoes, guarda } from './perfil.js';
+import { AGENTES, ARMAS, ORDEM_ARMAS, DIFIC, SKINS, TRAJES } from './dados.js';
+import { perfil, salvarPerfil, nivel, patente, missoes, guarda, liberado } from './perfil.js';
 import { montarTimes, apelido } from './partida.js';
 import { MAPAS } from './mapas.js';
 import { icone, retrato } from './hud.js';
@@ -39,8 +39,14 @@ function botoes() { busca = 0; $('jogar').textContent = 'Jogar'; $('jogar').clas
 export function escolher(id, mudo) {
   if (!AGENTES[id]) id = 'brisa'; if (S && (S.pronto || S.time.some((t) => t.agente === id && t.trancado))) return som('negado'); G.agente = id; const a = AGENTES[id]; document.documentElement.style.setProperty('--ag', a.css); if (!mudo) { ligarSom(); som('clique'); if (!S) guarda.gravar('agente', id); }
   for (const b of $('lista').children) b.setAttribute('aria-pressed', b.dataset.id === id); $('agNome').textContent = a.nome; $('agPapel').textContent = a.papel; $('agFrase').textContent = a.frase; $('lobAg').textContent = a.nome; $('lobPapel').textContent = a.papel;
-  $('agPod').innerHTML = [...['q', 'e', 'x'].map((k) => `<li><span class="ic">${icone(id, k)}</span><div><h3>${a.poderes[k].nome}<kbd>${k.toUpperCase()}</kbd></h3><p>${a.poderes[k].desc}</p></div></li>`), `<li><span class="ic pas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.8 6.4.7-4.8 4.3 1.4 6.2L12 16.8 6.4 20l1.4-6.2L3 9.5l6.4-.7z"/></svg></span><div><h3>${a.passiva[0]}<small>passiva</small></h3><p>${a.passiva[1]}</p></div></li>`].join(''); if (S) desenharTime();
+  $('agPod').innerHTML = [...['q', 'e', 'x'].map((k) => `<li><span class="ic">${icone(id, k)}</span><div><h3>${a.poderes[k].nome}<kbd>${k.toUpperCase()}</kbd></h3><p>${a.poderes[k].desc}</p></div></li>`), `<li><span class="ic pas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.8 6.4.7-4.8 4.3 1.4 6.2L12 16.8 6.4 20l1.4-6.2L3 9.5l6.4-.7z"/></svg></span><div><h3>${a.passiva[0]}<small>passiva</small></h3><p>${a.passiva[1]}</p></div></li>`].join('');; trajes(); if (S) desenharTime();
 }
+const css = (n) => '#' + n.toString(16).padStart(6, '0');
+function trajes() { // trajes do agente escolhido
+  const id = G.agente, at = perfil.trajes[id] || 'padrao'; $('trajes').innerHTML = Object.entries(TRAJES).map(([k, t]) => { const u = t.uni || AGENTES[id].uni, e = t.e || [u.placa, u.pano, AGENTES[id].corHex], ok = liberado(t); return `<button class="sec traje" id="traje-${k}" data-k="${k}" aria-pressed="${k === at}" ${ok ? '' : 'disabled'} aria-label="Traje ${t.nome}${ok ? '' : `, libera no nível ${t.nivel}`}"><i style="background:linear-gradient(135deg,${css(e[0])} 0 40%,${css(e[1])} 40% 70%,${css(e[2])} 70%)"></i><span>${t.nome}</span><small>${ok ? '' : `nível ${t.nivel}`}</small></button>`; }).join('');
+  for (const b of $('trajes').children) b.onclick = () => { perfil.trajes[id] = b.dataset.k; salvarPerfil(); som('compra'); ctx.vestirAgente(id); refotos(); trajes(); };
+}
+function refotos() { for (const b of $('lista').children) { const i = b.querySelector('img'); if (i) i.src = G.retrato[b.dataset.id]; } if (S) desenharTime(); }
 export const girar = (d) => { if (G.vista === 'agentes' || G.vista === 'selecao') escolher(IDS[(IDS.indexOf(G.agente) + d + IDS.length) % IDS.length]); };
 function jogar() { ligarSom(); som('clique'); if (busca > 0) return botoes(); if (modo === 'treino') return ctx.treino(); if (modo === 'sobrevivencia') return ctx.sobrevivencia(); busca = 2.6; $('jogar').classList.add('busca'); $('jogar').innerHTML = 'Montando times de bots…<small>toque para cancelar</small>'; }
 
@@ -63,9 +69,9 @@ function confronto(P) {
 // ---------- arsenal ----------
 function arsenal() {
   $('arsLista').innerHTML = ORDEM_ARMAS.map((k) => `<button class="sec" id="ars-${k}" data-id="${k}" aria-pressed="${k === armaSel}">${ARMAS[k].nome}<small>${ARMAS[k].tipo}</small></button>`).join(''); for (const b of $('arsLista').children) b.onclick = () => { armaSel = b.dataset.id; som('clique'); arsenal(); };
-  const at = perfil.skins[armaSel] || 'padrao', w = ARMAS[armaSel], n = nivel(); $('arsNome').textContent = w.nome; $('arsInfo').textContent = `${w.tipo} · ${w.dano * (w.balins || 1)} de dano · pente de ${w.pente} · ${w.preco ? w.preco + ' créditos' : 'grátis'}`;
-  $('skins').innerHTML = Object.entries(SKINS).map(([k, s]) => `<button id="skin-${k}" data-k="${k}" aria-pressed="${k === at}" ${n < s.nivel ? 'disabled' : ''}><canvas width="360" height="150"></canvas><b>${s.nome}</b><small>${n < s.nivel ? `nível ${s.nivel}` : k === at ? 'em uso' : 'usar'}</small></button>`).join('');
-  for (const b of $('skins').children) { b.querySelector('canvas').getContext('2d').drawImage(ctx.foto(armaSel, b.dataset.k), 0, 0); b.onclick = () => { perfil.skins[armaSel] = b.dataset.k; salvarPerfil(); som('compra'); ctx.skinMudou(); arsenal(); }; } $('arsFoto').getContext('2d').drawImage(ctx.foto(armaSel, at, true), 0, 0);
+  const at = perfil.skins[armaSel] || 'padrao', w = ARMAS[armaSel]; $('arsNome').textContent = w.nome; $('arsInfo').textContent = `${w.tipo} · ${w.dano * (w.balins || 1)} de dano · pente de ${w.pente} · ${w.preco ? w.preco + ' créditos' : 'grátis'}`;
+  $('skins').innerHTML = Object.entries(SKINS).map(([k, s]) => `<button id="skin-${k}" data-k="${k}" aria-pressed="${k === at}" ${liberado(s) ? '' : 'disabled'}><canvas width="360" height="150"></canvas><b>${s.nome}</b><small>${!liberado(s) ? `nível ${s.nivel}` : k === at ? 'em uso' : 'usar'}</small></button>`).join('');
+  for (const b of $('skins').children) { b.querySelector('canvas').getContext('2d').drawImage(ctx.foto(armaSel, b.dataset.k), 0, 0); b.onclick = () => { perfil.skins[armaSel] = b.dataset.k; salvarPerfil(); som('compra'); ctx.skinMudou(armaSel); refotos(); arsenal(); }; } $('arsFoto').getContext('2d').drawImage(ctx.foto(armaSel, at, true), 0, 0);
 }
 // ---------- carreira ----------
 function carreira() {
