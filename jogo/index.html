@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DRN 5v5</title>
-<meta name="claude:search" content="DRN 5v5, jogo de tiro em primeira pessoa (FPS) em 3D no navegador, no estilo hero shooter. Tem lobby, seis agentes com poderes, seleção de time, partidas 5v5 contra bots com plantar e desarmar, sobrevivência contra invasores e treino, numa vila colonial à beira-mar. Lobby preto e verde, operadores táticos, armas detalhadas e tela cheia; funciona com teclado e mouse ou toque.">
+<meta name="claude:search" content="DRN 5v5, jogo de tiro em primeira pessoa (FPS) em 3D no navegador, no estilo hero shooter. Tem lobby, seis agentes com poderes, seleção de time, partidas 5v5 contra bots com plantar e desarmar, sobrevivência contra invasores e treino, em dois mapas: a favela Cidade Alta e uma vila colonial à beira-mar. Lobby preto e verde, operadores táticos, armas detalhadas e tela cheia; funciona com teclado e mouse ou toque.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira+Extra+Condensed:wght@700;800&display=swap">
 <link rel="stylesheet" href="estilo.css">
@@ -19,7 +19,7 @@
     <nav id="abas" aria-label="Lobby"><button data-v="jogar">Início</button><button data-v="agentes">Agentes</button><button data-v="arsenal">Arsenal</button><button data-v="carreira">Perfil</button><button class="abreOp">Configurações</button></nav>
     <div id="chip"><b id="chipNome"></b><span>nível <b id="chipNv"></b></span></div><button id="chipFoto" aria-label="Abrir perfil"></button></header>
   <div id="palco">
-    <section id="esquerda" class="so-jogar"><figure id="destaque"><figcaption><small>Mapa em destaque</small><b>Vila Maré Alta</b></figcaption></figure><h2>Dificuldade dos bots</h2><fieldset id="dific" aria-label="Dificuldade dos bots"></fieldset></section>
+    <section id="esquerda" class="so-jogar"><button id="destaque"><small>Mapa</small><b id="mapaNome"></b><small class="troca">Trocar mapa</small></button><h2>Dificuldade dos bots</h2><fieldset id="dific" aria-label="Dificuldade dos bots"></fieldset></section>
     <section id="centro" class="so-jogar"><div id="modos" role="radiogroup" aria-label="Modo de jogo"></div>
       <div id="cartazes"><button class="vaga" data-i="0"></button><button class="vaga" data-i="1"></button>
         <div id="meu"><span class="coroa"><svg viewBox="0 0 24 16" fill="currentColor"><path d="M2 14L1 3l6 4 5-7 5 7 6-4-1 11z"/></svg></span><svg class="logo" viewBox="-12 0 152 46" role="img" aria-label="DRN 5v5"><g transform="skewX(-12)"><path fill="#fff" fill-rule="evenodd" d="M4 0H33L43 9V35L33 44H8L12 14H22V34H29L32 31V13L29 10H0Z"/><path fill="var(--verde)" fill-rule="evenodd" d="M49 0H82L90 8V21L84 27L91 46L78 40L72 28H59V44H49ZM59 10V19H77L79 17V12L77 10ZM97 44V0H107L125 25V0H135V44H125L107 19V44Z"/></g></svg><em>Pronto</em><small><b id="lobAg"></b> <span id="lobPapel"></span></small><label><span class="so-leitor">Seu nome</span><input id="nome" maxlength="14" autocomplete="off"></label></div>
@@ -68,7 +68,7 @@
 <section id="loja" hidden aria-label="Loja de armas">
   <header><h2>Arsenal</h2><b id="lojaCred"></b></header>
   <div id="grade"></div>
-  <footer><button id="colete" class="sec"><kbd>7</kbd><strong></strong></button><button id="andar" class="sec">Andar pela vila <kbd>B</kbd></button><button id="pronto">Começar rodada <kbd>G</kbd></button></footer>
+  <footer><button id="colete" class="sec"><kbd>7</kbd><strong></strong></button><button id="andar" class="sec">Andar pelo mapa <kbd>B</kbd></button><button id="pronto">Começar rodada <kbd>G</kbd></button></footer>
 </section>
 
 <section id="pausa" class="painel" hidden><h2>Pausa</h2>

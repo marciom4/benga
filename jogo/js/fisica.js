@@ -58,7 +58,7 @@ export function raio(o, d, max) {
     const t = -o.y / d.y;
     if (t > 0 && t < melhor) { melhor = t; achou = true; res.nx = 0; res.ny = 1; res.nz = 0; res.c = null; }
   }
-  const ix = 1 / d.x, iy = 1 / d.y, iz = 1 / d.z;
+  const ix = 1 / (d.x || 1e-9), iy = 1 / (d.y || 1e-9), iz = 1 / (d.z || 1e-9); // evita 0/0 quando a origem está na face de um bloco
   for (const c of G.colisores) {
     if (c.fantasma) continue;
     const ax = (c.x0 - o.x) * ix, bx = (c.x1 - o.x) * ix, ay = (c.y0 - o.y) * iy, by = (c.y1 - o.y) * iy, az = (c.z0 - o.z) * iz, bz = (c.z1 - o.z) * iz;
@@ -119,7 +119,7 @@ export class Nav {
     if (n < 100) { // jogador em cima de algo inalcançável: mira nos arredores
       for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) {
         const k = this.idx(p.x + a, p.z + b);
-        if (k >= 0 && this.alt[k] < 2.3 && D[k] === Infinity) { D[k] = Math.hypot(a, b); fila.push(k); }
+        if (k >= 0 && this.alt[k] < G.mapa.topo + 0.3 && D[k] === Infinity) { D[k] = Math.hypot(a, b); fila.push(k); }
       }
       this.espalhar(fila);
     }

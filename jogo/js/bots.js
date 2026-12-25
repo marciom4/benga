@@ -9,7 +9,7 @@ import { som } from './audio.js';
 
 export const TIMES = [{ nome: 'Aliados', cor: 0x35d6c0 }, { nome: 'Rivais', cor: 0xff4a3a }];
 const campos = new Map(); let nav;
-export const definirNav = (n) => (nav = n);
+export const definirNav = (n) => { nav = n; campos.clear(); };
 export function campo(x, z) { // campo de distâncias até um ponto, calculado uma vez
   const k = Math.round(x) + ',' + Math.round(z); if (!campos.has(k)) { const c = Object.create(nav); c.dist = new Float32Array(nav.dist.length); c.calcular({ x, z }); campos.set(k, c); } return campos.get(k);
 }

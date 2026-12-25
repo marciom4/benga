@@ -3,6 +3,7 @@ import { G, rnd } from './estado.js';
 import { AGENTES, ARMAS, ORDEM_ARMAS, DIFIC, SKINS } from './dados.js';
 import { perfil, salvarPerfil, nivel, patente, missoes, guarda } from './perfil.js';
 import { montarTimes, apelido } from './partida.js';
+import { MAPAS } from './mapas.js';
 import { icone, retrato } from './hud.js';
 import { ligarSom, som } from './audio.js';
 const $ = (i) => document.getElementById(i), IDS = Object.keys(AGENTES);
@@ -21,9 +22,10 @@ export function iniciarLobby(c) {
   $('jogar').onclick = jogar; $('trocarAg').onclick = () => ver('agentes'); $('confirmar').onclick = confirmar; $('desistir').onclick = () => { S = null; ver('jogar'); };
   for (const b of document.querySelectorAll('.vaga')) b.onclick = () => { // cada vaga: sorteio ou um agente fixo para o bot
     const i = +b.dataset.i, livre = IDS.filter((k) => k === vagas[i] || (k !== G.agente && !vagas.includes(k))); vagas[i] = livre[livre.indexOf(vagas[i]) + 1] || null; guarda.gravar('vagas', vagas); ligarSom(); som('clique'); cartazes(); };
-  $('chipFoto').onclick = () => ver('carreira'); if (G.mapaFoto) $('destaque').style.backgroundImage = `url(${G.mapaFoto})`;
+  $('chipFoto').onclick = () => ver('carreira'); mostrarMapa(); $('destaque').onclick = async () => { const ids = Object.keys(MAPAS), id = ids[(ids.indexOf(G.mapaId) + 1) % ids.length]; ligarSom(); som('clique'); botoes(); $('mapaNome').textContent = 'Montando…'; await new Promise((r) => setTimeout(r, 40)); await ctx.trocarMapa(id); mostrarMapa(); };
   escolher(guarda.ler('agente') || 'brisa', true); ver('jogar');
 }
+const mostrarMapa = () => { $('mapaNome').textContent = G.mapa.nome; if (G.mapaFoto) $('destaque').style.backgroundImage = `url(${G.mapaFoto})`; };
 let vagas = guarda.ler('vagas'); if (!Array.isArray(vagas) || vagas.length !== 4) vagas = [null, null, null, null]; vagas = vagas.map((k) => (AGENTES[k] ? k : null));
 function cartazes() {
   vagas = vagas.map((k) => (k === G.agente ? null : k)); const f = (k) => (G.cartaz?.[k] ? `url(${G.cartaz[k]})` : 'none'); $('meu').style.setProperty('--f', f(G.agente)); $('chipFoto').innerHTML = retrato(G.agente);
@@ -56,7 +58,7 @@ export function passoLobby(dt) {
   if (S.pronto && S.time.every((t) => t.trancado)) { S.fim = (S.fim ?? 0.9) - dt; if (S.fim <= 0) { const t = S.time; S = null; confronto(montarTimes(G.agente, perfil.nome, t)); } }
 }
 function confronto(P) {
-  const l = (s) => `<li style="--c:${AGENTES[s.agente].css}"><span class="ic">${retrato(s.agente)}</span><div><b>${esc(s.nome)}</b><small>${AGENTES[s.agente].nome}</small></div></li>`; $('vs').innerHTML = `<ul class="nos">${P.slots[0].map(l).join('')}</ul><div><h2>Vila Maré Alta</h2><p>Você começa ${G.atacante === 0 ? 'atacando' : 'defendendo'}</p></div><ul class="eles">${P.slots[1].map(l).join('')}</ul>`; $('vs').hidden = false; $('menu').hidden = true; som('suprema'); setTimeout(() => { ctx.disputa(); $('vs').hidden = true; }, 3200);
+  const l = (s) => `<li style="--c:${AGENTES[s.agente].css}"><span class="ic">${retrato(s.agente)}</span><div><b>${esc(s.nome)}</b><small>${AGENTES[s.agente].nome}</small></div></li>`; $('vs').innerHTML = `<ul class="nos">${P.slots[0].map(l).join('')}</ul><div><h2>${G.mapa.nome}</h2><p>Você começa ${G.atacante === 0 ? 'atacando' : 'defendendo'}</p></div><ul class="eles">${P.slots[1].map(l).join('')}</ul>`; $('vs').hidden = false; $('menu').hidden = true; som('suprema'); setTimeout(() => { ctx.disputa(); $('vs').hidden = true; }, 3200);
 }
 // ---------- arsenal ----------
 function arsenal() {

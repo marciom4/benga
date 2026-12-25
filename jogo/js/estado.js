@@ -8,7 +8,7 @@ export const G = {
   agente: 'brisa', dificuldade: 'normal',
   toque: matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches,
   colisores: [], inimigos: [], efeitos: [], projeteis: [], itens: [], aliados: [], fumacas: [], barreiras: [], modo: 'sobrevivencia',
-  cena: null, camera: null, jogador: null,
+  mapa: { topo: 2 }, cena: null, camera: null, jogador: null,
   opcoes: { sens: 1, volume: 0.7, qualidade: 'auto', autoTiro: true },
 };
 

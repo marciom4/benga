@@ -13,14 +13,13 @@ import * as fx from './efeitos.js';
 import { som } from './audio.js';
 
 let nav, navG, tNav = 0;
-export const iniciarNav = () => { nav = new Nav(0.38); navG = new Nav(0.9); return nav; };
-const LUGARES = [[-24, 21], [24, 21], [-10, 19], [10, 19], [-27, -28], [27, -28], [-24, 1], [24.8, 0], [0, -28.5], [-6, 14.2], [6.5, 14.2], [0, 18.5]];
+export const iniciarNav = (l) => { l ??= [new Nav(0.38), new Nav(0.9)]; [nav, navG] = l; return l; };
 const olhos = V(), alvo = V(), dirV = V(), tmp = V(), rumo = { x: 0, z: 0 };
 
 export function nascer(tipo, lugar) {
   const d = TIPOS[tipo], p = G.jogador.pos, n = d.chefe ? navG : nav;
-  if (!lugar) { const l = LUGARES.filter(([x, z]) => Math.hypot(x - p.x, z - p.z) > 15 && n.altura(x, z) < 2.5).sort(() => Math.random() - 0.5); lugar = l.find(([x, z]) => !visao(tmp.set(x, n.altura(x, z) + 1.5, z), G.camera.position)) || l[0]; }
-  const [x, z] = [lugar[0] + rnd(-0.8, 0.8), lugar[1] + rnd(-0.8, 0.8)], y = Math.min(2, n.altura(x, z)), vida = d.vida * DIFIC[G.dificuldade].vida;
+  if (!lugar) { const l = G.mapa.ondas.filter(([x, z]) => Math.hypot(x - p.x, z - p.z) > 15 && n.altura(x, z) < G.mapa.topo + 0.5).sort(() => Math.random() - 0.5); lugar = l.find(([x, z]) => !visao(tmp.set(x, n.altura(x, z) + 1.5, z), G.camera.position)) || l[0]; }
+  const [x, z] = [lugar[0] + rnd(-0.8, 0.8), lugar[1] + rnd(-0.8, 0.8)], y = Math.min(G.mapa.topo, n.altura(x, z)), vida = d.vida * DIFIC[G.dificuldade].vida;
   const m = criarInimigo(tipo), e = {
     tipo, d, ...m, pos: V(x, y + (d.voa ? 3.6 : 0), z), vel: V(), r: d.r, h: d.h, noChao: true, vida, max: vida, yaw: rnd(6), nasce: 0.9, estado: 'anda', t: rnd(0.5, 1.4), tiros: 0, ve: false, tVe: rnd(0.2), lado: sorteio([-1, 1]), tLado: 1,
     lento: 0, paralisa: 0, queima: 0, tQueima: 0, revela: 0, empurra: V(), passo: rnd(6), flash: 0, coice: 0, especial: 6, mira: 0, altVoo: rnd(2.6, 4),
@@ -49,7 +48,7 @@ function matar(e, critico, dir) {
   for (const x of e.raiox) x.visible = false;
   e.mats.fosco.emissive.setScalar(0); e.mats.metal.emissive.setScalar(0);
   if (e.pose) { tombar(e, dir); if (e.feixe) G.cena.remove(e.feixe); G.aoAbater?.(e, critico); return; }
-  const base = Math.round(Math.min(2, Math.max(0, nav.piso(e.pos.x, e.pos.z))));
+  const base = Math.round(Math.min(G.mapa.topo, Math.max(0, nav.piso(e.pos.x, e.pos.z))));
   for (const k in e.j) { const m = e.j[k]; m.userData.chao = base; fx.detrito(m, V(rnd(-2.5, 2.5) + (dir ? dir.x * 5 : 0), rnd(2, 6), rnd(-2.5, 2.5) + (dir ? dir.z * 5 : 0))); }
   G.cena.remove(e.raiz); if (e.feixe) G.cena.remove(e.feixe);
   G.aoAbater?.(e, critico);
@@ -122,7 +121,7 @@ export function passoInimigos(dt) {
     const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
     e.empurra.multiplyScalar(Math.exp(-3.2 * dt));
     e.vx = suave(e.vx || 0, mx * vel, 9, dt); e.vz = suave(e.vz || 0, mz * vel, 9, dt); e.vel.x = e.vx + e.empurra.x; e.vel.z = e.vz + e.empurra.z;
-    if (d.voa) e.vel.y = suave(e.vel.y, clamp(((nav.piso(e.pos.x, e.pos.z) < 3 ? Math.min(2, nav.piso(e.pos.x, e.pos.z)) : 0) + e.altVoo + Math.sin(G.tempo * 2 + e.passo) * 0.3 - e.pos.y) * 2, -4, 4) * (e.paralisa > 0 ? 0 : 1) + e.empurra.y, 5, dt);
+    if (d.voa) e.vel.y = suave(e.vel.y, clamp(((nav.piso(e.pos.x, e.pos.z) < G.mapa.topo + 1 ? Math.min(G.mapa.topo, nav.piso(e.pos.x, e.pos.z)) : 0) + e.altVoo + Math.sin(G.tempo * 2 + e.passo) * 0.3 - e.pos.y) * 2, -4, 4) * (e.paralisa > 0 ? 0 : 1) + e.empurra.y, 5, dt);
     else e.vel.y -= 20 * dt;
     moverCorpo(e, dt);
     // aparência

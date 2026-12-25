@@ -7,17 +7,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { G, V, clamp, lerp, suave, rnd, efeito } from './estado.js';
 import { ARMAS, AGENTES, ORDEM_ARMAS, RODADAS, SKINS } from './dados.js';
-import { criarCenario, SOL } from './cenario.js';
+import { criarMundo } from './cenario.js';
+import { usarMapa, navAtual } from './mapas.js';
 import { carregar, definirAniso } from './recursos.js';
 import { criarAgente } from './operador.js';
 import { criarArma } from './armas.js';
 import { iniciarTelaCheia, alternarTelaCheia } from './telacheia.js';
 import { criarJogador, vm } from './jogador.js';
-import { definirNav } from './bots.js';
 import * as partida from './partida.js';
 import { iniciarLobby, passoLobby, ver, girar, tabela } from './lobby.js';
 import { perfil, salvarPerfil, nivel as nivelP, patente, progresso, guarda } from './perfil.js';
-import { ferir, iniciarNav, nascer, passoInimigos, passoProjeteis, raioInimigos } from './inimigos.js';
+import { chaoEm } from './poderes.js';
+import { ferir, nascer, passoInimigos, passoProjeteis, raioInimigos } from './inimigos.js';
 import { raio } from './fisica.js';
 import * as fx from './efeitos.js';
 import * as hud from './hud.js';
@@ -30,7 +31,7 @@ const QUAL = { baixa: { pr: 0.8, ms: 0, sombra: 1024, bloom: false }, media: { p
 let q = QUAL[G.opcoes.qualidade] || (G.toque ? { ...QUAL.media, ms: 0 } : { ...QUAL.alta, pr: 1.5 });
 const quadro = () => new Promise((r) => setTimeout(r, 30));
 
-let renderer, comp, bloom, grade, mundo, agentes = [], nivel = 1, fila = [], tFila = 0, camMenu = { x: 0, pronto: false };
+const fotosMapa = {}; let renderer, comp, bloom, grade, mundo, agentes = [], nivel = 1, fila = [], tFila = 0, camMenu = { x: 0, pronto: false };
 
 function erroFatal(m) { $('carrega').innerHTML = '<p></p>'; $('carrega').firstChild.textContent = m; }
 
@@ -40,9 +41,10 @@ async function iniciar() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
   definirAniso(renderer.capabilities.getMaxAnisotropy());
   await carregar((k) => { $('carregaT').textContent = `Carregando texturas e agentes… ${Math.round(k * 100)}%`; $('carregaB').style.width = k * 100 + '%'; });
-  mundo = criarCenario(renderer, q); G.cena = mundo.cena; G.camera = new THREE.PerspectiveCamera(74, 1, 0.08, 900); vm.cena.environment = G.cena.environment; vm.cena.environmentIntensity = 0.7;
+  await Promise.race([Promise.all(['800 60px "Saira Condensed"', '800 60px "Saira Extra Condensed"'].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]); // os grafites e placas usam essas fontes
+  mundo = criarMundo(renderer, q); G.cena = mundo.cena; usarMapa(guarda.ler('mapa') || 'favela', mundo); G.camera = new THREE.PerspectiveCamera(74, 1, 0.08, 900); vm.cena.environment = G.cena.environment; vm.cena.environmentIntensity = 0.7;
   $('carregaT').textContent = 'Equipando os agentes…'; await quadro();
-  definirNav(iniciarNav()); criarJogador(); fx.iniciarEfeitos(G.cena); hud.iniciarHud(); partida.prepararMapa();
+  criarJogador(); fx.iniciarEfeitos(G.cena); hud.iniciarHud(); partida.prepararMapa();
   Object.values(AGENTES).forEach((a, i) => { const m = criarAgente(a); m.rotation.y = Math.PI; G.cena.add(m); agentes.push(m); });
   $('carregaT').textContent = 'Preparando as armas…'; await quadro();
   retratos(); loja();
@@ -66,7 +68,10 @@ function foto(id, skin, grande) { // retrato de uma arma, usado na loja e no ars
 function retratos() {
   const N = 320, cam = new THREE.PerspectiveCamera(20, 1, 0.1, 10); renderer.setPixelRatio(1); renderer.setSize(N, N, false); G.retrato = {}; G.cartaz = {}; foto('pardal', 'padrao'); const bg = estudio.background; renderer.setSize(N, N, false);
   Object.values(AGENTES).forEach((a, i) => { const m = agentes[i], p = m.position.clone(), y = m.rotation.y; estudio.background = new THREE.Color(a.corHex).lerp(new THREE.Color(0x0f1a26), 0.45); estudio.add(m); m.position.set(0, 0, 0); m.rotation.y = -0.35; m.updateMatrixWorld(true); const h = 1.6 * a.forma.altura; cam.position.set(-0.25, h + 0.06, 1.95); cam.lookAt(0.02, h - 0.03, 0); renderer.render(estudio, cam); G.retrato[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.88); estudio.background = new THREE.Color(0x07150c); renderer.setSize(600, 960, false); cam.aspect = 300 / 480; cam.updateProjectionMatrix(); cam.position.set(-0.5, 1.45, 4.1); cam.lookAt(0, 1.22, 0); renderer.render(estudio, cam); G.cartaz[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.86); renderer.setSize(N, N, false); cam.aspect = 1; cam.updateProjectionMatrix(); G.cena.add(m); m.position.copy(p); m.rotation.y = y; });
-  estudio.background = bg; for (const m of agentes) m.visible = false; renderer.setSize(960, 540, false); const c2 = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 900); c2.position.set(6, 4.4, -25); c2.lookAt(-1, 4, 0); renderer.render(G.cena, c2); G.mapaFoto = renderer.domElement.toDataURL('image/jpeg', 0.85); for (const m of agentes) m.visible = true;
+  estudio.background = bg; fotoMapa();
+}
+function fotoMapa() { // imagem do mapa em destaque no lobby
+  if (fotosMapa[G.mapaId]) { G.mapaFoto = fotosMapa[G.mapaId]; return; } renderer.setPixelRatio(1); for (const m of agentes) m.visible = false; renderer.setSize(960, 540, false); const c2 = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 900); c2.position.set(6, 4.4, -25); c2.lookAt(-1, 4, 0); renderer.render(G.cena, c2); G.mapaFoto = fotosMapa[G.mapaId] = renderer.domElement.toDataURL('image/jpeg', 0.85); for (const m of agentes) m.visible = true;
 }
 const loja = () => hud.montarLoja(Object.fromEntries(ORDEM_ARMAS.map((id) => [id, foto(id, perfil.skins[id] || 'padrao')])), comprar);
 function tamanho() {
@@ -89,7 +94,7 @@ function passo(dt) {
   }
   if (!G.pausado) {
     fx.passoEfeitos(dt, renderer.domElement.height); fx.passoNumeros(dt); fx.desenharBalas(); const f = mundo.fonte;
-    if (Math.random() < dt * 60) { const a = rnd(6.28); for (const [y, r, v] of [[f.y, 0, 1.6], [2.1, 1.35, 0.5]]) fx.nevoa(f.x + Math.cos(a) * r, y, f.z + Math.sin(a) * r, Math.cos(a) * 0.9, v, Math.sin(a) * 0.9, 0.9, 0.09, 0.3, 0xeaf6f4, 0.5); }
+    if (f && Math.random() < dt * 60) { const a = rnd(6.28); for (const [y, r, v] of [[f.y, 0, 1.6], [2.1, 1.35, 0.5]]) fx.nevoa(f.x + Math.cos(a) * r, y, f.z + Math.sin(a) * r, Math.cos(a) * 0.9, v, Math.sin(a) * 0.9, 0.9, 0.09, 0.3, 0xeaf6f4, 0.5); }
   }
   grade.uniforms.vida.value = suave(grade.uniforms.vida.value, jogo && J.vida <= 0 ? 0 : jogo && J.vida < 30 ? 0.55 : 1, 4, dt); grade.uniforms.noite.value = suave(grade.uniforms.noite.value, jogo && G.noite > 0.4 ? 1 : 0, 4, dt); grade.uniforms.vel.value = jogo ? clamp((G.fovExtra || 0) / 10 + (G.dor || 0), 0, 2) : 0;
   comp.passoArma.enabled = jogo; renderer.info.reset(); comp.render(dt);
@@ -127,24 +132,24 @@ function preparar(reposicionar) {
 function combater() {
   if (G.modo === 'disputa') return partida.liberar();
   if (G.fase !== 'preparo') return; if (G.lojaAberta) fecharLoja(); G.fase = 'combate'; const n = G.rodada, b = RODADAS[(n - 1) % RODADAS.length], k = 1 + Math.floor((n - 1) / RODADAS.length) * 0.5; fila = []; for (const t in b) for (let i = 0; i < Math.round(b[t] * (t === 'colosso' ? 1 : k)); i++) fila.push(t); fila.sort(() => Math.random() - 0.5); if (b.colosso) { fila = ['colosso', ...fila.filter((t) => t !== 'colosso')]; }
-  tFila = 1.2; som('rodada'); hud.anunciar(b.colosso ? 'O Colosso chegou' : `Rodada ${n}`, b.colosso ? 'Mire na cabeça e saia de perto quando ele pisar' : `${fila.length} invasores na vila`);
+  tFila = 1.2; som('rodada'); hud.anunciar(b.colosso ? 'O Colosso chegou' : `Rodada ${n}`, b.colosso ? 'Mire na cabeça e saia de perto quando ele pisar' : `${fila.length} invasores no mapa`);
 }
 function rodadas(dt) {
   if (G.fase === 'preparo') { if ((G.relogio -= dt) <= 0) combater(); return; } if (G.fase !== 'combate') return;
   if (fila.length && (tFila -= dt) <= 0) { const max = 6 + Math.min(5, G.rodada); if (G.inimigos.length < max) { nascer(fila.shift()); tFila = rnd(0.35, 0.9); } else tFila = 0.4; }
   if (!fila.length && !G.inimigos.length) {
     G.projeteis.length = 0; const bonus = 1200 + G.rodada * 200; G.creditos += bonus; const venceu = G.rodada === RODADAS.length; G.rodada++; G.fase = 'intervalo'; som(venceu ? 'vitoria' : 'rodada');
-    if (venceu) { salvar(); efeito(1.8, null, () => G.fase === 'intervalo' && G.modo === 'sobrevivencia' && fim(true)); } else { hud.anunciar('Vila limpa', `Bônus de ${bonus} créditos`); efeito(2.6, null, () => G.fase === 'intervalo' && G.modo === 'sobrevivencia' && preparar(false)); }
+    if (venceu) { salvar(); efeito(1.8, null, () => G.fase === 'intervalo' && G.modo === 'sobrevivencia' && fim(true)); } else { hud.anunciar(G.mapa.limpo, `Bônus de ${bonus} créditos`); efeito(2.6, null, () => G.fase === 'intervalo' && G.modo === 'sobrevivencia' && preparar(false)); }
   }
 }
 G.aoAbater = (e, critico, info) => { if (G.modo !== 'sobrevivencia') return partida.aoAbater(e, critico, info); const J = G.jogador; G.abates++; if (critico) G.criticos++; G.creditos += e.d.valor; J.carga(critico ? 11 : 8); som('abate'); hud.feed(e.d.nome, critico, e.d.valor); if (G.agente === 'brasa' && J.vida > 0) J.vida = Math.min(J.max, J.vida + 12); const s = Math.random(); if (s < 0.2) item('vida', e.pos); else if (s < 0.45) item('municao', e.pos); };
 G.aoMorrer = (por) => { if (G.modo === 'disputa') return partida.aoMorrer(por); G.fase = 'morto'; som('derrota'); soltarTudo(); efeito(1.7, null, () => G.fase === 'morto' && fim(false)); };
 function fim(venceu) {
-  soltarTudo(); soltar(); G.pausado = true; const p = G.tiros ? Math.round((G.acertos / G.tiros) * 100) : 0; $('fimT').textContent = venceu ? 'Setor limpo' : 'Você caiu'; $('fimS').textContent = venceu ? 'O Colosso caiu e a vila está segura.' : `Você caiu na rodada ${G.rodada}. Dá para tentar a mesma rodada de novo.`;
+  soltarTudo(); soltar(); G.pausado = true; const p = G.tiros ? Math.round((G.acertos / G.tiros) * 100) : 0; $('fimT').textContent = venceu ? 'Setor limpo' : 'Você caiu'; $('fimS').textContent = venceu ? 'O Colosso caiu e o mapa está seguro.' : `Você caiu na rodada ${G.rodada}. Dá para tentar a mesma rodada de novo.`;
   const xp = G.abates * 10 + G.rodada * 40 + progresso({ planta: G.rodada, abates: G.abates, cabeca: G.criticos }); perfil.xp += xp; salvarPerfil(); $('fimS').textContent += ` +${xp} XP.`; $('fimGo').hidden = false; $('fimSair').textContent = 'Voltar ao lobby'; $('fimN').className = ''; $('fimN').innerHTML = [['Invasores abatidos', G.abates], ['Tiros na cabeça', G.criticos], ['Precisão', p + '%']].map(([a, b]) => `<div><dd>${b}</dd><dt>${a}</dt></div>`).join(''); $('fimGo').textContent = venceu ? 'Continuar no infinito' : 'Tentar de novo'; $('fim').hidden = false; $('fimGo').focus();
 }
 // itens largados pelos robôs
-function item(tipo, p) { const c = tipo === 'vida' ? 0x3fd07a : 0x4aa8ff, m = new THREE.Group(), t = new THREE.MeshStandardMaterial({ color: 0xfaf3e4, roughness: 0.4 }), l = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2) }), cx = (a, b, e, z, mt) => { const k = new THREE.Mesh(new THREE.BoxGeometry(a, b, e), mt); k.position.z = z; m.add(k); }; cx(0.36, 0.28, 0.2, 0, t); if (tipo === 'vida') { cx(0.18, 0.055, 0.23, 0, l); cx(0.055, 0.18, 0.23, 0, l); } else for (const x of [-0.08, 0, 0.08]) { const k = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.11, 4, 8), l); k.scale.z = 4.5; k.position.x = x; m.add(k); } const pos = V(p.x, G.fase && p.y > 1.4 && p.z > 15.5 ? 2 : Math.min(p.y, 2), p.z); if (p.y > 2.3 || p.y < 1.4) pos.y = p.z > 16 ? 2 : 0; m.position.copy(pos); G.cena.add(m); G.itens.push({ tipo, pos, m, t: 25, c }); }
+function item(tipo, p) { const c = tipo === 'vida' ? 0x3fd07a : 0x4aa8ff, m = new THREE.Group(), t = new THREE.MeshStandardMaterial({ color: 0xfaf3e4, roughness: 0.4 }), l = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2) }), cx = (a, b, e, z, mt) => { const k = new THREE.Mesh(new THREE.BoxGeometry(a, b, e), mt); k.position.z = z; m.add(k); }; cx(0.36, 0.28, 0.2, 0, t); if (tipo === 'vida') { cx(0.18, 0.055, 0.23, 0, l); cx(0.055, 0.18, 0.23, 0, l); } else for (const x of [-0.08, 0, 0.08]) { const k = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.11, 4, 8), l); k.scale.z = 4.5; k.position.x = x; m.add(k); } const pos = V(p.x, chaoEm(p.x, p.z, p.y), p.z); m.position.copy(pos); G.cena.add(m); G.itens.push({ tipo, pos, m, t: 25, c }); }
 function itens(dt) {
   const J = G.jogador; for (let i = G.itens.length - 1; i >= 0; i--) { const k = G.itens[i]; k.t -= dt; k.m.rotation.y += dt * 1.8; k.m.position.y = k.pos.y + 0.55 + Math.sin(G.tempo * 3 + i) * 0.08; k.m.visible = k.t > 4 || Math.sin(k.t * 14) > 0; if (Math.random() < dt * 7) fx.brasa(k.pos.x + rnd(-0.2, 0.2), k.pos.y + 0.2, k.pos.z + rnd(-0.2, 0.2), 0, 0.8, 0, 0.8, 0.07, 0, k.c, 3);
     const perto = Math.hypot(J.pos.x - k.pos.x, J.pos.z - k.pos.z) < 1.3 && Math.abs(J.pos.y - k.pos.y) < 1.6 && J.vida > 0; if (perto && k.tipo === 'vida' && J.vida >= J.max) continue;
@@ -174,13 +179,16 @@ function tecla(c) {
   if (G.lojaAberta) { const n = +c.replace(/Digit|Numpad/, ''); if (n >= 1 && n <= 6) { comprar(ORDEM_ARMAS[n - 1]); return true; } if (n === 7) { comprar('colete'); return true; } return false; }
   const J = G.jogador; if (c === 'KeyR') { J.recarregar(); return true; } if (c === 'KeyQ' || c === 'KeyE' || c === 'KeyX') { J.poder(c[3].toLowerCase()); return true; } if (c === 'Digit1') { J.trocar(J.primaria); return true; } if (c === 'Digit2') { J.trocar('pardal'); return true; } return false;
 }
+async function trocarMapa(id) {
+  usarMapa(id, mundo); guarda.gravar('mapa', G.mapaId); vm.cena.environment = G.cena.environment; if (estudio) estudio.environment = G.cena.environment; hud.desenharMapa(); renderer.shadowMap.needsUpdate = true; fotoMapa(); tamanho();
+}
 function menus() {
-  iniciarTelaCheia(); iniciarLobby({ disputa, treino, sobrevivencia: (v) => { if (v) { G.agente = v.g.agente; G.dificuldade = v.g.dificuldade; } comecar(v); }, foto, skinMudou: loja });
+  iniciarTelaCheia(); iniciarLobby({ trocarMapa, disputa, treino, sobrevivencia: (v) => { if (v) { G.agente = v.g.agente; G.dificuldade = v.g.dificuldade; } comecar(v); }, foto, skinMudou: loja });
   $('retomar').onclick = retomar; $('sair').onclick = $('fimSair').onclick = sair; $('pronto').onclick = combater; $('andar').onclick = fecharLoja;
   $('fimGo').onclick = () => { const s = guarda.ler('partida') || null; if (s) comecar(s); else { const J = G.jogador; $('fim').hidden = true; G.pausado = false; limpar(); J.vida = J.max; preparar(true); } };
   const op = $('opcoes'); for (const b of document.querySelectorAll('.abreOp')) b.onclick = () => { ligarSom(); op.showModal(); }; $('opFechar').onclick = () => op.close();
   const O = G.opcoes, sv = () => guarda.gravar('opcoes', O); $('opSens').value = O.sens; $('opVol').value = O.volume; $('opQual').value = O.qualidade; $('opAuto').checked = O.autoTiro; $('opSens').oninput = (e) => { O.sens = +e.target.value; sv(); }; $('opVol').oninput = (e) => { volume(+e.target.value); sv(); }; $('opAuto').onchange = (e) => { O.autoTiro = e.target.checked; sv(); };
   $('opQual').onchange = (e) => { O.qualidade = e.target.value; sv(); q = QUAL[O.qualidade] || q; bloom.enabled = q.bloom; nivel = 1; mundo.sol.shadow.mapSize.setScalar(q.sombra); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; tamanho(); };
 }
-window.jogo = { ferir, partida, disputa, treino, comecar, ver, G, E, nascer, combater, comprar, fecharLoja, passo, comp: () => comp, renderer: () => renderer };
+window.jogo = { nav: () => navAtual(), ferir, partida, disputa, treino, comecar, ver, G, E, nascer, combater, comprar, fecharLoja, passo, comp: () => comp, renderer: () => renderer };
 iniciar().catch((e) => { console.error(e); erroFatal('O jogo não conseguiu carregar. Recarregue a página para tentar de novo.'); });

@@ -20,8 +20,11 @@ export const retrato = (a) => (G.retrato?.[a] ? `<img src="${G.retrato[a]}" alt=
 let mapa, mx, base; const El = {};
 export function iniciarHud() {
   for (const i of ['hud', 'vida', 'vidaN', 'escudoN', 'escudo', 'pente', 'reserva', 'armaNome', 'rodada', 'relogio', 'creditos', 'mira', 'acerto', 'dor', 'avisos', 'grito', 'setas', 'feed', 'chefe', 'chefeB', 'luneta', 'recarga', 'placar', 'marcos', 'acao']) El[i] = $(i);
-  mapa = $('mapa'); mx = mapa.getContext('2d'); base = document.createElement('canvas'); base.width = base.height = 272; const b = base.getContext('2d'); b.fillStyle = '#8d9290'; b.fillRect(0, 0, 272, 272); b.fillStyle = '#34505a'; b.fillRect(0, 0, 272, 10);
-  for (const c of [...G.colisores].sort((a, d) => a.y1 - d.y1)) { if (c.fantasma) continue; b.fillStyle = c.y1 > 3 ? '#1f2528' : c.y1 > 2.3 ? '#454f53' : c.y1 >= 1.9 && c.x1 - c.x0 > 20 ? '#a7abaa' : c.y1 < 1.9 && c.y1 - c.y0 < 1.9 && c.z0 > 11.9 && c.z1 < 16.1 ? '#989d9b' : '#5c6568'; b.fillRect((c.x0 + 34) * 4, (c.z0 + 34) * 4, (c.x1 - c.x0) * 4, (c.z1 - c.z0) * 4); }
+  mapa = $('mapa'); mx = mapa.getContext('2d'); desenharMapa();
+}
+export function desenharMapa() { // planta do mapa atual, usada no minimapa
+  base = document.createElement('canvas'); base.width = base.height = 272; const b = base.getContext('2d'); b.fillStyle = '#8d9290'; b.fillRect(0, 0, 272, 272); b.fillStyle = '#34505a'; b.fillRect(0, 0, 272, 10);
+  for (const c of [...G.colisores].sort((a, d) => a.y1 - d.y1)) { if (c.fantasma) continue; b.fillStyle = c.x1 - c.x0 > 40 && c.z1 - c.z0 > 10 ? (c.y1 > 3 ? '#b9bdbb' : '#a7abaa') : c.y1 - c.y0 > 2.9 ? '#1f2528' : c.degrau ? '#989d9b' : '#5c6568'; b.fillRect((c.x0 + 34) * 4, (c.z0 + 34) * 4, (c.x1 - c.x0) * 4, (c.z1 - c.z0) * 4); }
 }
 export function montarPoderes() {
   const a = AGENTES[G.agente]; document.documentElement.style.setProperty('--ag', a.css);
@@ -80,7 +83,7 @@ function marco(id, x, y, z, texto, classe) {
 }
 export function passoDisputaHud(P, dt) {
   const J = G.jogador, N = P.nucleo, plantado = N.estado === 'plantado', seg = Math.ceil(G.fase === 'preparo' ? G.relogio : plantado ? N.t : Math.max(0, 100 - P.t)); txt($('tempo'), G.fase === 'intervalo' ? '–' : `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`); $('tempo').classList.toggle('alerta', plantado); txt($('fase'), G.fase === 'preparo' ? 'Compra' : plantado ? `Núcleo em ${N.ponto}` : G.atacante === 0 ? 'Ataque' : 'Defesa');
-  for (const m of marcos.values()) m._v = false; const dist = (p) => `${Math.round(Math.hypot(p.x - J.pos.x, p.z - J.pos.z))} m`; for (const [k, x] of [['A', 17.5], ['B', -17.5]]) if (!plantado) marco('p' + k, x, 4.6, 22.4, k, 'fixo ponto'); if (plantado) marco('n', N.pos.x, N.pos.y + 1.3, N.pos.z, 'Núcleo ' + dist(N.pos), 'fixo nucleo'); else if (N.estado === 'chao' && (G.atacante === 0)) marco('n', N.pos.x, N.pos.y + 1, N.pos.z, 'Pegue o Núcleo ' + dist(N.pos), 'fixo nucleo');
+  for (const m of marcos.values()) m._v = false; const dist = (p) => `${Math.round(Math.hypot(p.x - J.pos.x, p.z - J.pos.z))} m`; for (const [k, x] of Object.entries(G.mapa.pontos)) if (!plantado) marco('p' + k, x.x, G.mapa.topo + 2.6, x.z, k, 'fixo ponto'); if (plantado) marco('n', N.pos.x, N.pos.y + 1.3, N.pos.z, 'Núcleo ' + dist(N.pos), 'fixo nucleo'); else if (N.estado === 'chao' && (G.atacante === 0)) marco('n', N.pos.x, N.pos.y + 1, N.pos.z, 'Pegue o Núcleo ' + dist(N.pos), 'fixo nucleo');
   for (const e of G.aliados) if (!e.morto && e !== J.assistindo) marco(e.slot.nome, e.pos.x, e.pos.y + e.h + 0.35, e.pos.z, e.slot.nome + (N.dono === e ? ' ◆' : ''), 'aliado'); for (const [k, m] of marcos) if (!m._v) { m.remove(); marcos.delete(k); }
   const at = P.ator === J, a = El.acao; let t = ''; if (at) t = P.podeAgir === 'plantar' ? 'Plantando' : 'Desarmando'; else if (P.podeAgir) t = G.toque ? `Segure Usar para ${P.podeAgir}` : `Segure F para ${P.podeAgir}`; else if (P.ator && G.fase === 'combate' && P.ator.time === 1) t = G.atacante === 1 ? '' : 'Alguém está desarmando'; else if (J.assistindo) t = `Assistindo ${J.assistindo.slot.nome}. Clique para trocar`; else if (G.fase === 'preparo' && !G.lojaAberta) t = G.toque ? 'Fase de compra' : 'B abre o arsenal, G começa já'; a.hidden = !t; txt($('acaoT'), t); $('acaoB').style.transform = `scaleX(${at ? P.prog / P.total : 0})`; $('tUsar').hidden = !P.podeAgir;
 }

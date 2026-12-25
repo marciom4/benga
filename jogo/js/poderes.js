@@ -12,7 +12,7 @@ const olhar = () => G.camera.getWorldDirection(V());
 const plano = () => { const d = olhar(); d.y = 0; return d.normalize(); };
 const perto = (p, r) => G.inimigos.filter((e) => centro(e).distanceTo(p) < r + e.r);
 const area = (p, r, dano, empurrao = 0, cb) => { for (const e of perto(p, r)) { const d = centro(e).sub(p), l = d.length() || 1; d.divideScalar(l); if (empurrao && !e.d.chefe) { e.empurra.addScaledVector(d, empurrao); e.vel.y = empurrao * 0.35; } cb?.(e); ferir(e, dano * (1 - (l / (r + 1)) * 0.45), { dir: d }); } };
-const chaoEm = (x, z, y) => { const h = raio(V(x, y + 1.2, z), V(0, -1, 0), 12); return h ? y + 1.2 - h.t : 0; };
+export const chaoEm = (x, z, y) => { const h = raio(V(x, y + 1.2, z), V(0, -1, 0), 12); return h ? y + 1.2 - h.t : 0; };
 
 const RUIDO = `float h(vec2 p){p=fract(p*vec2(123.3,456.2));p+=dot(p,p+45.3);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.55+n(p*2.1+3.)*.3+n(p*4.3+9.)*.15;}`;
 const sombreado = (frag, extra = {}) => new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, a: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 u;varying vec3 nn,vv;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);nn=normalMatrix*normal;vv=-p.xyz;gl_Position=projectionMatrix*p;}', fragmentShader: `varying vec2 u;varying vec3 nn,vv;uniform float t,a;${RUIDO}void main(){${frag}}`, ...extra });
@@ -100,7 +100,7 @@ export const PODERES = {
     q() { const o = G.camera.position, d = olhar(), h = raio(o, d, 38), p = o.clone().addScaledVector(d, h ? Math.max(1, h.t - 0.4) : 38); p.y = chaoEm(p.x, p.z, p.y); cortina(p, 13); },
     e() {
       const J = G.jogador, o = G.camera.position, d = olhar(), h = raio(o, d, 14); let t = h ? h.t - 0.5 : 14, ok = false; const p = V();
-      for (; t > 2; t -= 0.4) { p.copy(o).addScaledVector(d, t); p.y = chaoEm(p.x, p.z, p.y); if (p.y < 2.3 && livre(p.x, p.y + 0.02, p.z, J.r, 1.75)) { ok = true; break; } }
+      for (; t > 2; t -= 0.4) { p.copy(o).addScaledVector(d, t); p.y = chaoEm(p.x, p.z, p.y); if (p.y < G.mapa.topo + 0.3 && livre(p.x, p.y + 0.02, p.z, J.r, 1.75)) { ok = true; break; } }
       if (!ok) { G.aviso?.('Sem espaço para o Passo sombrio'); som('negado'); return false; }
       for (const q of [J.pos.clone(), p]) { fx.anel(q, 0xb08cff, 2, 0.5); for (let i = 0; i < 24; i++) fx.brasa(q.x + rnd(-0.4, 0.4), q.y + rnd(1.8), q.z + rnd(-0.4, 0.4), rnd(-1, 1), rnd(1, 3), rnd(-1, 1), 0.7, 0.2, 0, 0xb08cff, 2.4); } J.pos.copy(p); J.vel.set(0, 0, 0); G.fovExtra = 26; som('vento');
     },

@@ -41,7 +41,10 @@ def reboco(): # pintura limpa, com pinceladas largas e pouco desgaste
     lasca = liga(.7, .706, fbm(7, 118, 5)); borda = liga(.68, .70, fbm(7, 118, 5)) * (1 - lasca); c = mistura(c, cor(206, 196, 182), lasca); c *= (1 + .05 * borda)[..., None]
     trinca = (1 - liga(0, .004, r)) * liga(.56, .64, fbm(3, 71, 3)); c *= (1 - .3 * trinca)[..., None]
     salvar('reboco', c, g * .1 + f * .035 + p * .05 - lasca * .12 - trinca * .15, .84 + f * .08, 2)
-def tijolo(): c, h, r = alvenaria(15); salvar('tijolo', c, h, r, 4)
+def tijolo(): # tijolo baiano: blocos grandes e alaranjados, com frisos e massa sobrando
+    m, id_, a, b = tijolos(12, 18, .1, 15, .004); f = fbm(96, 15, 3); g = fbm(6, 16, 5); fr = .5 + .5 * np.cos(b * np.pi * 10); e = liga(.66, .72, fbm(9, 44, 5))
+    c = mistura(cor(196, 106, 70), cor(224, 142, 100), id_) * (.88 + .16 * g)[..., None] * (.94 + .08 * f)[..., None] * (.94 + .07 * fr)[..., None]
+    k = np.maximum(1 - m, e * .8); c = mistura(c, cor(186, 178, 166) * (.88 + .16 * f)[..., None], k); salvar('tijolo', c, m * .5 + fr * m * .1 + e * .15 + f * .08, .9 + f * .06, 3)
 def pedra(): # lajes grandes e claras, de borda macia
     m, id_, a, b = tijolos(4, 6, .035, 8, .003); f = fbm(128, 2, 3); g = fbm(7, 4, 5); p = fbm(5, 5, 4, 3); G = fbm(2, 6, 4); bo = liga(0, .1, np.minimum(np.minimum(a, 1 - a) * 1.5, np.minimum(b, 1 - b)))
     c = mistura(cor(196, 186, 170), cor(222, 212, 196), id_); c = mistura(c, cor(182, 180, 178), liga(.8, .9, id_)) * (.9 + .14 * liga(.4, .6, g))[..., None] * (.96 + .06 * liga(.45, .55, p))[..., None] * (.97 + .05 * f)[..., None]
