@@ -10,5 +10,5 @@ const NOMES = ['reboco', 'tijolo', 'pedra', 'calcada', 'telha', 'madeira', 'cant
 export async function carregar(aviso) {
   let feito = 0; const total = NOMES.length + 1, conta = (p) => p.then((r) => { aviso?.(++feito / total); return r; });
   const jogo = (n) => conta(Promise.all([uma(`texturas/${n}_cor.jpg`, true), uma(`texturas/${n}_normal.jpg`), uma(`texturas/${n}_rug.jpg`)]).then(([map, normalMap, roughnessMap]) => { TEX[n] = { map, normalMap, roughnessMap }; }));
-  await Promise.all([...NOMES.map(jogo), conta(Promise.all([new GLTFLoader().loadAsync(new URL('modelos/operador.glb', base).href), uma('modelos/operador_cor.jpg', true, false), uma('modelos/operador_normal.jpg', false, false)]).then(([g, map, normalMap]) => Object.assign(OPER, { cena: g.scene, clipes: g.animations, map, normalMap })))]);
+  await Promise.all([...NOMES.map(jogo), conta(Promise.all([import('../modelos/operador.js').then((m) => new GLTFLoader().parseAsync(Uint8Array.from(atob(m.default), (c) => c.charCodeAt(0)).buffer, '')), uma('modelos/operador_cor.jpg', true, false), uma('modelos/operador_normal.jpg', false, false)]).then(([g, map, normalMap]) => Object.assign(OPER, { cena: g.scene, clipes: g.animations, map, normalMap })))]);
 }

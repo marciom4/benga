@@ -1,6 +1,6 @@
-"""Prepara modelos/operador.glb: tira as imagens embutidas (viram JPG à parte) e os dados que o jogo não usa.
+"""Prepara modelos/operador.js: tira as imagens embutidas (viram JPG à parte) e os dados que o jogo não usa.
 Uso: python3 separar_modelo.py Soldier.glb ../modelos"""
-import io, json, struct, sys
+import base64, io, json, struct, sys
 from PIL import Image
 ent, sai = sys.argv[1:3]
 b = open(ent, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n
@@ -33,4 +33,5 @@ for a in j['animations']:
     for s in a['samplers']: s['input'] = mapa[s['input']]; s['output'] = mapa[s['output']]
 dados += b'\0' * (-len(dados) % 4); j['accessors'] = acs; j['bufferViews'] = novos; j['buffers'] = [{'byteLength': len(dados)}]
 t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
-open(f'{sai}/operador.glb', 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(t) + len(dados)) + struct.pack('<I4s', len(t), b'JSON') + t + struct.pack('<I4s', len(dados), b'BIN\0') + dados)
+glb = struct.pack('<4sII', b'glTF', 2, 28 + len(t) + len(dados)) + struct.pack('<I4s', len(t), b'JSON') + t + struct.pack('<I4s', len(dados), b'BIN\0') + dados
+open(f'{sai}/operador.js', 'w').write("// Gerado por ferramentas/separar_modelo.py: o GLB em base64, porque arquivos .glb não abrem em link público.\nexport default '" + base64.b64encode(glb).decode() + "';\n")
