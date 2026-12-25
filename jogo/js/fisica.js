@@ -12,15 +12,21 @@ const EPS = 1e-4, DEGRAU = 0.55;
 const sobrepoe = (c, x, y, z, r, h) =>
   x + r > c.x0 + EPS && x - r < c.x1 - EPS && z + r > c.z0 + EPS && z - r < c.z1 - EPS && y + h > c.y0 + EPS && y < c.y1 - EPS;
 
+// índice por células de 8 m: cada corpo só testa o que está perto
+let refC = null, qtd = -1, grade = new Map(); const VAZIO = [];
+function perto(x, z) {
+  if (refC !== G.colisores || qtd !== G.colisores.length) { refC = G.colisores; qtd = refC.length; grade = new Map(); for (const c of refC) for (let i = Math.floor((c.x0 - 2) / 8); i <= Math.floor((c.x1 + 2) / 8); i++) for (let j = Math.floor((c.z0 - 2) / 8); j <= Math.floor((c.z1 + 2) / 8); j++) { const k = i * 1000 + j; let l = grade.get(k); if (!l) grade.set(k, (l = [])); l.push(c); } }
+  return grade.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) || VAZIO;
+}
 export function livre(x, y, z, r, h) {
-  for (const c of G.colisores) if (sobrepoe(c, x, y, z, r, h)) return false;
+  for (const c of perto(x, z)) if (sobrepoe(c, x, y, z, r, h)) return false;
   return true;
 }
 
 function eixo(b, e, d) {
   const p = b.pos;
   p[e] += d;
-  for (const c of G.colisores) {
+  for (const c of perto(p.x, p.z)) {
     if (!sobrepoe(c, p.x, p.y, p.z, b.r, b.h)) continue;
     const sobe = c.y1 - p.y;
     if (b.noChao && sobe <= DEGRAU && livre(p.x, c.y1, p.z, b.r, b.h)) { p.y = c.y1; continue; }
@@ -41,7 +47,7 @@ export function moverCorpo(b, dt) {
     const dy = b.vel.y * s, p = b.pos;
     p.y += dy;
     b.noChao = false;
-    for (const c of G.colisores) {
+    for (const c of perto(p.x, p.z)) {
       if (!sobrepoe(c, p.x, p.y, p.z, b.r, b.h)) continue;
       if (dy <= 0) { p.y = c.y1; b.noChao = true; } else p.y = c.y0 - b.h;
       b.vel.y = 0;
@@ -60,7 +66,7 @@ export function raio(o, d, max) {
   }
   const ix = 1 / (d.x || 1e-9), iy = 1 / (d.y || 1e-9), iz = 1 / (d.z || 1e-9); // evita 0/0 quando a origem está na face de um bloco
   for (const c of G.colisores) {
-    if (c.fantasma) continue;
+    if (c.fantasma || (d.x > 0 ? c.x1 < o.x || c.x0 > o.x + d.x * melhor : c.x0 > o.x || c.x1 < o.x + d.x * melhor)) continue;
     const ax = (c.x0 - o.x) * ix, bx = (c.x1 - o.x) * ix, ay = (c.y0 - o.y) * iy, by = (c.y1 - o.y) * iy, az = (c.z0 - o.z) * iz, bz = (c.z1 - o.z) * iz;
     const mx = Math.min(ax, bx), my = Math.min(ay, by), mz = Math.min(az, bz);
     const t0 = Math.max(mx, my, mz), t1 = Math.min(Math.max(ax, bx), Math.max(ay, by), Math.max(az, bz));
@@ -87,7 +93,7 @@ export function visao(a, b) {
 }
 
 // ---------- navegação: campo de distâncias a partir do jogador ----------
-export const N = 64, M = 32;
+export const N = 128, M = 64;
 export class Nav {
   constructor(folga) {
     this.alt = new Float32Array(N * N); // altura para andar (99 = bloqueado)

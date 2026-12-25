@@ -23,8 +23,8 @@ export function iniciarHud() {
   mapa = $('mapa'); mx = mapa.getContext('2d'); desenharMapa();
 }
 export function desenharMapa() { // planta do mapa atual, usada no minimapa
-  base = document.createElement('canvas'); base.width = base.height = 272; const b = base.getContext('2d'); b.fillStyle = '#8d9290'; b.fillRect(0, 0, 272, 272); b.fillStyle = '#34505a'; b.fillRect(0, 0, 272, 10);
-  for (const c of [...G.colisores].sort((a, d) => a.y1 - d.y1)) { if (c.fantasma) continue; b.fillStyle = c.x1 - c.x0 > 40 && c.z1 - c.z0 > 10 ? (c.y1 > 3 ? '#b9bdbb' : '#a7abaa') : c.y1 - c.y0 > 2.9 ? '#1f2528' : c.degrau ? '#989d9b' : '#5c6568'; b.fillRect((c.x0 + 34) * 4, (c.z0 + 34) * 4, (c.x1 - c.x0) * 4, (c.z1 - c.z0) * 4); }
+  base = document.createElement('canvas'); base.width = base.height = 512; const b = base.getContext('2d'); b.fillStyle = '#8d9290'; b.fillRect(0, 0, 512, 512);
+  for (const c of [...G.colisores].sort((a, d) => a.y1 - d.y1)) { if (c.fantasma) continue; b.fillStyle = c.x1 - c.x0 > 40 && c.z1 - c.z0 > 10 ? (c.y1 > 3 ? '#b9bdbb' : '#a7abaa') : c.y1 - c.y0 > 2.9 ? '#1f2528' : c.degrau ? '#989d9b' : '#5c6568'; b.fillRect((c.x0 + 64) * 4, (c.z0 + 64) * 4, (c.x1 - c.x0) * 4, (c.z1 - c.z0) * 4); }
 }
 export function montarPoderes() {
   const a = AGENTES[G.agente]; document.documentElement.style.setProperty('--ag', a.css);
@@ -51,10 +51,10 @@ export function passoHud(dt, restam) {
   for (let i = setas.length - 1; i >= 0; i--) { const s = setas[i]; if ((s.t -= dt) <= 0) { s.e.remove(); setas.splice(i, 1); continue; } const an = Math.atan2(s.o.x - J.pos.x, -(s.o.z - J.pos.z)) + J.yaw; s.e.style.transform = `rotate(${an}rad) translateY(-${Math.min(innerWidth, innerHeight) * 0.2}px)`; s.e.style.opacity = s.t; }
   const ch = G.inimigos.find((e) => e.d.chefe); El.chefe.hidden = !ch; if (ch) El.chefeB.style.transform = `scaleX(${ch.vida / ch.max})`;
   // minimapa: gira com o jogador
-  const S = mapa.width, z = 1.55; mx.setTransform(1, 0, 0, 1, 0, 0); mx.fillStyle = '#1f2528'; mx.fillRect(0, 0, S, S); mx.translate(S / 2, S * 0.62); mx.rotate(J.yaw); mx.scale(z, z); mx.translate(-(J.pos.x + 34) * 4, -(J.pos.z + 34) * 4); mx.drawImage(base, 0, 0);
-  for (const it of G.itens) { mx.fillStyle = it.tipo === 'vida' ? '#2f9e5a' : '#2c6fb0'; mx.fillRect((it.pos.x + 34) * 4 - 3, (it.pos.z + 34) * 4 - 3, 6, 6); }
-  if (G.modo === 'disputa') { mx.font = '800 30px "Saira Condensed",sans-serif'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; for (const [k, x, z] of [['A', 17.5, 22.4], ['B', -17.5, 22.4]]) { mx.save(); mx.translate((x + 34) * 4, (z + 34) * 4); mx.fillStyle = '#ef513655'; mx.fillRect(-21, -19, 42, 38); mx.rotate(-J.yaw); mx.fillStyle = '#ffffff'; mx.fillText(k, 0, 1); mx.restore(); } for (const e of G.aliados) { mx.fillStyle = '#0d8f86'; mx.beginPath(); mx.arc((e.pos.x + 34) * 4, (e.pos.z + 34) * 4, 5, 0, 7); mx.fill(); } }
-  for (const e of G.inimigos) if (e.bot ? e.visto > 0 || e.revela > 0 : e.ve || e.revela > 0 || e.alerta || restam <= 3) { mx.fillStyle = '#fff'; mx.beginPath(); mx.arc((e.pos.x + 34) * 4, (e.pos.z + 34) * 4, e.d.chefe ? 9 : 5.4, 0, 7); mx.fill(); mx.fillStyle = '#e0261c'; mx.beginPath(); mx.arc((e.pos.x + 34) * 4, (e.pos.z + 34) * 4, e.d.chefe ? 7 : 4, 0, 7); mx.fill(); }
+  const S = mapa.width, z = 1.2; mx.setTransform(1, 0, 0, 1, 0, 0); mx.fillStyle = '#1f2528'; mx.fillRect(0, 0, S, S); mx.translate(S / 2, S * 0.62); mx.rotate(J.yaw); mx.scale(z, z); mx.translate(-(J.pos.x + 64) * 4, -(J.pos.z + 64) * 4); mx.drawImage(base, 0, 0);
+  for (const it of G.itens) { mx.fillStyle = it.tipo === 'vida' ? '#2f9e5a' : '#2c6fb0'; mx.fillRect((it.pos.x + 64) * 4 - 3, (it.pos.z + 64) * 4 - 3, 6, 6); }
+  if (G.modo === 'disputa') { mx.font = '800 30px "Saira Condensed",sans-serif'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; for (const [k, x, z] of Object.entries(G.mapa.pontos).map(([k, p]) => [k, p.x, p.z])) { mx.save(); mx.translate((x + 64) * 4, (z + 64) * 4); mx.fillStyle = '#ef513655'; mx.fillRect(-26, -24, 52, 48); mx.rotate(-J.yaw); mx.fillStyle = '#ffffff'; mx.fillText(k, 0, 1); mx.restore(); } for (const e of G.aliados) { mx.fillStyle = '#0d8f86'; mx.beginPath(); mx.arc((e.pos.x + 64) * 4, (e.pos.z + 64) * 4, 5, 0, 7); mx.fill(); } }
+  for (const e of G.inimigos) if (e.bot ? e.visto > 0 || e.revela > 0 : e.ve || e.revela > 0 || e.alerta || restam <= 3) { mx.fillStyle = '#fff'; mx.beginPath(); mx.arc((e.pos.x + 64) * 4, (e.pos.z + 64) * 4, e.d.chefe ? 9 : 5.4, 0, 7); mx.fill(); mx.fillStyle = '#e0261c'; mx.beginPath(); mx.arc((e.pos.x + 64) * 4, (e.pos.z + 64) * 4, e.d.chefe ? 7 : 4, 0, 7); mx.fill(); }
   mx.setTransform(1, 0, 0, 1, S / 2, S * 0.62); mx.fillStyle = '#ffffff'; mx.beginPath(); mx.moveTo(0, -10); mx.lineTo(8, 8); mx.lineTo(0, 4); mx.lineTo(-8, 8); mx.fill();
 }
 

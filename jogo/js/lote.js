@@ -9,10 +9,11 @@ const FACES = [ // normal, eixo u, eixo v
 ];
 
 export class Lote {
-  constructor(mat, esc = 1) { this.mat = mat; this.esc = esc; this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
+  constructor(mat, esc = 1) { this.mat = mat; this.esc = esc; this.sat = 1; this.ganho = 1; this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
+  tinta(c) { _c.set(c); if (this.sat < 1) { const l = _c.r * 0.25 + _c.g * 0.65 + _c.b * 0.1; _c.r = (l + (_c.r - l) * this.sat) * this.ganho; _c.g = (l + (_c.g - l) * this.sat) * this.ganho; _c.b = (l + (_c.b - l) * this.sat) * this.ganho; } }
   vert(x, y, z, nx, ny, nz, u, v, c) { this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(u, v); this.c.push(c.r, c.g, c.b); }
   caixa(cx, cy, cz, sx, sy, sz, cor = 0xffffff) { // UV em escala do mundo
-    _c.set(cor);
+    this.tinta(cor);
     const e = 1 / this.esc;
     for (const [n, a, b] of FACES) {
       const o = this.p.length / 3;
@@ -25,14 +26,14 @@ export class Lote {
     return this;
   }
   poli(pts, cor = 0xffffff) { // polígono plano convexo; UV: u ao longo de p0->p1
-    _c.set(cor);
+    this.tinta(cor);
     const a = pts[0], e1 = pts[1].clone().sub(a).normalize(), n = e1.clone().cross(pts[pts.length - 1].clone().sub(a)).normalize(), e2 = n.clone().cross(e1), o = this.p.length / 3;
     for (const p of pts) { _v.copy(p).sub(a); this.vert(p.x, p.y, p.z, n.x, n.y, n.z, _v.dot(e1) / this.esc, _v.dot(e2) / this.esc, _c); }
     for (let k = 1; k < pts.length - 1; k++) this.i.push(o, o + k, o + k + 1);
     return this;
   }
   geo(g, m, cor = 0xffffff) {
-    _c.set(cor);
+    this.tinta(cor);
     _n.getNormalMatrix(m);
     const o = this.p.length / 3, P = g.attributes.position, Nn = g.attributes.normal, U = g.attributes.uv;
     for (let k = 0; k < P.count; k++) {
@@ -51,6 +52,10 @@ export class Lote {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     g.setIndex(this.i);
     return g;
+  }
+  fatias(T, sombra = true) { // uma malha por quadra do mapa, para não desenhar o que está fora da vista
+    const g = this.geometria(), P = this.p, q = new Map(); for (let k = 0; k < this.i.length; k += 3) { const [a, b, c] = [this.i[k], this.i[k + 1], this.i[k + 2]], cx = (P[a * 3] + P[b * 3] + P[c * 3]) / 3, cz = (P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3, h = Math.max(-3, Math.min(2, Math.floor(cx / T))) + ',' + Math.max(-3, Math.min(2, Math.floor(cz / T))); let l = q.get(h); if (!l) q.set(h, (l = [])); l.push(a, b, c); }
+    return [...q.values()].map((l) => { const n = new THREE.BufferGeometry(); for (const k in g.attributes) n.setAttribute(k, g.attributes[k]); n.setIndex(l); const bb = new THREE.Box3(), v = new THREE.Vector3(); for (const i of l) bb.expandByPoint(v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); n.boundingBox = bb; n.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(n, this.mat); m.castShadow = sombra; m.receiveShadow = true; return m; });
   }
   malha(sombra = true) {
     const m = new THREE.Mesh(this.geometria(), this.mat);

@@ -16,7 +16,7 @@ export function campo(x, z) { // campo de distâncias até um ponto, calculado u
 const BOT = { nome: 'Rival', vida: 100, vel: 5, r: 0.34, h: 1.78, cab: 1.75, rc: 0.17, valor: 200 };
 
 export function criarBot(slot, time, x, z, y) {
-  slot.traje ??= Math.random() < 0.5 ? 'padrao' : sorteio(Object.keys(TRAJES)); slot.skin ??= Math.random() < 0.4 ? 'padrao' : sorteio(Object.keys(SKINS));
+  slot.traje ??= Math.random() < 0.5 ? 'padrao' : sorteio(['noturno', 'mata', 'deserto', 'urbano']); slot.skin ??= Math.random() < 0.4 ? 'padrao' : sorteio(['azulejo', 'poente', 'selva', 'ouro']);
   const a = comTraje(AGENTES[slot.agente], slot.traje), alt = a.forma.altura, m = criarOperador(a, TIMES[time].cor), arma = slot.arma || 'pardal'; m.armar(arma, SKINS[slot.skin]);
   const e = { bot: true, slot, time, d: { ...BOT, nome: slot.nome, h: 1.78 * alt, cab: 1.75 * alt }, ...m, pos: V(x, y, z), vel: V(), r: 0.34, h: 1.78 * alt, noChao: true, vida: 100, max: 100, esc: slot.colete || 0, yaw: time === G.atacante ? Math.PI : 0, nasce: 0, arma, pente: ARMAS[arma].pente, rec: 0, t: 0, tiros: 0, reacao: 0, alvo: null, tVe: rnd(0.2), lado: 1, tLado: 0, lento: 0, paralisa: 0, queima: 0, tQueima: 0, revela: 0, cego: 0, visto: 0, empurra: V(), passo: rnd(6), flash: 0, coice: 0, pitch: 0, poder: 1, preso: 0, rota: [], agacha: 0, varre: rnd(6), vx: 0, vz: 0, tOuve: 0 };
   e.raiz.position.copy(e.pos); G.cena.add(e.raiz); (time ? G.inimigos : G.aliados).push(e); slot.un = e; return e;
@@ -34,7 +34,7 @@ const vivos = (t) => (t ? [...G.aliados, ...(G.jogador.vida > 0 ? [G.jogador] : 
 function procurar(e) {
   if (e.cego > 0) return null; let m = null, md = 1e9; olho.set(e.pos.x, e.pos.y + e.h * 0.88, e.pos.z); const fx_ = -Math.sin(e.yaw), fz = -Math.cos(e.yaw);
   for (const u of vivos(e.time)) {
-    if (u.morto) continue; const dx = u.pos.x - e.pos.x, dz = u.pos.z - e.pos.z, d = Math.hypot(dx, dz) || 1; if (d > (e.arma === 'gaviao' ? 46 : u === e.alvo ? 36 : 30) || (d > 5 && (dx * fx_ + dz * fz) / d < 0.05 && u !== e.alvo)) continue;
+    if (u.morto) continue; const dx = u.pos.x - e.pos.x, dz = u.pos.z - e.pos.z, d = Math.hypot(dx, dz) || 1; if (d > (e.arma === 'gaviao' ? 60 : u === e.alvo ? 44 : 36) || (d > 5 && (dx * fx_ + dz * fz) / d < 0.05 && u !== e.alvo)) continue;
     al.set(u.pos.x, u.pos.y + u.h * 0.8, u.pos.z); const p = d - (u === e.alvo ? 6 : 0); if (p < md && visao(olho, al)) { md = p; m = u; if (u.bot) u.visto = 1.2; }
   } return m;
 }

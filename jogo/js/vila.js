@@ -7,12 +7,12 @@ import { oficina } from './cenario.js';
 import { darVida, bandeirinhas } from './vida.js';
 
 export function montarVila(grupo) {
-  const { cena, L, contato, solido, sr, flor, arbusto, caixote, barril, canteiro, banco, barraca, palmeira, fio, morro, fechar } = oficina(grupo, 'vMu.y>1.99&&vMu.z>15.9?2.:0.');
+  const { cena, L, contato, solido, sr, flor, arbusto, caixote, barril, conteiner, jersey, carro, sacos, poeira, canteiro, banco, barraca, palmeira, fio, morro, fechar } = oficina(grupo, 'vMu.y>1.99&&vMu.z>15.9?2.:0.');
 
   // ---- chão ----
-  L.pedra.poli([V(-34, 0, 34), V(34, 0, 34), V(34, 0, -22), V(-34, 0, -22)], 0xf6e6cf);
-  L.calcada.poli([V(-34, 0, -22.4), V(34, 0, -22.4), V(34, 0, -32), V(-34, 0, -32)], 0xd8d4cc);
-  L.cantaria.caixa(0, 0.03, -22.2, 68, 0.1, 0.5, 0xd9c8b2);
+  L.pedra.poli([V(-66, 0, 34), V(66, 0, 34), V(66, 0, -22), V(-66, 0, -22)], 0xb9ab98);
+  L.calcada.poli([V(-66, 0, -22.4), V(66, 0, -22.4), V(66, 0, -33), V(-66, 0, -33)], 0xb5b1a8); L.concreto.poli([V(-66, 0, -33), V(66, 0, -33), V(66, 0, -59), V(-66, 0, -59)], 0x9a968e);
+  L.cantaria.caixa(0, 0.03, -22.2, 132, 0.1, 0.5, 0xd9c8b2);
 
   // ---- telhado de quatro águas ----
   const telhado = (x, y, z, w, d, h) => {
@@ -21,12 +21,12 @@ export function montarVila(grupo) {
     const e = lx ? V(x - r, y + h, z) : V(x, y + h, z + r), f = lx ? V(x + r, y + h, z) : V(x, y + h, z - r);
     if (lx) { L.telha.poli([A, B, f, e]).poli([C, D, e, f]).poli([B, C, f]).poli([D, A, e]); }
     else { L.telha.poli([B, C, f, e]).poli([D, A, e, f]).poli([A, B, e]).poli([C, D, f]); }
-    L.reboco.caixa(x, y - 0.12, z, w + 0.7, 0.26, d + 0.7, 0xfaf3e4);
+    L.reboco.caixa(x, y - 0.12, z, w + 0.7, 0.26, d + 0.7, 0xd3cab8);
     L.madeira.caixa(x, y + 0.03, z, w + 1.05, 0.08, d + 1.05, 0x8a5a3c);
   };
 
   const DIR = { n: [0, -1], s: [0, 1], l: [1, 0], o: [-1, 0] };
-  const PORTAS = [0x4f9a9a, 0xb5654a, 0x5580a8, 0x5f8f78, 0xa87c58];
+  const PORTAS = [0x4a6264, 0x6b4234, 0x3f5262, 0x4a5c50, 0x5e4636];
 
   function casa(x, z, w, d, h, corP, faces, { teto = 'telha', y = 0, porta = true, vao = 0 } = {}) {
     L.reboco.caixa(x, y + h / 2 + vao / 2, z, w, h - vao, d, corP);
@@ -34,22 +34,22 @@ export function montarVila(grupo) {
     if (!vao) { L.cantaria.caixa(x, y + 0.35, z, w + 0.14, 0.7, d + 0.14, 0xcbb9a2); contato(x - w / 2, z - d / 2, x + w / 2, z + d / 2, y, 1.6, 0.6); }
     if (teto === 'telha') telhado(x, y + h, z, w, d, Math.min(w, d) * 0.26);
     else {
-      L.reboco.caixa(x, y + h + 0.1, z, w + 0.5, 0.25, d + 0.5, 0xfaf3e4);
+      L.reboco.caixa(x, y + h + 0.1, z, w + 0.5, 0.25, d + 0.5, 0xd3cab8);
       for (const s of [-1, 1]) { L.reboco.caixa(x + s * w / 2, y + h + 0.6, z, 0.25, 0.8, d + 0.25, corP); L.reboco.caixa(x, y + h + 0.6, z + s * d / 2, w + 0.25, 0.8, 0.25, corP); }
-      L.reboco.caixa(x, y + h + 1.04, z, w + 0.4, 0.09, d + 0.4, 0xfaf3e4);
+      L.reboco.caixa(x, y + h + 1.04, z, w + 0.4, 0.09, d + 0.4, 0xd3cab8);
     }
     const venez = PORTAS[(sr() * PORTAS.length) | 0];
     for (const f of faces) {
       const [nx, nz] = DIR[f], W = nx ? d : w, m = (nx ? w : d) / 2;
       const cx = (l, s, yy, a, b, c, fora, co) => L[l].caixa(x + nx * (m + fora) + (nx ? 0 : s), y + yy, z + nz * (m + fora) + (nx ? s : 0), nx ? c : a, b, nx ? a : c, co);
-      for (const s of [-1, 1]) cx('reboco', s * (W / 2 - 0.14), h / 2 + vao / 2, 0.32, h - vao, 0.16, 0, 0xfaf3e4);
+      for (const s of [-1, 1]) cx('reboco', s * (W / 2 - 0.14), h / 2 + vao / 2, 0.32, h - vao, 0.16, 0, 0xd3cab8);
       const hr = (n) => { const q1 = Math.sin(x * 12.9 + z * 78.2 + nx * 3.1 + nz * 5.7 + n * 37.7) * 43758.5; return q1 - Math.floor(q1); };
       if (!vao) { const c = W / 2 - 0.42; cx('metal', c, h / 2, 0.1, h, 0.1, 0.1, 0x4d5356); for (let q2 = 1; q2 < h; q2 += 2.4) cx('metal', c, q2, 0.17, 0.06, 0.16, 0.08, 0x3a3f42); }
       for (let p = 1; p < Math.floor(h / 3); p++) if (hr(p) < 0.5) { const s = (hr(p + 9) - 0.5) * (W - 2.4), yb = p * 3.05 + 0.42; cx('chapa', s, yb, 0.84, 0.56, 0.34, 0.2, 0xc9ccca); cx('metal', s - 0.12, yb, 0.44, 0.44, 0.36, 0.2, 0x24282b); cx('metal', s, yb - 0.34, 0.7, 0.05, 0.4, 0.18, 0x3a3f42); }
       const cols = Math.max(1, Math.floor(W / 2.7)), pisos = Math.floor(h / 3), pc = (sr() * cols) | 0;
       for (let p = 0; p < pisos; p++) {
         if (p * 3 + 0.6 < vao) continue;
-        if (p) cx('reboco', 0, p * 3.05 + 0.12, W, 0.14, 0.12, 0.02, 0xfaf3e4);
+        if (p) cx('reboco', 0, p * 3.05 + 0.12, W, 0.14, 0.12, 0.02, 0xd3cab8);
         for (let k = 0; k < cols; k++) {
           const s = (k + 0.5) * (W / cols) - W / 2, yb = p * 3.05;
           if (!p && porta && (k === pc || sr() < 0.22)) {
@@ -79,12 +79,10 @@ export function montarVila(grupo) {
   }
 
   // ---- casario do contorno ----
-  const C = { coral: 0xe08f6c, ocre: 0xf0cf94, verde: 0x86bdb0, rosa: 0xeab9a0, azul: 0x8db4cc, creme: 0xf6ead2, lilas: 0xe9ddd0, menta: 0xb6d4c4 };
-  casa(-31, -16, 6, 11.8, 9.4, C.ocre, ['l', 'n']); casa(-31, -4, 6, 12, 6.4, C.azul, ['l'], { teto: 'reto' });
-  casa(-31, 8, 6, 11.8, 9.4, C.rosa, ['l']); casa(-31, 21, 6, 14, 9.6, C.verde, ['l'], { y: 0 });
-  casa(31, -16, 6, 11.8, 6.6, C.verde, ['o', 'n']); casa(31, -4, 6, 12, 9.5, C.coral, ['o']);
-  casa(31, 8, 6, 11.8, 6.5, C.creme, ['o'], { teto: 'reto' }); casa(31, 21, 6, 14, 9.6, C.lilas, ['o']);
-  casa(-19, 31.5, 17.6, 7, 9.2, C.coral, ['n'], { y: 2 }); casa(19, 31.5, 17.6, 7, 9.2, C.azul, ['n'], { y: 2 });
+  const C = { coral: 0xb07a62, ocre: 0xc4ab7c, verde: 0x7f968c, rosa: 0xbb9a88, azul: 0x7d929e, creme: 0xcbbfa8, lilas: 0xb9aea2, menta: 0x9aaba0 };
+  casa(-31, -16, 6, 11.8, 9.4, C.ocre, ['l', 'n', 's']); casa(-31, 8, 6, 11.8, 9.4, C.rosa, ['l', 'n']);
+  casa(31, -16, 6, 11.8, 6.6, C.verde, ['o', 'n', 's']); casa(31, 8, 6, 11.8, 6.5, C.creme, ['o', 'n'], { teto: 'reto' });
+  casa(-15.2, 31.5, 10, 7, 9.2, C.coral, ['n', 'o', 's'], { y: 2 }); casa(15.2, 31.5, 10, 7, 9.2, C.azul, ['n', 'l', 's'], { y: 2 }); setores();
 
   // ---- quarteirões do meio e passagens elevadas ----
   casa(-14.5, 3, 11, 5.9, 6.3, C.lilas, ['n', 'l', 'o', 's']); casa(-14.5, 9, 11, 6, 9.3, C.ocre, ['l', 'o', 's', 'n']);
@@ -100,37 +98,35 @@ export function montarVila(grupo) {
   }
 
   // ---- terraço, escadas e guarda-corpo ----
-  solido('cantaria', 0, 0, 23.5, 56, 1.98, 15, 0xe2cfb5);
-  L.pedra.caixa(0, 1.98, 23.5, 56, 0.05, 15, 0xd8d0c4); G.colisores.at(-1).y1 = 2;
-  for (const [cx, w] of [[0, 9], [-24, 4.4], [24, 4.4]]) {
+  solido('cantaria', 0, 0, 41, 132, 1.98, 50, 0xbfae98);
+  L.pedra.caixa(0, 1.98, 41, 132, 0.05, 50, 0xb0a698); G.colisores.at(-1).y1 = 2;
+  for (const [cx, w] of [[0, 9], [-24, 4.4], [24, 4.4], [-46, 4.4], [46, 4.4]]) {
     for (let k = 0; k < 8; k++) { const h = (k + 1) * 0.25, z = 12.25 + k * 0.5; solido('cantaria', cx, 0, z, w, h, 0.5, k % 2 ? 0xf0e0c8 : 0xe4d2b8, k === 0); }
     if (w > 5) for (const s of [-1, 1]) { solido('cantaria', cx + s * (w / 2 + 0.3), 0, 14, 0.6, 2.5, 4.2, 0xd9c6ac); esferaPedra(cx + s * (w / 2 + 0.3), 2.8, 12.2); }
   }
   // muretas em degrau dos dois lados das escadas laterais: ninguém entra por cima da quina
-  for (const s of [-1, 1]) for (const x of [s * 21.66, s * 26.34]) for (let k = 0; k < 4; k++) { const z = 12.5 + k, h = 1.35 + k * 0.5; solido('cantaria', x, 0, z, 0.28, h, 1, 0xe2cfb5, k === 0); L.cantaria.caixa(x, h + 0.05, z, 0.38, 0.1, 1.04, 0xf3e6d0); }
+  for (const s of [-1, 1]) for (const x of [s * 21.66, s * 26.34, s * 43.66, s * 48.34]) for (let k = 0; k < 4; k++) { const z = 12.5 + k, h = 1.35 + k * 0.5; solido('cantaria', x, 0, z, 0.28, h, 1, 0xe2cfb5, k === 0); L.cantaria.caixa(x, h + 0.05, z, 0.38, 0.1, 1.04, 0xf3e6d0); }
   function esferaPedra(x, y, z) { L.cantaria.geo(new THREE.SphereGeometry(0.34, 16, 12), mat4(x, y, z), 0xf0e0c8); }
   const balaustre = new THREE.LatheGeometry([[0.06, 0], [0.12, 0.06], [0.06, 0.14], [0.13, 0.32], [0.06, 0.52], [0.1, 0.6]].map(([a, b]) => new THREE.Vector2(a, b)), 8);
   const guarda = (x0, x1, y, z) => {
     const w = x1 - x0, c = (x0 + x1) / 2;
     colisor(x0, y, z - 0.18, x1, y + 0.95, z + 0.18);
     L.cantaria.caixa(c, y + 0.08, z, w, 0.16, 0.36, 0xe9dcc6); L.cantaria.caixa(c, y + 0.86, z, w, 0.16, 0.4, 0xf3e6d0);
-    for (let x = x0 + 0.25; x < x1; x += 0.42) L.reboco.geo(balaustre, mat4(x, y + 0.16, z), 0xfaf3e4);
+    for (let x = x0 + 0.25; x < x1; x += 0.42) L.reboco.geo(balaustre, mat4(x, y + 0.16, z), 0xd3cab8);
     for (let x = x0; x <= x1 + 0.01; x += w / Math.max(1, Math.round(w / 4))) L.cantaria.caixa(x, y + 0.52, z, 0.4, 1.04, 0.44, 0xe9dcc6);
   };
-  guarda(-21.6, -5.1, 2, 16.2); guarda(5.1, 21.6, 2, 16.2); guarda(-34, 34, 0, -31.8);
-  colisor(-34, 0, -34, 34, 30, -32, true); colisor(-36, 0, -34, -34, 30, 34, true); colisor(34, 0, -34, 36, 30, 34, true); colisor(-34, 0, 34, 34, 30, 36, true);
-  L.cantaria.caixa(0, -1.6, -32.5, 200, 3.2, 1.2, 0xbfa88d); L.pedra.caixa(-67, -0.1, 0, 66, 0.2, 64, 0xd8c3ad); L.pedra.caixa(67, -0.1, 0, 66, 0.2, 64, 0xd8c3ad);
-  // fecha as pontas do calçadão
-  for (const s of [-1, 1]) { solido('reboco', s * 32.4, 0, -27, 1.2, 3.4, 10.4, 0xf5e6c8); L.telha.caixa(s * 32.4, 3.5, -27, 1.6, 0.25, 10.8, 0xffffff); casa(s * 38, -27, 9, 9, 7, s < 0 ? C.coral : C.azul, ['n', 'o', 'l']); }
+  guarda(-21.6, -5.1, 2, 16.2); guarda(5.1, 21.6, 2, 16.2); for (const s of [-1, 1]) { guarda(s < 0 ? -43.5 : 26.4, s < 0 ? -26.4 : 43.5, 2, 16.2); guarda(s < 0 ? -59.6 : 48.5, s < 0 ? -48.5 : 59.6, 2, 16.2); }
+  colisor(-66, 0, -66, 66, 40, -58.4, true); colisor(-66, 0, -66, -59.4, 40, 66, true); colisor(59.4, 0, -66, 66, 40, 66, true); colisor(-66, 0, 58.6, 66, 40, 66, true);
+  L.cantaria.caixa(0, -1.6, -59.4, 240, 3.2, 1.2, 0x8f8576); L.pedra.caixa(-108, -0.1, 0, 84, 0.2, 118, 0x9a8f80); L.pedra.caixa(108, -0.1, 0, 84, 0.2, 118, 0x9a8f80);
 
   // ---- igreja ----
   (() => {
     const y = 2, z = 31;
     colisor(-10, 0, 28, 10, 18, 34);
-    L.reboco.caixa(0, y + 5, z, 9, 10, 6, 0xfaf4e8); contato(-8, 28, 8, 34, 2, 1.8, 0.6);
+    L.reboco.caixa(0, y + 5, z, 9, 10, 6, 0xcfc6b5); contato(-8, 28, 8, 34, 2, 1.8, 0.6);
     const s = new THREE.Shape(); s.moveTo(-4.7, 0); s.bezierCurveTo(-4.4, 1.6, -2.6, 1, -2.3, 2.4); s.bezierCurveTo(-2, 3.8, -0.8, 3.5, 0, 4.4); s.bezierCurveTo(0.8, 3.5, 2, 3.8, 2.3, 2.4); s.bezierCurveTo(2.6, 1, 4.4, 1.6, 4.7, 0); s.closePath();
     const gx = new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.1, bevelSegments: 2, curveSegments: 12 });
-    L.liso.geo(gx, mat4(0, y + 10, 27.9), 0xd9a860); L.liso.geo(gx, mat4(0, y + 10.1, 27.7, 0, 0, 0, 0.86), 0xfaf4e8);
+    L.liso.geo(gx, mat4(0, y + 10, 27.9), 0xd9a860); L.liso.geo(gx, mat4(0, y + 10.1, 27.7, 0, 0, 0, 0.86), 0xcfc6b5);
     L.liso.caixa(0, y + 15.3, 28.2, 0.14, 1.7, 0.14, 0xd9a860); L.liso.caixa(0, y + 15.6, 28.2, 0.8, 0.14, 0.14, 0xd9a860);
     const roda = new THREE.CylinderGeometry(1.05, 1.05, 0.3, 32).rotateX(Math.PI / 2);
     L.liso.geo(roda, mat4(0, y + 8, 27.95), 0xd9a860); L.luz.geo(roda, mat4(0, y + 8, 27.87, 0, 0, 0, 0.8), 0x8a6a48);
@@ -140,7 +136,7 @@ export function montarVila(grupo) {
     for (const q2 of [-1, 1]) {
       L.azulejo.caixa(q2 * 3, y + 2, 27.95, 1.8, 3.2, 0.12, 0xffffff); L.liso.caixa(q2 * 3, y + 6, 27.95, 1.4, 1.9, 0.14, 0xd9a860); L.vidro.caixa(q2 * 3, y + 6, 27.92, 1.1, 1.6, 0.16, 0x3a5870);
       const tx = q2 * 6.6; // torres
-      L.reboco.caixa(tx, y + 6.5, z - 0.6, 4, 13, 5.2, 0xfaf4e8);
+      L.reboco.caixa(tx, y + 6.5, z - 0.6, 4, 13, 5.2, 0xcfc6b5);
       for (const yy of [4.7, 9.6, 13]) L.liso.caixa(tx, y + yy, z - 0.6, 4.5, 0.3, 5.7, 0xd9a860);
       for (const e of [-1, 1]) L.liso.caixa(tx + e * 1.85, y + 6.5, 27.82, 0.36, 13, 0.16, 0xd9a860);
       L.azulejo.caixa(tx, y + 2, 27.75, 2.4, 3, 0.14, 0xffffff); L.liso.caixa(tx, y + 7.1, 27.78, 1.3, 2.2, 0.12, 0xd9a860); L.vidro.caixa(tx, y + 7.1, 27.75, 1, 1.9, 0.14, 0x3a5870);
@@ -149,6 +145,36 @@ export function montarVila(grupo) {
       L.metal.geo(new THREE.SphereGeometry(0.22, 12, 10), mat4(tx, y + 16.7, z - 0.6), 0xe0a83c);
     }
   })();
+
+  // ---- zonas novas: porto, laterais, pontos A e B e a parte alta ----
+  function setores() {
+    const T = ['n', 's', 'l', 'o'], cs = Object.values(C), cor = () => cs[(sr() * cs.length) | 0], lados = (f) => { for (const s of [-1, 1]) f(s, s < 0 ? 'l' : 'o', s < 0 ? 'o' : 'l'); };
+    lados((s, d) => { for (const [z, p, y, h] of [[-38, 9.6, 0, 6.6], [-26, 14, 0, 9.4], [-13, 11.8, 0, 6.6], [-1, 11.8, 0, 9.4], [10, 10, 0, 9.6], [21.4, 12.4, 2, 6.6], [34, 12.4, 2, 9.4], [46.6, 12.4, 2, 6.6], [56.4, 7, 2, 9.4]]) casa(s * 62.6, z, 6.2, p, h, cor(), [d], { y }); });
+    for (let k = -4; k <= 4; k++) casa(k * 13, 61.8, 12.8, 6.2, k % 2 ? 9.4 : 6.6, cor(), ['n'], { y: 2 });
+    // armazéns do porto
+    lados((s) => { casa(s * 14.4, -38, 15, 8, 6.4, C.creme, T); casa(s * 34.4, -38, 13.6, 8, 6.5, C.lilas, T, { teto: 'reto' }); casa(s * 52.6, -38, 9, 8, 6.4, C.verde, T); });
+    // laterais
+    lados((s, d, e) => {
+      casa(s * 38, -16, 8, 11.8, 9.4, cor(), [e, 'n', 's']); casa(s * 38, 8, 8, 11.8, s < 0 ? 6.4 : 9.4, cor(), [e, 'n']);
+      casa(s * 31.6, 31.5, 7, 7, 6.6, cor(), T, { y: 2 }); casa(s * 39, 37.6, 7.6, 5, 9.2, cor(), T, { y: 2 }); casa(s * 54.4, 37.6, 9.8, 5, 6.6, cor(), T, { y: 2 });
+      casa(s * 15.5, 44.4, 11.4, 5.6, 9.2, cor(), T, { y: 2 }); casa(s * 31.6, 44.4, 9.6, 5.6, 6.6, cor(), T, { y: 2 }); casa(s * 49, 45.4, 11, 5.4, 9.2, cor(), T, { y: 2 });
+    }); casa(0, 44.4, 9, 5.6, 6.6, C.creme, T, { y: 2 });
+    // ponto A: mercado coberto
+    for (const x of [38.6, 43.8, 49, 54.2]) for (const z of [20.4, 28.6]) { solido('cantaria', x, 2, z, 0.6, 4, 0.6, 0xb3a690); L.cantaria.caixa(x, 2.25, z, 0.84, 0.5, 0.84, 0x9f937f); L.cantaria.caixa(x, 5.9, z, 0.84, 0.24, 0.84, 0x9f937f); }
+    for (const z of [20.4, 28.6]) L.madeira.caixa(46.4, 6.15, z, 17, 0.34, 0.34, 0x7a6248); for (let k = 0; k < 12; k++) L.madeira.caixa(38.4 + k * 1.46, 6.36, 24.5, 0.16, 0.2, 9.4, 0x7a6248); telhado(46.4, 6.5, 24.5, 16.6, 9, 2.1);
+    for (const [x, z, w, d] of [[41.2, 24.2, 1.1, 3.6], [51.4, 25.2, 1.1, 3.6], [46.2, 28.4, 3.4, 1]]) { solido('madeira', x, 2, z, w, 1, d, 0x9a8468); L.madeira.caixa(x, 3.04, z, w + 0.16, 0.08, d + 0.16, 0x7d6a52); } caixote(46.4, 19.6, 1.2, 2); caixote(47.6, 19.7, 1.05, 2); caixote(56.8, 19, 1.2, 2); caixote(36.4, 22.6, 1.2, 2); sacos(50, 31.4, 2, 2.6, 'x', 4); carro(40.4, 32.6, 2, 0, 0x5b6468);
+    // ponto B: pátio de carga
+    conteiner(-37.6, 24.6, 2, 'z', 0x3a4c55); conteiner(-53.6, 23.4, 2, 'z', 0x6a3a2c); conteiner(-53.6, 23.4, 4.58, 'z', 0x59604f); conteiner(-44.6, 31.6, 2, 'x', 0x6b6248); carro(-43, 19.6, 2, 0, 0x7a7c78); jersey(-49.4, 19, 2); jersey(-50.2, 27.6, 2, 'z'); sacos(-47.6, 27.8, 2, 2.6, 'x', 5); caixote(-40.6, 28.2, 1.2, 2); caixote(-40.7, 26.9, 1.1, 2); caixote(-57, 30.8, 1.2, 2); poeira(-45, 24, 2.02, 8, 60);
+    // porto: contêineres empilhados e guindaste
+    conteiner(-24, -54.4, 0, 'x', 0x6a3a2c); conteiner(-24, -54.4, 2.58, 'x', 0x3a4c55); conteiner(-31, -54.4, 0, 'x', 0x59604f); conteiner(27, -54.6, 0, 'x', 0x3a4c55); conteiner(34, -54.6, 0, 'x', 0x6b6248); conteiner(34, -54.6, 2.58, 'x', 0x6a3a2c); conteiner(50, -51, 0, 'z', 0x59604f); conteiner(-50, -51, 0, 'z', 0x6b6248);
+    for (const x of [-15, 15]) for (const z of [-57.6, -66]) L.metal.caixa(x, 9, z, 0.7, 18, 0.7, 0x7a6a34); for (const x of [-15, 15]) L.metal.caixa(x, 9, -61.8, 0.4, 0.5, 9, 0x7a6a34); for (const z of [-57.6, -66]) L.metal.caixa(0, 18, z, 31, 0.9, 0.7, 0x7a6a34); L.metal.caixa(3, 18.8, -72, 1.4, 1, 40, 0x7a6a34); L.metal.caixa(3, 16.8, -70, 0.05, 3.6, 0.05, 0x1a1b1c); L.metal.caixa(3, 14.8, -70, 1.6, 0.5, 4, 0x2a2c2d);
+    // cobertura
+    carro(2.4, -36.6, 0, Math.PI / 2, 0x4a5258); jersey(-3, -40); sacos(24.2, -33, 0, 2.4, 'x', 4); sacos(-24.4, -33, 0, 2.4, 'x', 4); caixote(44.8, -36, 1.2); caixote(-44.6, -37, 1.2); jersey(36, -27); jersey(38.2, -27); jersey(-36.4, -26.4); carro(48, -25.8, 0, 0, 0x6d4236); carro(-49, -27.4, 0, Math.PI, 0x39424a);
+    carro(50.8, -8, 0, Math.PI / 2, 0x7a7c78); carro(-50.6, -11, 0, -Math.PI / 2, 0x51382f, true); caixote(43.4, -6, 1.2); caixote(43.5, -4.7, 1.1); caixote(-43.4, -4.4, 1.2); sacos(46.8, 2.6, 0, 2.6, 'x', 5); sacos(-46.6, 1.4, 0, 2.6, 'x', 5); jersey(33, -4, 0, 'z'); jersey(-33.4, -4.6, 0, 'z'); caixote(-33.2, 20.4, 1.2, 2); caixote(32.6, 22.4, 1.2, 2);
+    carro(-7.4, 39, 2, 0, 0x5a6066); carro(24.6, 38.6, 2, 0, 0x3a3f44); jersey(3, 38.4, 2); jersey(-23, 38, 2); caixote(8.6, 41, 1.2, 2); conteiner(-28, 54.6, 2, 'x', 0x59604f); conteiner(29, 54.6, 2, 'x', 0x3a4c55); sacos(45.4, 39, 2, 2.4, 'x', 4); sacos(-45.4, 39, 2, 2.4, 'x', 4);
+    for (const [x, z, y] of [[47, -14, 0], [-47, -16, 0], [0, -46, 0], [30, -48, 0], [0, 40, 2], [46, 6, 0], [-46, 6, 0]]) poeira(x, z, y + 0.02, 5, 30);
+    fio(V(34, 7, -12), V(56, 7.4, -8), 1); fio(V(-34, 7, -12), V(-56, 7.4, -8), 1); fio(V(34, 7.4, 8), V(56, 7, 4), 1); fio(V(-34, 6, 8), V(-56, 7, 4), 1); fio(V(-10, 6, -36), V(10, 6, -40), 0.8);
+  }
 
   // ---- fonte ----
   const fz = -8;
@@ -194,26 +220,26 @@ export function montarVila(grupo) {
   fio(V(-9, 6, 1), V(9, 7.4, 2.5)); fio(V(-9, 6.2, 1.2), V(9, 7.1, 2.8), 0.8); fio(V(-9, 7.6, 9), V(9, 6, 8.4)); fio(V(-28, 6, -12), V(-9.2, 5.8, 1), 1); fio(V(28, 6, -12), V(9.2, 7.6, 1), 1); fio(V(28, 6.3, -12), V(9.2, 7.9, 1), 1.2);
 
   // festa na praça: bandeirinhas, mesas de café e redes de pesca
-  for (const [a, b, f] of [[V(-9, 6, 4), V(9, 6.4, 5), 0.9], [V(-9, 5.8, 7.4), V(9, 5.6, 7), 0.9], [V(-6.5, 3.5, -20.8), V(6.5, 3.5, -20.8), 0.5], [V(-28, 5.4, -4), V(-20, 5.6, 1), 0.6], [V(28, 5.4, -4), V(20, 5.6, 1), 0.6]]) bandeirinhas(L, fio, a, b, f);
+  for (const [a, b, f] of [[V(-9, 6, 4), V(9, 6.4, 5), 0.9]]) bandeirinhas(L, fio, a, b, f);
   for (const [x, z, c] of [[-10.6, -1.6, 0xf4efe2], [-13.4, -1.7, 0xf4efe2], [12.6, -1.6, 0x4fa39c]]) { L.metal.geo(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 24), mat4(x, 0.74, z), c); L.metal.geo(new THREE.CylinderGeometry(0.035, 0.05, 0.72, 10), mat4(x, 0.37, z), 0x24393a); L.metal.geo(new THREE.CylinderGeometry(0.24, 0.26, 0.03, 18), mat4(x, 0.02, z), 0x24393a); colisor(x - 0.38, 0, z - 0.38, x + 0.38, 0.78, z + 0.38); contato(x - 0.3, z - 0.3, x + 0.3, z + 0.3, 0, 0.6); for (const s of [-1, 1]) { L.madeira.caixa(x + s * 0.78, 0.46, z, 0.42, 0.05, 0.42, 0xb58a5c); L.madeira.caixa(x + s * 0.97, 0.76, z, 0.04, 0.5, 0.4, 0xb58a5c); for (const a of [-1, 1]) for (const b of [-1, 1]) L.metal.caixa(x + s * 0.78 + a * 0.17, 0.22, z + b * 0.17, 0.035, 0.44, 0.035, 0x24393a); } L.madeira.geo(new THREE.CylinderGeometry(0.03, 0.03, 2.5, 8), mat4(x, 1.3, z), 0x8a6a48); L.pano.geo(new THREE.ConeGeometry(1.25, 0.5, 8, 1, true), mat4(x, 2.5, z), c === 0x4fa39c ? 0xf4efe2 : 0xd86a52); }
   // barcos no mar
-  for (const [x, z, r, c, s] of [[-24, -52, 0.4, 0x8a5a4c, 1.2], [14, -60, -0.5, 0x5f7a80, 1.4], [38, -80, 0.9, 0xb8b4aa, 1.6], [-70, -120, 0.2, 0xc4c0b6, 2.4]]) {
+  for (const [x, z, r, c, s] of [[-24, -74, 0.4, 0x5c4038, 1.4], [14, -84, -0.5, 0x3f5054, 1.6], [38, -104, 0.9, 0x8a867c, 1.8], [-70, -140, 0.2, 0x8f8b82, 2.6]]) {
     const casco = new THREE.SphereGeometry(1, 20, 10, 0, 6.29, Math.PI / 2, Math.PI / 2);
-    L.liso.geo(casco, mat4(x, -1.5, z, 0, r, 0, s, s * 0.8, s * 2.6), c).geo(casco, mat4(x, -1.42, z, 0, r, 0, s * 1.03, s * 0.2, s * 2.65), 0xfaf4e8);
+    L.liso.geo(casco, mat4(x, -1.5, z, 0, r, 0, s, s * 0.8, s * 2.6), c).geo(casco, mat4(x, -1.42, z, 0, r, 0, s * 1.03, s * 0.2, s * 2.65), 0xcfc6b5);
     L.madeira.geo(new THREE.CylinderGeometry(0.06, 0.08, s * 5, 8), mat4(x, -1.5 + s * 2.5, z), 0xb5a48c);
     const vx = Math.sin(r), vz = Math.cos(r), h = s * 4.8 - 1.5; L.pano.poli([V(x, -0.6, z), V(x + vx * s * 2.2, -0.4, z + vz * s * 2.2), V(x, h, z)], 0xfff3df);
   }
 
   morro(-150, -190, 38, 92, 0x5c8878); morro(-205, -185, 62, 46, 0x5c8878); morro(-108, -205, 34, 34, 0x5c8878); morro(170, -250, 80, 50, 0x5c8878); morro(235, -210, 70, 84, 0x5c8878);
-  morro(-120, 60, 75, 60, 0x507c6a); morro(125, 70, 80, 66, 0x507c6a); morro(0, 130, 120, 62, 0x5c8878); morro(-60, 110, 60, 78, 0x507c6a); morro(90, 125, 70, 80, 0x507c6a);
+  morro(-170, 60, 78, 66, 0x4c6656); morro(175, 70, 82, 72, 0x4c6656); morro(0, 200, 130, 72, 0x566f62); morro(-70, 175, 70, 88, 0x4c6656); morro(100, 190, 80, 90, 0x4c6656);
   const cs = Object.values(C);
-  const casinhas = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.9 }), 420), tetos = new THREE.InstancedMesh(new THREE.ConeGeometry(0.78, 0.5, 4).rotateY(Math.PI / 4), new THREE.MeshStandardMaterial({ color: 0xc27a58, roughness: 0.9 }), 420);
+  const casinhas = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: 0.9 }), 420), tetos = new THREE.InstancedMesh(new THREE.ConeGeometry(0.78, 0.5, 4).rotateY(Math.PI / 4), new THREE.MeshStandardMaterial({ color: 0x5e3e32, roughness: 0.95 }), 420);
   for (let k = 0; k < 420; k++) {
     const lado = k % 3, u = sr(), w = 4 + sr() * 3, h = 3.5 + sr() * 4;
     let x, z, y;
-    if (lado === 0) { x = -75 + u * 150; const t = sr(); z = 42 + t * 48; y = Math.max(0, (z - 42) * 0.62 - 1 + sr() * 2 - Math.abs(x) * 0.05); }
-    else { const s = lado === 1 ? -1 : 1, t = sr(); x = s * (42 + t * 40); z = -24 + u * 80; y = Math.max(0, (t * 40 - 8) * 0.75); }
-    casinhas.setMatrixAt(k, mat4(x, y + h / 2 - 1, z, 0, 0, 0, w, h + 2, w)); casinhas.setColorAt(k, new THREE.Color(cs[(sr() * cs.length) | 0])); tetos.setMatrixAt(k, mat4(x, y + h + w * 0.12 + 0.2, z, 0, 0, 0, w, w * 0.6, w));
+    if (lado === 0) { x = -110 + u * 220; const t = sr(); z = 72 + t * 50; y = 2 + Math.max(0, (z - 72) * 0.62 - 1 + sr() * 2 - Math.abs(x) * 0.05); }
+    else { const s = lado === 1 ? -1 : 1, t = sr(); x = s * (72 + t * 44); z = -40 + u * 120; y = Math.max(0, (t * 40 - 8) * 0.75); }
+    casinhas.setMatrixAt(k, mat4(x, y + h / 2 - 1, z, 0, 0, 0, w, h + 2, w)); casinhas.setColorAt(k, new THREE.Color(cs[(sr() * cs.length) | 0]).multiplyScalar(0.6)); tetos.setMatrixAt(k, mat4(x, y + h + w * 0.12 + 0.2, z, 0, 0, 0, w, w * 0.6, w));
   }
   cena.add(casinhas, tetos);
 

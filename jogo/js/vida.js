@@ -4,13 +4,13 @@ import { V, rnd } from './estado.js';
 import * as fx from './efeitos.js';
 export function bandeirinhas(L, fio, a, b, folga) {
   fio(a, b, folga); const n = Math.floor(a.distanceTo(b) / 0.42), d = b.clone().sub(a).normalize().multiplyScalar(0.13);
-  for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * folga; L.pano.poli([V(p.x + d.x, p.y, p.z + d.z), V(p.x - d.x, p.y, p.z - d.z), V(p.x, p.y - 0.34, p.z)], [0x36c56a, 0xf6cf3d, 0x2f74c8, 0xf4f2ea][k % 4]); }
+  for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * folga; L.pano.poli([V(p.x + d.x, p.y, p.z + d.z), V(p.x - d.x, p.y, p.z - d.z), V(p.x, p.y - 0.34, p.z)], [0x5c6e5c, 0x8f8460, 0x4c5c70, 0x9c978a][k % 4]); }
 }
 export function darVida(cena, { ave = 0x20242a, aves = 12, pipas = [], fumaca = null }) {
   // cada ave é um par de asas que bate no shader; planam em círculos
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.35, 0, 0, 0.3, 1.1, 0, 0.12, 0, 0, -0.35, -1.1, 0, 0.12, 0, 0, 0.3, 0, 0, 0.25, -0.12, 0, 0.6, 0.12, 0, 0.6], 3));
   const mat = new THREE.MeshBasicMaterial({ color: ave, side: THREE.DoubleSide }), tA = { value: 0 }; mat.onBeforeCompile = (s) => { s.uniforms.tA = tA; s.vertexShader = 'uniform float tA;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n float fa=float(gl_InstanceID)*2.1; transformed.y+=abs(position.x)*(.22+.42*sin(tA*7.+fa)*smoothstep(-.1,.5,sin(tA*.45+fa)));'); };
-  const m = new THREE.InstancedMesh(g, mat, aves), o = new THREE.Object3D(), R = Array.from({ length: aves }, () => ({ x: rnd(-45, 45), z: rnd(-30, 70), y: rnd(20, 38), r: rnd(8, 26), v: rnd(0.12, 0.24) * (Math.random() < 0.5 ? -1 : 1), f: rnd(6.28), e: rnd(0.7, 1.15) })); m.frustumCulled = false; cena.add(m);
+  const m = new THREE.InstancedMesh(g, mat, aves), o = new THREE.Object3D(), R = Array.from({ length: aves }, () => ({ x: rnd(-80, 80), z: rnd(-50, 100), y: rnd(26, 46), r: rnd(8, 26), v: rnd(0.12, 0.24) * (Math.random() < 0.5 ? -1 : 1), f: rnd(6.28), e: rnd(0.7, 1.15) })); m.frustumCulled = false; cena.add(m);
   // pipas com rabiola
   const P = pipas.map(([x, y, z, c1, c2], i) => {
     const k = new THREE.Group(), f = new THREE.BufferGeometry(), a = new THREE.Color(c1), b = new THREE.Color(c2); f.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.8, 0, -0.62, 0.1, 0, 0, 0.1, 0.06, 0, 0.8, 0, 0, 0.1, 0.06, 0.62, 0.1, 0, -0.62, 0.1, 0, 0, -0.8, 0, 0, 0.1, 0.06, 0, 0.1, 0.06, 0, -0.8, 0, 0.62, 0.1, 0], 3)); f.setAttribute('color', new THREE.Float32BufferAttribute([a, a, a, b, b, b, b, b, b, a, a, a].flatMap((q) => [q.r, q.g, q.b]), 3));

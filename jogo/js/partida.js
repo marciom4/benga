@@ -16,15 +16,15 @@ const P = { slots: [[], []], placar: [0, 0], rodada: 1, t: 0, prog: 0, tAtor: 0,
 export { P };
 const espelho = (s, [x, z, a, b]) => (s === 'A' ? { x, z, olha: { x: a, z: b } } : { x: -x, z, olha: { x: -a, z: b } });
 const eu = () => P.slots[0].find((s) => s.eu);
-const noPonto = (p) => { for (const k in G.mapa.pontos) if (Math.abs(p.x - G.mapa.pontos[k].x) < 5.4 && Math.abs(p.z - G.mapa.pontos[k].z) < 4.8 && Math.abs(p.y - G.mapa.topo) < 1) return k; return null; };
+const noPonto = (p) => { for (const k in G.mapa.pontos) if (Math.abs(p.x - G.mapa.pontos[k].x) < 6.5 && Math.abs(p.z - G.mapa.pontos[k].z) < 6 && Math.abs(p.y - G.mapa.topo) < 1) return k; return null; };
 
 // ---------------------------------------------------------------- objetos fixos
 let malhaN, paredes = [], marcas = {};
-function letra(t) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 9; x.beginPath(); x.arc(128, 128, 116, 0, 7); x.stroke(); x.lineWidth = 3; x.beginPath(); x.arc(128, 128, 100, 0, 7); x.stroke(); x.font = '800 150px "Saira Condensed",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 138); return new THREE.CanvasTexture(c); }
+function letra(t) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 9; x.beginPath(); x.arc(128, 128, 116, 0, 7); x.stroke(); x.lineWidth = 3; x.beginPath(); x.arc(128, 128, 100, 0, 7); x.stroke(); x.font = '800 150px "Saira Condensed",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 138); x.globalCompositeOperation = 'destination-out'; for (let k = 0; k < 900; k++) { x.globalAlpha = 0.25 + Math.random() * 0.6; x.beginPath(); x.arc(Math.random() * 256, Math.random() * 256, Math.random() ** 3 * 9, 0, 7); x.fill(); } return new THREE.CanvasTexture(c); }
 export function prepararMapa() {
-  for (const k in G.mapa.pontos) { const m = new THREE.Mesh(new THREE.PlaneGeometry(7, 7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: letra(k), transparent: true, opacity: 0.8, color: 0xef5136, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.y = Math.PI; m.position.set(G.mapa.pontos[k].x, G.mapa.topo + 0.035, G.mapa.pontos[k].z - 0.4); m.visible = false; G.cena.add(m); marcas[k] = m; }
+  for (const k in G.mapa.pontos) { const m = new THREE.Mesh(new THREE.PlaneGeometry(7, 7).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: letra(k), transparent: true, opacity: 0.62, color: 0xd9cdb8, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.y = Math.PI; m.position.set(G.mapa.pontos[k].x, G.mapa.topo + 0.035, G.mapa.pontos[k].z - 0.4); m.visible = false; G.cena.add(m); marcas[k] = m; }
   malhaN = new THREE.Group(); const a = new THREE.MeshStandardMaterial({ color: 0x23272d, metalness: 0.8, roughness: 0.3 }), l = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.9, 0.4) }); malhaN.add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.16, 6), a)); const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.17), l); c.position.y = 0.42; malhaN.add(c); for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 0.05), a); b.position.set(Math.sin(i * 2.094) * 0.22, 0.32, Math.cos(i * 2.094) * 0.22); malhaN.add(b); } malhaN.userData = { c, l }; malhaN.traverse((o) => (o.castShadow = true)); malhaN.visible = false; G.cena.add(malhaN);
-  for (const [z, y] of [[-19.2, 0], [16.55, 2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(68, 5), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, c: { value: new THREE.Color(0x35d6c0) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t;uniform vec3 c;void main(){vec2 p=u*vec2(54.,4.);float l=smoothstep(.45,.5,max(abs(fract(p.x)-.5),abs(fract(p.y+t*.3)-.5)));float g=pow(1.-u.y,2.);gl_FragColor=vec4(c*(l*.7+g*.6),(l*.4+g*.5)*smoothstep(1.,.6,u.y));}' })); m.position.set(0, y + 2.5, z); m.visible = false; G.cena.add(m); paredes.push(m); }
+  for (const [z, y] of [[-43, 0], [44, 2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 5), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, c: { value: new THREE.Color(0x35d6c0) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t;uniform vec3 c;void main(){vec2 p=u*vec2(96.,4.);float l=smoothstep(.45,.5,max(abs(fract(p.x)-.5),abs(fract(p.y+t*.3)-.5)));float g=pow(1.-u.y,2.);gl_FragColor=vec4(c*(l*.7+g*.6),(l*.4+g*.5)*smoothstep(1.,.6,u.y));}' })); m.position.set(0, y + 2.5, z); m.visible = false; G.cena.add(m); paredes.push(m); }
 }
 const barreira = (v) => paredes.forEach((m, i) => { m.visible = v; m.material.uniforms.c.value.setHex(TIMES[(i === 0) === (G.atacante === 0) ? 0 : 1].cor); });
 
@@ -47,13 +47,13 @@ function comprarBot(s) {
 }
 function novaRodada() {
   limparUnidades(); const J = G.jogador, troca = P.rodada === R.metade + 1; if (troca) { G.atacante = 1 - G.atacante; for (const t of P.slots) for (const s of t) Object.assign(s, { creditos: R.inicio, arma: 'pardal', colete: 0 }); G.creditos = R.inicio; Object.assign(J, { arsenal: ['pardal'], primaria: null, escudo: 0, ult: Math.min(J.ult, 50) }); J.arma = 'pardal'; }
-  const atq = G.atacante === 0; for (const t of [0, 1]) P.slots[t].forEach((s, i) => { s.un = null; s.danoMeu = 0; const x = (i - 2) * 1.9 + rnd(-0.2, 0.2), z = t === G.atacante ? -27.6 + (i % 2) * 1.3 : 25.6 - (i % 2) * 1.4; if (s.eu) { J.pos.set(t === G.atacante ? 0 : 0.2, t === G.atacante ? 0 : G.mapa.topo, t === G.atacante ? -24.6 : 23); J.vel.set(0, 0, 0); J.yaw = atq ? Math.PI : 0; J.pitch = 0; J.coice = 0; } else { comprarBot(s); criarBot(s, t, x || 0.5, z, t === G.atacante ? 0 : G.mapa.topo); } });
+  const atq = G.atacante === 0; for (const t of [0, 1]) P.slots[t].forEach((s, i) => { s.un = null; s.danoMeu = 0; const x = (i - 2) * 1.9 + rnd(-0.2, 0.2), z = t === G.atacante ? -54 + (i % 2) * 1.3 : 55 - (i % 2) * 1.4; if (s.eu) { J.pos.set(t === G.atacante ? 0 : 0.2, t === G.atacante ? 0 : G.mapa.topo, t === G.atacante ? -50.5 : 51.5); J.vel.set(0, 0, 0); J.yaw = atq ? Math.PI : 0; J.pitch = 0; J.coice = 0; } else { comprarBot(s); criarBot(s, t, x || 0.5, z, t === G.atacante ? 0 : G.mapa.topo); } });
   Object.assign(J, { vida: J.max, recarregando: 0, impulso: null, assistindo: null, atravessa: 0, sobrecarga: 0, h: 1.75, mira: 0, primaria: J.primaria }); J.cd.q = J.cd.e = 0; J.encher(); G.dor = 0; G.noite = 0;
   taticas(); P.ator = null; P.prog = 0; P.nucleo = { estado: 'mao', dono: atq ? J : sorteio(G.inimigos), pos: V(), t: 0 };
   G.fase = 'preparo'; G.relogio = R.compra; soltarTudo(); barreira(true); hud.montarPlacar(P); hud.anunciar(troca ? 'Troca de lado' : `Rodada ${P.rodada}`, atq ? 'Ataque: plante o Núcleo em A ou B' : 'Defesa: não deixe plantar o Núcleo'); G.abrirLoja();
 }
 function taticas() {
-  const alvo = (P.alvo = sorteio(['A', 'B'])), at = G.atacante ? G.inimigos : G.aliados, de = G.atacante ? G.aliados : G.inimigos, fl = alvo === 'A' ? 'l' : 'o'; P.executa = rnd(8, 15); P.alerta = null; P.plantio = { x: G.mapa.pontos[alvo].x + rnd(-2.5, 2.5), z: G.mapa.pontos[alvo].z + rnd(1.2, 3) };
+  const alvo = (P.alvo = sorteio(['A', 'B'])), at = G.atacante ? G.inimigos : G.aliados, de = G.atacante ? G.aliados : G.inimigos, fl = alvo === 'A' ? 'l' : 'o'; P.executa = rnd(12, 22); P.alerta = null; P.plantio = { x: G.mapa.pontos[alvo].x + rnd(-2.5, 2.5), z: G.mapa.pontos[alvo].z + rnd(1.2, 3) };
   at.forEach((e, i) => { e.caminho = G.mapa.rotas[i < 3 ? fl : 'm'].map((q) => [q[0] + rnd(-0.9, 0.9), q[1]]); e.passoRota = 0; e.posto = espelho(alvo, G.mapa.postos[(i + 1) % 5]); e.atraso = rnd(0, 3); });
   const div = sorteio([['A', 'A', 'B', 'B', 'M'], ['A', 'B', 'M', 'A', 'B'], ['A', 'B', 'A', 'B', 'B']]); const n = { A: rnd(5) | 0, B: rnd(5) | 0 };
   de.forEach((e, i) => { const s = div[i % 5]; e.lugar = s; e.posto = s === 'M' ? { x: rnd(-5, 5), z: 18.6, olha: { x: 0, z: 6 } } : espelho(s, G.mapa.postos[n[s]++ % 5]); });
@@ -69,7 +69,7 @@ function ordem(e, dt) {
   if (ataca) {
     if (N.estado === 'chao' && perseguidor(G.atacante ? G.inimigos : G.aliados, N.pos) === e) { if (dist2(e, N.pos) < 1.1) { N.estado = 'mao'; N.dono = e; } else return { campo: campo(N.pos.x, N.pos.z) }; }
     if (N.estado === 'plantado') { const q = (e.guarda ??= (() => { const p = espelho(N.ponto, sorteio(G.mapa.postos)); return { x: p.x, z: p.z, olha: N.pos }; })()); return segurar(e, q); }
-    if (N.dono === e && P.t > 55) e.passoRota = 9; // pouco tempo: vai direto
+    if (N.dono === e && P.t > 70) e.passoRota = 9; // pouco tempo: vai direto
     if ((e.atraso -= dt) > 0) return { olha: { x: 0, z: 10 } };
     if (e.passoRota < e.caminho.length) { const [x, z] = e.caminho[e.passoRota]; if (dist2(e, { x, z }) < 2.4) { if (e.passoRota === 1 && P.t < P.executa) return { olha: { x: x * 0.8, z: z + 12 }, agacha: 0.3 }; e.passoRota++; } else return { campo: campo(x, z), devagar: e.passoRota === 1 }; }
     if (N.dono === e) { if (dist2(e, P.plantio) > 1 && !noPonto(e.pos)) return { campo: campo(P.plantio.x, P.plantio.z) }; agir(e, dt, R.plantar, () => plantar(e, P.alvo)); return { agindo: true, olha: e.posto.olha }; }
@@ -79,7 +79,7 @@ function ordem(e, dt) {
     const del = perseguidor(G.atacante ? G.aliados : G.inimigos, N.pos); if (e === del) { if (dist2(e, N.pos) > 1.3) return { campo: campo(N.pos.x, N.pos.z) }; if (P.ator !== G.jogador) { agir(e, dt, R.desarmar, () => desarmar(e)); return { agindo: true, olha: { x: 0, z: 14 } }; } }
     if (dist2(e, N.pos) > 5 || !e.chegou) { if (dist2(e, N.pos) < 4.5) e.chegou = true; return { campo: campo(N.pos.x, N.pos.z) }; } return { olha: { x: e.pos.x * 2 - N.pos.x, z: e.pos.z * 2 - N.pos.z }, agacha: 0.4 };
   }
-  if (e.alvo && !P.alerta) for (const k in G.mapa.pontos) if (dist2(e.alvo, G.mapa.pontos[k]) < 15) P.alerta = { ponto: k, t: 0 };
+  if (e.alvo && !P.alerta) for (const k in G.mapa.pontos) if (dist2(e.alvo, G.mapa.pontos[k]) < 19) P.alerta = { ponto: k, t: 0 };
   if (P.alerta && e.lugar !== P.alerta.ponto && !e.rodou && P.alerta.t > 1.5) { e.rodou = true; if (e.lugar === 'M' || Math.random() < 0.6) { e.lugar = P.alerta.ponto; e.posto = espelho(e.lugar, sorteio(G.mapa.postos)); } }
   return segurar(e, e.posto);
 }
@@ -115,7 +115,7 @@ function assistir(dt) {
 export function passoDisputa(dt) {
   const J = G.jogador, N = P.nucleo; G.nucleoDe = N.dono; for (const m of paredes) m.material.uniforms.t.value += dt; G.noite = Math.max(0, (G.noite || 0) - dt);
   if (G.fase === 'preparo') { // ninguém sai da base durante a compra
-    if (G.atacante === 0) { if (J.pos.z > -19.6) { J.pos.z = -19.6; J.vel.z = 0; } } else if (J.pos.z < 17) { J.pos.z = 17; J.vel.z = 0; } if ((G.relogio -= dt) <= 0) liberar();
+    if (G.atacante === 0) { if (J.pos.z > -43.5) { J.pos.z = -43.5; J.vel.z = 0; } } else if (J.pos.z < 44.5) { J.pos.z = 44.5; J.vel.z = 0; } if ((G.relogio -= dt) <= 0) liberar();
   } else if (G.fase === 'combate') {
     P.t += dt; if (P.alerta) P.alerta.t += dt; if ((P.tAtor -= dt) <= 0) { P.ator = null; P.prog = 0; }
     if (N.estado === 'chao' && G.atacante === 0 && J.vida > 0 && dist2(J, N.pos) < 1.3) { N.estado = 'mao'; N.dono = J; malhaN.visible = false; som('pegar'); G.aviso('Você pegou o Núcleo'); } if (N.estado === 'mao') malhaN.visible = false;

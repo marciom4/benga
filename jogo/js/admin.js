@@ -38,7 +38,7 @@ export function iniciarAdmin(c) {
   $('admFechar').onclick = () => d.close(); d.addEventListener('close', () => { if (!abriuPausado) ctx.retomar(); });
   for (const b of document.querySelectorAll('.abreAdm')) b.onclick = abrirAdmin;
 }
-function pousar() { const J = G.jogador; if (!lutando() || !J) return; J.vel.set(0, 0, 0); if (!ctx.livre(J.pos.x, J.pos.y, J.pos.z, J.r, J.h) || Math.abs(J.pos.x) > 30 || Math.abs(J.pos.z) > 30) J.pos.copy(G.atacante === 0 || G.modo !== 'disputa' ? V(0, 0, -24.6) : V(0.2, G.mapa.topo, 23)); }
+function pousar() { const J = G.jogador; if (!lutando() || !J) return; J.vel.set(0, 0, 0); if (!ctx.livre(J.pos.x, J.pos.y, J.pos.z, J.r, J.h) || Math.abs(J.pos.x) > 59 || Math.abs(J.pos.z) > 59) J.pos.copy(G.atacante === 0 || G.modo !== 'disputa' ? V(0, 0, -50.5) : V(0.2, G.mapa.topo, 51.5)); }
 function estado() { for (const [k, , pode] of ACAO) $('admA-' + k).disabled = !pode(); $('admLivre').textContent = textoLivre(); $('admFora').hidden = lutando(); }
 export function abrirAdmin() { ligarSom(); const d = $('adm'); if (d.open) return; $('opcoes').close(); abriuPausado = G.fase === 'menu' || G.pausado; if (!abriuPausado) ctx.pausar(); $('admAviso').textContent = ''; estado(); d.showModal(); }
 export function passoAdmin(dt) { // efeitos contínuos dos botões ligados

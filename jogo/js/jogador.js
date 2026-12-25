@@ -11,7 +11,7 @@ import { PODERES } from './poderes.js';
 import * as fx from './efeitos.js';
 import { som, somSkin } from './audio.js';
 
-const vm = { cena: new THREE.Scene(), cam: new THREE.PerspectiveCamera(52, 1, 0.01, 10), raiz: new THREE.Group(), armas: {}, sol: new THREE.DirectionalLight(0xffe3c2, 4), amb: new THREE.HemisphereLight(0xaec4d8, 0x8a7a68, 0.75), luzTiro: new THREE.PointLight(0xffa050, 0, 3) };
+const vm = { cena: new THREE.Scene(), cam: new THREE.PerspectiveCamera(52, 1, 0.01, 10), raiz: new THREE.Group(), armas: {}, sol: new THREE.DirectionalLight(0xffe3c2, 4), amb: new THREE.HemisphereLight(0xaec4d8, 0x8a7a68, 1.15), luzTiro: new THREE.PointLight(0xffa050, 0, 3) };
 vm.cena.add(vm.cam, vm.sol, vm.sol.target, vm.amb); vm.cam.add(vm.raiz, vm.luzTiro); vm.sol.position.copy(SOL); vm.luzTiro.position.set(0.1, 0, -0.8);
 export { vm };
 
@@ -117,7 +117,7 @@ export function criarJogador() {
     u.pente.position.set(0, -pe * 0.3, pe * 0.05); u.pente.visible = pe < 0.97; solta.set(-pe * 0.06, -pe * 0.2, pe * (J.arma === 'pardal' ? 0.05 : 0.2));
     u.ferrolho.position.z = J.arma === 'jiboia' ? Math.sin(((J.bombeia || 0) / 0.3) * Math.PI) * 0.12 : Math.min(1, J.empurrao) * 0.045; if (J.arma === 'jiboia') solta.z += u.ferrolho.position.z;
     p3.x += 0.02 * (1 - k) * estreito; vm.raiz.position.copy(p3); vm.raiz.rotation.set(rx, ry, rz); J.clarT -= dt; clarao.visible = J.clarT > 0; vm.luzTiro.intensity = J.clarT > 0 ? 3 : 0;
-    vm.cam.quaternion.copy(G.camera.quaternion); vm.cam.updateMatrixWorld(); const br = vm.bracos; br.g.visible = g.visible; if (g.visible) { br.g.position.set(-0.02 + p3.x * 0.25, (J.arma === 'pardal' ? -0.55 : -0.27) + p3.y * 0.35 + 0.06, 0.06); br.segurar(g, J.arma, solta); } if ((tS -= dt) < 0) { tS = 0.12; sombra.copy(G.camera.position); alvoLuz = raio(sombra, SOL, 90) ? 0.06 : 1; } luz = suave(luz, alvoLuz, 7, dt); vm.sol.intensity = 4 * luz;
+    vm.cam.quaternion.copy(G.camera.quaternion); vm.cam.updateMatrixWorld(); const br = vm.bracos; br.g.visible = g.visible; if (g.visible) { br.g.position.set(-0.02 + p3.x * 0.25, (J.arma === 'pardal' ? -0.55 : -0.27) + p3.y * 0.35 + 0.06, 0.06); br.segurar(g, J.arma, solta); } if ((tS -= dt) < 0) { tS = 0.12; sombra.copy(G.camera.position); alvoLuz = raio(sombra, SOL, 90) ? 0.12 : 1; } luz = suave(luz, alvoLuz, 7, dt); vm.sol.intensity = 4 * luz;
   }
   J.encher(); return J;
 }

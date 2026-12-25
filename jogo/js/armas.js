@@ -5,22 +5,27 @@ import { Lote, mat4 } from './lote.js';
 import { TEX } from './recursos.js';
 import { GLSL, unifEstampa } from './estampas.js';
 
-const ACO = 0x8b949c, NEGRO = 0x3a4149, GRAFITE = 0x5f6973, CLARO = 0xc3c9ce, POLI = 0x343b43, AREIA = 0xb9b3a4, OLIVA = 0x66756a, NOGUEIRA = 0x9a7a5c, LATAO = 0xa8803e;
+const ACO = 0x4a4e53, NEGRO = 0x24272a, GRAFITE = 0x34383c, CLARO = 0x868b90, POLI = 0x272a2c, AREIA = 0x8d8066, OLIVA = 0x4c513e, NOGUEIRA = 0x74503a, LATAO = 0x8a6a36;
 const cx = new Map(), rbox = (w, h, d, r) => { const k = [w, h, d, r].join(); if (!cx.has(k)) cx.set(k, new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.02, h / 2.02, d / 2.02))); return cx.get(k); };
 const cilZ = new THREE.CylinderGeometry(1, 1, 1, 28).rotateX(Math.PI / 2), cilX = new THREE.CylinderGeometry(1, 1, 1, 20).rotateZ(Math.PI / 2), hex = new THREE.CylinderGeometry(1, 1, 1, 6).rotateZ(Math.PI / 2);
 let mats; let pal = null, estamp = null;
 const mEst = new Map();
+// uso: quinas gastas (só os chanfros têm normal inclinada), riscos, óleo e poeira
+const USO = `varying vec3 vPu,vNu;float uh(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}float un(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(uh(i),uh(i+vec3(1,0,0)),f.x),mix(uh(i+vec3(0,1,0)),uh(i+vec3(1,1,0)),f.x),f.y),mix(mix(uh(i+vec3(0,0,1)),uh(i+vec3(1,0,1)),f.x),mix(uh(i+vec3(0,1,1)),uh(i+vec3(1,1,1)),f.x),f.y),f.z);}float gQ,gN;
+void gastar(inout vec3 c,float metal){vec3 a=abs(normalize(vNu));float q=smoothstep(.97,.86,max(a.x,max(a.y,a.z)));gN=un(vPu*55.)*.6+un(vPu*190.)*.4;gQ=q*smoothstep(.56,.78,gN);float r=smoothstep(.8,.86,un(vec3(vPu.x*60.,vPu.y*620.+vPu.z*90.,vPu.z*34.)))*smoothstep(.5,.75,un(vPu*28.+5.));
+ c*=.78+.44*un(vPu*24.);c=mix(c,metal>.5?vec3(.42,.41,.39):c*1.9+.02,gQ*(metal>.5?.45:.4));c=mix(c,metal>.5?vec3(.3,.29,.28):c*1.6+.012,r*.5);c=mix(c,vec3(.17,.145,.11),smoothstep(.55,.85,un(vPu*15.+3.))*.16);}\n`;
+const usar = (m, metal, nome) => { m.onBeforeCompile = (h) => { h.vertexShader = 'varying vec3 vPu,vNu;\n' + h.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPu=position;vNu=normal;'); h.fragmentShader = USO + h.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n gastar(diffuseColor.rgb,${metal}.);`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor*(.7+.7*gN)-gQ*.2,.2,1.);'); }; m.customProgramCacheKey = () => 'uso' + nome; return m; };
 function matEstampa(s) { // peças com estampa: um material por skin
   if (mEst.has(s)) return mEst.get(s); const t = TEX.arma, brilho = ['aurora', 'cosmo'].includes(s.tipo);
-  const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughnessMap: t.roughnessMap, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.25, 0.25), metalness: brilho ? 0.55 : 0.2, roughness: brilho ? 0.4 : 0.62, clearcoat: 0.55, clearcoatRoughness: 0.25, envMapIntensity: 1.2 });
-  const u = unifEstampa(s); m.onBeforeCompile = (h) => { Object.assign(h.uniforms, u); h.vertexShader = 'varying vec3 vPe,vNe;\n' + h.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPe=position;vNe=normal;'); h.fragmentShader = 'varying vec3 vPe,vNe;\n' + GLSL + h.fragmentShader.replace('#include <map_fragment>', 'vec4 es=estampa(vPe,vNe);diffuseColor.rgb*=es.rgb;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=es.rgb*es.a*vColor.rgb;'); }; m.customProgramCacheKey = () => 'estampa'; mEst.set(s, m); return m;
+  const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughnessMap: t.roughnessMap, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.25, 0.25), metalness: brilho ? 0.7 : 0.25, roughness: brilho ? 0.45 : 0.68, clearcoat: brilho ? 0.4 : 0.12, clearcoatRoughness: 0.4, envMapIntensity: 1.2 });
+  const u = unifEstampa(s); m.onBeforeCompile = (h) => { Object.assign(h.uniforms, u); h.vertexShader = 'varying vec3 vPe,vNe,vPu,vNu;\n' + h.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPe=position;vNe=normal;vPu=position;vNu=normal;'); h.fragmentShader = 'varying vec3 vPe,vNe;\n' + USO + GLSL + h.fragmentShader.replace('#include <map_fragment>', 'vec4 es=estampa(vPe,vNe);es.rgb=mix(vec3(dot(es.rgb,vec3(.3,.59,.11))),es.rgb,.82)*.72;diffuseColor.rgb*=es.rgb;gastar(diffuseColor.rgb,1.);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=es.rgb*es.a*vColor.rgb;'); }; m.customProgramCacheKey = () => 'estampa'; mEst.set(s, m); return m;
 }
 function materiais() {
   if (mats) return mats; const t = TEX.arma, m = TEX.madeira, rel = new THREE.Vector2(0.35, 0.35);
   mats = {
-    aco: new THREE.MeshStandardMaterial({ vertexColors: true, map: t.map, roughnessMap: t.roughnessMap, normalMap: t.normalMap, normalScale: rel, metalness: 0.55, roughness: 0.7, envMapIntensity: 1.25 }),
-    poli: new THREE.MeshStandardMaterial({ vertexColors: true, map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.72, metalness: 0.04 }),
-    mad: new THREE.MeshPhysicalMaterial({ vertexColors: true, map: m.map, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
+    aco: usar(new THREE.MeshStandardMaterial({ vertexColors: true, map: t.map, roughnessMap: t.roughnessMap, normalMap: t.normalMap, normalScale: rel, metalness: 0.72, roughness: 0.66, envMapIntensity: 1.5 }), 1, 'aco'),
+    poli: usar(new THREE.MeshStandardMaterial({ vertexColors: true, map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), roughness: 0.82, metalness: 0.02 }), 0, 'poli'),
+    mad: new THREE.MeshPhysicalMaterial({ vertexColors: true, map: m.map, roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.5 }),
     vidro: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.28, envMapIntensity: 1.6, depthWrite: false }),
     luz: new THREE.MeshBasicMaterial({ vertexColors: true }),
   }; mats.luz.color.setScalar(2.2); return mats;

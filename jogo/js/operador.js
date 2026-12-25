@@ -34,25 +34,31 @@ function preparar() {
 
 // ---------------------------------------------------------------- material: troca as cores do uniforme e contorna por time
 function uniforme(a, corTime, fp) {
-  const m = new THREE.MeshStandardMaterial({ map: OPER.map, normalMap: OPER.normalMap, roughness: 1, metalness: 0, envMapIntensity: 1 }); m.normalScale.set(0.7, 0.7);
+  const m = new THREE.MeshStandardMaterial({ map: OPER.map, normalMap: OPER.normalMap, roughness: 1, metalness: 0, envMapIntensity: 1 }); m.normalScale.set(1.1, 1.1);
   const u = { cA: { value: new THREE.Color(a.uni.placa) }, cP: { value: new THREE.Color(a.uni.pano) }, cE: { value: new THREE.Color(a.uni.escuro) }, cD: { value: new THREE.Color(a.corHex) }, cT: { value: new THREE.Color(corTime || 0) }, kT: { value: corTime ? 1 : 0 } };
   Object.assign(u, unifEstampa(a.traje?.tipo ? a.traje : null)); m.userData.u = u; m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = 'varying vec3 vPe,vNe;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPe=position*.0028;vNe=normal;');
-    s.fragmentShader = 'varying vec3 vPe,vNe;uniform vec3 cA,cP,cE,cD,cT;uniform float kT;float mPl,mMe,bEs;vec3 cEs;\n' + GLSL + s.fragmentShader.replace('#include <map_fragment>', `
+    s.vertexShader = 'varying vec3 vPe,vNe,vRw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRw=position;vPe=position*.0028;vNe=normal;');
+    s.fragmentShader = 'varying vec3 vPe,vNe,vRw;float zPano;uniform vec3 cA,cP,cE,cD,cT;uniform float kT;float mPl,mMe,bEs;vec3 cEs;\n' + GLSL + s.fragmentShader.replace('#include <map_fragment>', `
       vec3 t0=texture2D(map,vMapUv).rgb; float l0=dot(t0,vec3(.3,.59,.11)), sat=t0.r-t0.b;
       float mVerm=smoothstep(.12,.25,t0.r-t0.g*2.2), mBege=smoothstep(.10,.22,sat)*smoothstep(.16,.34,l0)*(1.-mVerm);
       float mVerde=smoothstep(.004,.016,t0.g-t0.b)*(1.-mBege)*(1.-mVerm)*smoothstep(.012,.03,l0); mMe=smoothstep(.015,.05,t0.b-t0.r)*(1.-mBege);
       mPl=max(mBege,mVerm);
-      vec3 c0=cE*(.7+min(l0*14.,.75)); c0=mix(c0,cP*(.6+min(l0*16.,.8)),mVerde*.92); c0=mix(c0,cA*(.52+.95*smoothstep(.08,.62,l0))*.86,mBege); c0=mix(c0,cD*.55*(.3+t0.r*1.4),mVerm); c0=mix(c0,vec3(.09,.1,.11)+t0*1.2,mMe);
-      bEs=0.;cEs=vec3(0.);if(eT>.5){vec4 es=estampa(vPe,vNe);float me=max(mBege,mVerde*.85);c0=mix(c0,es.rgb*(.35+.9*smoothstep(.03,.5,l0+mVerde*.2)),me);bEs=es.a*me;cEs=es.rgb;}
+      vec3 c0=cE*(.7+min(l0*14.,.75)); c0=mix(c0,cP*(.6+min(l0*16.,.8)),mVerde*.92); c0=mix(c0,cA*(.52+.95*smoothstep(.08,.62,l0))*.86,mBege); c0=mix(c0,mix(cD,vec3(.2),.55)*.3*(.3+t0.r*1.4),mVerm); c0=mix(c0,vec3(.09,.1,.11)+t0*1.2,mMe);
+      // zonas do corpo em pose T, em cm: farda nos membros, colete no tronco, luva e bota de couro
+      float ax=abs(vRw.x), bota=1.-smoothstep(27.,31.,vRw.z), luva=smoothstep(70.,73.,ax), capa=smoothstep(151.,154.,vRw.z)*step(ax,16.), colete=smoothstep(97.,99.,vRw.z)*(1.-smoothstep(18.,21.,ax))*(1.-capa); zPano=(1.-bota)*(1.-luva)*(1.-capa)*(1.-colete);
+      float sb=.34+.85*smoothstep(.04,.62,l0), mc=ef(vRw.xz*.075+vRw.y*.05), md=ef(vRw.xz*.13+40.), tr=.9+.2*en(vRw.xz*5.+vRw.y*3.);
+      vec3 farda=mix(cP,mix(cP,cA,.6)*.78,smoothstep(.47,.5,mc)); farda=mix(farda,cE*1.7,smoothstep(.55,.58,md)*.75); farda*=(.5+.7*smoothstep(.02,.5,l0+mVerde*.2))*tr;
+      c0=mix(c0*.9,farda,zPano*max(mPl,mVerde*.9)); c0=mix(c0,cA*sb*tr*.85,colete*mPl); c0=mix(c0,mix(cA,cE,.35)*sb*.9,capa*mPl); c0=mix(c0,vec3(.022,.018,.014)*(.5+1.1*l0+.5*en(vRw.xz*2.)),bota); c0=mix(c0,vec3(.022,.022,.023)*(.6+1.8*l0),luva);
+      float po=ef(vRw.xz*.05+9.)*(1.-smoothstep(10.,95.,vRw.z)); c0=mix(c0,vec3(.16,.125,.09),po*.3);
+      bEs=0.;cEs=vec3(0.);if(eT>.5){vec4 es=estampa(vPe,vNe);float me=max(mBege,mVerde*.85)*(1.-bota)*(1.-luva)*.94;es.rgb=mix(vec3(dot(es.rgb,vec3(.33))),es.rgb,.75)*.5;c0=mix(c0,es.rgb*(.35+.9*smoothstep(.03,.5,l0+mVerde*.2)),me);bEs=es.a*me;cEs=es.rgb;}
       diffuseColor.rgb*=c0;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.92,.58,mPl); roughnessFactor=mix(roughnessFactor,.36,mMe);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.95,mix(.74,.97,zPano),mPl); roughnessFactor=mix(roughnessFactor,.36,mMe);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mMe*.8;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float fr=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),5.); totalEmissiveRadiance+=cT*kT*fr*.32+cEs*bEs*.8;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float fr=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),5.); totalEmissiveRadiance+=cT*kT*fr*.2+cEs*bEs*.8;');
   }; m.customProgramCacheKey = () => 'operador'; return m;
 }
-const matVisor = (cor) => new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: 0.12, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05, emissive: cor, emissiveIntensity: 0.07, envMapIntensity: 1.6 });
+const matVisor = (cor) => new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: 0.12, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05, emissive: cor, emissiveIntensity: 0.025, envMapIntensity: 1.6 });
 let mEq; const matEq = () => (mEq ??= { pano: new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.tecido.map, normalMap: TEX.tecido.normalMap, roughness: 0.95, side: THREE.DoubleSide }), duro: new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.arma.map, roughnessMap: TEX.arma.roughnessMap, roughness: 0.8, metalness: 0.25 }), luz: new THREE.MeshBasicMaterial({ vertexColors: true }) });
 
 // ---------------------------------------------------------------- equipamento que muda a silhueta de cada agente (modelo olha para -z)
@@ -63,24 +69,24 @@ function equipamento(a) {
   const mochila = (w, h, d, c) => { cx('Spine2', 'pano', w, h, d, 0, 1.3, 0.2 + d / 2, c, 0.04, 0, 0, 0.05); cx('Spine2', 'pano', w * 0.8, h * 0.38, d * 0.5, 0, 1.2, 0.2 + d * 1.12, c, 0.04, 0, 0, 0.035); for (const s of [-1, 1]) cx('Spine2', 'pano', 0.07, h * 0.5, d * 0.7, s * (w / 2 + 0.03), 1.24, 0.2 + d / 2, c, 0, 0, 0, 0.025); for (const y of [1.2, 1.4]) cx('Spine2', 'duro', w * 1.02, 0.022, d * 1.04, 0, y, 0.2 + d / 2, 0x1c1d1e, 0.04, 0, 0, 0.004); };
   const bolsos = (n, c) => { for (let k = 0; k < n; k++) cx('Spine2', 'pano', 0.072, 0.13, 0.045, (k - (n - 1) / 2) * 0.082, 1.14, -0.185, c, 0.12, 0, 0, 0.014); };
   const LD = [[-1, 'E'], [1, 'D']], w3 = (o) => molde.o[o].pw, om = w3('LeftArm'), co = w3('LeftForeArm'), jo = w3('LeftLeg'), ax = Math.abs(om.x), cx1 = Math.abs(co.x), F = 1 + (a.forma.braco || 0), FP = 1 + (a.forma.perna || 0);
-  const calota = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  const AC = new THREE.Color(a.corHex).lerp(new THREE.Color(0x3a3c3a), 0.8).multiplyScalar(0.42).getHex(); // cor do agente, só em panos e detalhes
   // ombreira em gomos sobre o braço estendido
-  const ombreira = (n, t, c, lados = LD) => { for (const [s, l] of lados) for (let k = 0; k < n; k++) add('Braco' + l, 'duro', calota, mat4(s * (ax + 0.035 + k * 0.05 * t), om.y + 0.018 - k * 0.006, om.z, 0, 0, s * -(0.28 + k * 0.16), 0.078 * t, 0.082 * t * F, 0.088 * t * F), k % 2 ? U.escuro : c); };
+  const ombreira = (n, t, c, lados = LD) => { for (const [s, l] of lados) for (let k = 0; k < n; k++) add('Braco' + l, 'duro', rb(0.085 * t, 0.026, 0.15 * t * F, 0.012), mat4(s * (ax + 0.03 + k * 0.062 * t), om.y + 0.072 * F - k * 0.012, om.z, 0, 0, s * -(0.16 + k * 0.13)), k % 2 ? U.escuro : c); };
   const joelheira = (c, t = 1) => { for (const [s, l] of LD) { cx('Canela' + l, 'duro', 0.105 * t * FP, 0.13 * t, 0.05, s * Math.abs(jo.x), jo.y + 0.005, jo.z - 0.068 * FP, c, 0.08, 0, 0, 0.022); cx('Canela' + l, 'duro', 0.07 * t * FP, 0.05, 0.03, s * Math.abs(jo.x), jo.y + 0.005, jo.z - 0.093 * FP, U.escuro, 0.08, 0, 0, 0.012); } };
   const antebraco = (c, luz) => { for (const [s, l] of LD) { const x = s * (cx1 + 0.12); cx('Ante' + l, 'duro', 0.17, 0.05, 0.095 * F, x, co.y + 0.038 * F, co.z, c, 0, 0, 0, 0.018); if (luz) cx('Ante' + l, 'luz', 0.11, 0.006, 0.012, x, co.y + 0.038 * F + 0.027, co.z, a.corHex); } };
   const coxa = (l, s, c) => { cx('Perna' + l, 'pano', 0.05, 0.17, 0.12, s * (Math.abs(jo.x) + 0.085 * FP), jo.y + 0.24, jo.z, c, 0, 0, 0, 0.02); cx('Perna' + l, 'duro', 0.056, 0.02, 0.126, s * (Math.abs(jo.x) + 0.085 * FP), jo.y + 0.28, jo.z, 0x17191a, 0, 0, 0, 0.006); };
   if (a.id === 'brisa') { // corredora: crista no capacete, cachecol comprido e joelheiras leves
-    const cr = new THREE.Shape(); cr.moveTo(-0.1, 0); cr.quadraticCurveTo(-0.02, 0.085, 0.13, 0.1); cr.quadraticCurveTo(0.17, 0.06, 0.13, -0.03); cr.quadraticCurveTo(0.03, 0.02, -0.1, 0); add('Head', 'duro', new THREE.ExtrudeGeometry(cr, { depth: 0.014, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2 }).translate(0, 0, -0.007).rotateY(-Math.PI / 2), mat4(0, 1.79, 0.0), a.corHex);
-    add('Spine2', 'pano', new THREE.TorusGeometry(0.098, 0.036, 12, 30).rotateX(Math.PI / 2), mat4(0, 1.525, 0.015, 0.16, 0, 0, 1, 1, 1.05), a.corHex); for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(0.1, 0.52, 4, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.5 - p.getY(i) / 0.52; p.setZ(i, k * k * 0.2 + Math.sin(k * 8 + s) * 0.018); p.setX(i, p.getX(i) * (1 - k * 0.25) + s * k * 0.05); } g.computeVertexNormals(); add('Spine2', 'pano', g, mat4(s * 0.05, 1.27, 0.13 + s * 0.01), a.corHex); }
+    cx('Head', 'duro', 0.05, 0.022, 0.2, 0, 1.795, 0.01, U.escuro, 0.05, 0, 0, 0.008);
+    add('Spine2', 'pano', new THREE.TorusGeometry(0.098, 0.036, 12, 30).rotateX(Math.PI / 2), mat4(0, 1.525, 0.015, 0.16, 0, 0, 1, 1, 1.05), AC); for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(0.1, 0.52, 4, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.5 - p.getY(i) / 0.52; p.setZ(i, k * k * 0.2 + Math.sin(k * 8 + s) * 0.018); p.setX(i, p.getX(i) * (1 - k * 0.25) + s * k * 0.05); } g.computeVertexNormals(); add('Spine2', 'pano', g, mat4(s * 0.05, 1.27, 0.13 + s * 0.01), AC); }
     joelheira(U.placa, 0.92); antebraco(U.pano, true); ombreira(1, 0.86, U.placa, [LD[1]]); }
   else if (a.id === 'brasa') { // blindagem de demolição: gola alta, filtros e ombreiras pesadas
     ombreira(3, 1.2, U.placa); joelheira(U.placa, 1.12); antebraco(U.placa); add('Spine2', 'duro', new THREE.CylinderGeometry(0.15, 0.17, 0.1, 30, 1, true, Math.PI * 0.18, Math.PI * 1.64).rotateY(Math.PI), mat4(0, 1.545, 0.02), U.escuro);
     for (const s of [-1, 1]) { tubo('Head', 'duro', 0.034, 0.05, s * 0.062, 1.625, -0.1, 0x26282a, Math.PI / 2 - 0.25, s * 0.5); tubo('Head', 'luz', 0.017, 0.052, s * 0.062, 1.625, -0.1005, a.corHex, Math.PI / 2 - 0.25, s * 0.5); } cx('Head', 'duro', 0.19, 0.03, 0.1, 0, 1.79, -0.075, U.placa, 0.25, 0, 0, 0.012); coxa('D', 1, U.pano); }
   else if (a.id === 'jaci') { // sentinela: lua no capacete, meia-capa e braçadeira
-    const lua = new THREE.Shape(); lua.absarc(0, 0, 0.082, 0.2, Math.PI - 0.2, true); lua.absarc(0, 0.036, 0.081, Math.PI + 0.28, -0.28, false); add('Head', 'duro', new THREE.ExtrudeGeometry(lua, { depth: 0.012, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2, curveSegments: 24 }), mat4(0, 1.855, -0.02, -0.1), 0xe3c67c);
-    const g = new THREE.CylinderGeometry(0.17, 0.27, 0.5, 40, 10, true, Math.PI * 0.05, Math.PI * 0.72), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.5 - p.getY(i) / 0.5, an = Math.atan2(p.getX(i), p.getZ(i)), r = 1 + Math.sin(an * 15) * 0.05 * k; p.setX(i, p.getX(i) * r); p.setZ(i, p.getZ(i) * r * 0.9); } g.computeVertexNormals(); add('Spine2', 'pano', g, mat4(0, 1.26, 0.02), 0x3568b0); ombreira(2, 0.98, U.placa); joelheira(U.placa); antebraco(0xe3c67c); coxa('E', -1, U.pano); }
+    cx('Head', 'duro', 0.07, 0.045, 0.05, 0, 1.775, -0.12, 0x1a1c1e, 0.3, 0, 0, 0.01);
+    const g = new THREE.CylinderGeometry(0.17, 0.27, 0.5, 40, 10, true, Math.PI * 0.05, Math.PI * 0.72), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.5 - p.getY(i) / 0.5, an = Math.atan2(p.getX(i), p.getZ(i)), r = 1 + Math.sin(an * 15) * 0.05 * k; p.setX(i, p.getX(i) * r); p.setZ(i, p.getZ(i) * r * 0.9); } g.computeVertexNormals(); add('Spine2', 'pano', g, mat4(0, 1.26, 0.02), AC); ombreira(2, 0.98, U.placa); joelheira(U.placa); antebraco(U.escuro); coxa('E', -1, U.pano); }
   else if (a.id === 'trovao') { // tanque: ombros enormes, gola, bobinas nos braços
-    ombreira(3, 1.42, U.placa); joelheira(U.placa, 1.2); antebraco(U.placa, true); for (const [s, l] of LD) for (let k = 0; k < 3; k++) add('Ante' + l, 'duro', new THREE.TorusGeometry(0.058 * F, 0.011, 8, 24).rotateY(Math.PI / 2), mat4(s * (cx1 + 0.07 + k * 0.05), co.y, co.z), 0xc9a04c);
+    ombreira(3, 1.42, U.placa); joelheira(U.placa, 1.2); antebraco(U.placa, true);
     add('Spine2', 'duro', new THREE.CylinderGeometry(0.17, 0.2, 0.12, 30, 1, true, Math.PI * 0.2, Math.PI * 1.6).rotateY(Math.PI), mat4(0, 1.55, 0.02), U.escuro); cx('Spine2', 'duro', 0.24, 0.13, 0.05, 0, 1.36, -0.185, U.escuro, 0.1, 0, 0, 0.02); cx('Spine2', 'luz', 0.1, 0.012, 0.01, 0, 1.37, -0.212, a.corHex); cx('Head', 'duro', 0.05, 0.03, 0.22, 0, 1.808, 0.01, U.placa, 0.06, 0, 0, 0.012); coxa('D', 1, U.escuro); coxa('E', -1, U.escuro); }
   else if (a.id === 'nevoa') { // capuz fundo e manto até o joelho
     const g = new THREE.SphereGeometry(1, 40, 26, 0, Math.PI * 2, 0, Math.PI * 0.72), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const f = Math.max(0, -z), ab = f > 0.35 && y < 0.62 ? 1 : 0; if (ab) { x = Math.sign(x || 1) * Math.max(Math.abs(x), Math.min(0.92, 0.72 + (0.62 - y) * 0.12)); z = -0.42 - Math.max(0, y) * 0.35; } if (y > 0.5 && z > 0) z += (y - 0.5) * 0.55; p.setXYZ(i, x * (1 + Math.sin(y * 15) * 0.012), y, z); } g.computeVertexNormals(); add('Head', 'pano', g, mat4(0, 1.7, 0.012, 0, 0, 0, 0.142, 0.178, 0.168), U.pano);

@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { Oclusao } from './oclusao.js';
 import { G, V, clamp, lerp, suave, rnd, efeito } from './estado.js';
 import { ARMAS, AGENTES, ORDEM_ARMAS, RODADAS, SKINS, comTraje } from './dados.js';
 import { criarMundo } from './cenario.js';
@@ -29,31 +30,31 @@ import { tempoEst } from './estampas.js';
 
 const $ = (i) => document.getElementById(i);
 Object.assign(G.opcoes, guarda.ler('opcoes') || {});
-const QUAL = { baixa: { pr: 0.8, ms: 0, sombra: 1024, bloom: false }, media: { pr: 1, ms: 2, sombra: 2048, bloom: true }, alta: { pr: 1.6, ms: 4, sombra: 4096, bloom: true } };
-let q = QUAL[G.opcoes.qualidade] || (G.toque ? { ...QUAL.media, ms: 0 } : { ...QUAL.alta, pr: 1.5 });
+const QUAL = { baixa: { pr: 0.8, ms: 0, sombra: 1024, bloom: false, ao: false }, media: { pr: 1, ms: 2, sombra: 2048, bloom: true, ao: true }, alta: { pr: 1.6, ms: 4, sombra: 4096, bloom: true, ao: true } };
+let q = QUAL[G.opcoes.qualidade] || (G.toque ? { ...QUAL.media, ms: 0, ao: false } : { ...QUAL.alta, pr: 1.5 });
 const quadro = () => new Promise((r) => setTimeout(r, 30));
 
-const fotosMapa = {}; let renderer, comp, bloom, grade, mundo, agentes = [], nivel = 1, fila = [], tFila = 0, camMenu = { x: 0, pronto: false };
+const fotosMapa = {}; let renderer, comp, oclusao, bloom, grade, mundo, agentes = [], nivel = 1, fila = [], tFila = 0, camMenu = { x: 0, pronto: false };
 
 function erroFatal(m) { $('carrega').innerHTML = '<p></p>'; $('carrega').firstChild.textContent = m; }
 
 async function iniciar() {
   $('carregaT').textContent = 'Preparando o mapa…'; await quadro();
   try { renderer = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: false, powerPreference: 'high-performance' }); } catch { erroFatal('Este navegador não conseguiu abrir o WebGL 2, que o jogo usa para desenhar em 3D. Tente outro navegador ou ative a aceleração de hardware.'); return; }
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
   definirAniso(renderer.capabilities.getMaxAnisotropy());
   await carregar((k) => { $('carregaT').textContent = `Carregando texturas e agentes… ${Math.round(k * 100)}%`; $('carregaB').style.width = k * 100 + '%'; });
   await Promise.race([Promise.all(['800 60px "Saira Condensed"', '800 60px "Saira Extra Condensed"'].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]); // os grafites e placas usam essas fontes
-  mundo = criarMundo(renderer, q); G.cena = mundo.cena; usarMapa(guarda.ler('mapa') || 'favela', mundo); G.camera = new THREE.PerspectiveCamera(74, 1, 0.08, 900); vm.cena.environment = G.cena.environment; vm.cena.environmentIntensity = 0.7;
+  mundo = criarMundo(renderer, q); G.cena = mundo.cena; usarMapa(guarda.ler('mapa') || 'favela', mundo); G.camera = new THREE.PerspectiveCamera(74, 1, 0.08, 900); vm.cena.environment = G.cena.environment; vm.cena.environmentIntensity = 1.05;
   $('carregaT').textContent = 'Equipando os agentes…'; await quadro();
   criarJogador(); fx.iniciarEfeitos(G.cena); hud.iniciarHud(); partida.prepararMapa();
   Object.values(AGENTES).forEach((a) => { const m = agenteVestido(a); m.rotation.y = Math.PI; G.cena.add(m); agentes.push(m); });
   $('carregaT').textContent = 'Preparando as armas…'; await quadro();
   retratos(); loja();
-  const alvoR = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q.ms }); comp = new EffectComposer(renderer, alvoR);
-  comp.addPass(new RenderPass(G.cena, G.camera)); const pv = new RenderPass(vm.cena, vm.cam); pv.clear = false; pv.clearDepth = true; comp.addPass(pv); comp.passoArma = pv;
+  const alvoR = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q.ms, depthTexture: new THREE.DepthTexture(4, 4) }); comp = new EffectComposer(renderer, alvoR);
+  comp.addPass(new RenderPass(G.cena, G.camera)); oclusao = new Oclusao(G.camera); oclusao.enabled = q.ao; comp.addPass(oclusao); const pv = new RenderPass(vm.cena, vm.cam); pv.clear = false; pv.clearDepth = true; comp.addPass(pv); comp.passoArma = pv;
   bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.5, 1.6); bloom.enabled = q.bloom; comp.addPass(bloom); comp.addPass(new OutputPass());
-  grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, noite: { value: 0 }, vida: { value: 1 }, vel: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D tDiffuse;uniform float vida,vel,noite;varying vec2 u;void main(){vec2 d=u-.5;float r=dot(d,d);vec3 c=texture2D(tDiffuse,u).rgb;if(vel>.01){c.r=texture2D(tDiffuse,u-d*r*vel*.05).r;c.b=texture2D(tDiffuse,u+d*r*vel*.05).b;}float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,mix(.2,1.12,vida));c=mix(c,c*c*(3.-2.*c),.18);c+=vec3(-.004,.002,.012)*(1.-l);c=mix(c,vec3(l*.42,l*.32,l*.75)+c*.12,noite*.8);c*=1.-smoothstep(.16,.62,r)*(.2+noite*.6);gl_FragColor=vec4(c,1.);}` }); comp.addPass(grade);
+  grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, noite: { value: 0 }, vida: { value: 1 }, vel: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D tDiffuse;uniform float vida,vel,noite,t;varying vec2 u;void main(){vec2 d=u-.5;float r=dot(d,d);vec3 c=texture2D(tDiffuse,u).rgb;if(vel>.01){c.r=texture2D(tDiffuse,u-d*r*vel*.05).r;c.b=texture2D(tDiffuse,u+d*r*vel*.05).b;}float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,mix(.1,.96,vida));c=mix(c,c*c*(3.-2.*c),.3);c*=mix(vec3(.93,1.,1.05),vec3(1.02,1.,.97),smoothstep(.1,.75,l));c+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;c=mix(c,vec3(l*.42,l*.32,l*.75)+c*.12,noite*.8);c*=1.-smoothstep(.16,.62,r)*(.2+noite*.6);gl_FragColor=vec4(c,1.);}` }); comp.addPass(grade);
   addEventListener('resize', tamanho); tamanho();
   menus(); iniciarEntrada({ tecla, pausar, roda, poder: (k) => G.jogador.poder(k), placar });
   G.camera.position.set(0, 1.5, -23.5);
@@ -63,7 +64,7 @@ async function iniciar() {
 
 const fotos = new Map(); let estudio;
 function foto(id, skin, grande) { // retrato de uma arma, usado na loja e no arsenal
-  const ch = id + skin + !!grande; if (fotos.has(ch)) return fotos.get(ch); if (!estudio) { const c = new THREE.Scene(); c.background = new THREE.Color(0x26333f); c.environment = G.cena.environment; c.environmentIntensity = 1.5; const l = new THREE.DirectionalLight(0xffffff, 5); l.position.set(-2, 3, 1.5); c.add(l); estudio = c; }
+  const ch = id + skin + !!grande; if (fotos.has(ch)) return fotos.get(ch); if (!estudio) { const c = new THREE.Scene(); c.background = new THREE.Color(0x26333f); c.environment = G.cena.environment; c.environmentIntensity = 1.5; const l = new THREE.DirectionalLight(0xfff4e6, 9); l.position.set(-2, 3, 1.5); c.add(l); const r = new THREE.DirectionalLight(0xbcd6ff, 5); r.position.set(2.5, 2, -2); c.add(r, new THREE.HemisphereLight(0xffffff, 0x445048, 1.6)); estudio = c; }
   const w = grande ? 960 : 360, h = grande ? 400 : 150, cam = new THREE.PerspectiveCamera(22, 2.4, 0.1, 10); renderer.setPixelRatio(1); renderer.setSize(w, h, false); const g = criarArma(id, 0xff6a3a, SKINS[skin]), b = new THREE.Box3().setFromObject(g), s = b.getSize(V()), m = b.getCenter(V()); estudio.add(g); cam.position.set(-1, 0.22, 0.12).normalize().multiplyScalar(Math.max(s.z * 1.22, 0.5) / (2 * Math.tan(0.192) * 2.4) + 0.12).add(m); cam.lookAt(m); renderer.setRenderTarget(null); renderer.render(estudio, cam); const k = document.createElement('canvas'); k.width = w; k.height = h; k.getContext('2d').drawImage(renderer.domElement, 0, 0); estudio.remove(g); fotos.set(ch, k); if (comp) tamanho(); return k;
 }
 const agenteVestido = (a) => criarAgente(comTraje(a, perfil.trajes[a.id]), (arma) => SKINS[perfil.skins[arma]]);
@@ -73,7 +74,7 @@ function vestirAgente(id) { // troca o traje de um agente no lobby
 // retrato de cada agente, usado na seleção, no placar e no confronto
 function retratos(so) {
   const N = 320, cam = new THREE.PerspectiveCamera(20, 1, 0.1, 10); renderer.setPixelRatio(1); renderer.setSize(N, N, false); G.retrato ??= {}; G.cartaz ??= {}; foto('pardal', 'padrao'); const bg = estudio.background; renderer.setSize(N, N, false);
-  Object.values(AGENTES).forEach((a, i) => { if (so && a.id !== so) return; const m = agentes[i], vis = m.visible, p = m.position.clone(), y = m.rotation.y; estudio.background = new THREE.Color(a.corHex).lerp(new THREE.Color(0x0f1a26), 0.45); estudio.add(m); m.visible = true; m.position.set(0, 0, 0); m.rotation.y = -0.35; m.updateMatrixWorld(true); const h = 1.6 * a.forma.altura; cam.position.set(-0.25, h + 0.06, 1.95); cam.lookAt(0.02, h - 0.03, 0); renderer.render(estudio, cam); G.retrato[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.88); estudio.background = new THREE.Color(0x07150c); renderer.setSize(600, 960, false); cam.aspect = 300 / 480; cam.updateProjectionMatrix(); cam.position.set(-0.5, 1.45, 4.1); cam.lookAt(0, 1.22, 0); renderer.render(estudio, cam); G.cartaz[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.86); renderer.setSize(N, N, false); cam.aspect = 1; cam.updateProjectionMatrix(); G.cena.add(m); m.visible = vis; m.position.copy(p); m.rotation.y = y; });
+  Object.values(AGENTES).forEach((a, i) => { if (so && a.id !== so) return; const m = agentes[i], vis = m.visible, p = m.position.clone(), y = m.rotation.y; estudio.background = new THREE.Color(a.corHex).lerp(new THREE.Color(0x101417), 0.95); estudio.add(m); m.visible = true; m.position.set(0, 0, 0); m.rotation.y = -0.35; m.updateMatrixWorld(true); const h = 1.6 * a.forma.altura; cam.position.set(-0.25, h + 0.06, 1.95); cam.lookAt(0.02, h - 0.03, 0); renderer.render(estudio, cam); G.retrato[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.88); estudio.background = new THREE.Color(0x07150c); renderer.setSize(600, 960, false); cam.aspect = 300 / 480; cam.updateProjectionMatrix(); cam.position.set(-0.5, 1.45, 4.1); cam.lookAt(0, 1.22, 0); renderer.render(estudio, cam); G.cartaz[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.86); renderer.setSize(N, N, false); cam.aspect = 1; cam.updateProjectionMatrix(); G.cena.add(m); m.visible = vis; m.position.copy(p); m.rotation.y = y; });
   estudio.background = bg; if (!so) fotoMapa();
 }
 function fotoMapa() { // imagem do mapa em destaque no lobby
@@ -91,8 +92,8 @@ function medir(dt) { if (dt > 0.5 || G.semAdaptar) return; sm += dt; if (++nm < 
 const o = V(), d = V(), olho = V(), mira = V();
 function passo(dt) {
   if (G.fase !== 'menu' && !G.pausado) { passoAdmin(dt); dt *= G.adm.tempo; }
-  G.tempo += dt; tempoEst.value = G.tempo % 1000; mundo.atualizar(G.tempo); animarMapa(G.tempo, dt); passoAmbiente(dt); const J = G.jogador, jogo = G.fase !== 'menu';
-  if (!jogo) { cameraMenu(dt); passoLobby(dt); }
+  G.tempo += dt; tempoEst.value = G.tempo % 1000; mundo.atualizar(G.tempo, G.fase === 'menu' ? null : G.camera.position); if (G.fase === 'menu') mundo.atualizar(G.tempo, FOCO); animarMapa(G.tempo, dt); passoAmbiente(dt); const J = G.jogador, jogo = G.fase !== 'menu';
+  if (!jogo) { cameraMenu(dt); passoLobby(dt); } else if (G.cena.environmentIntensity !== G.cena.userData.reflexo) G.cena.environmentIntensity = G.cena.userData.reflexo;
   else if (!G.pausado) {
     if (G.toque && G.opcoes.autoTiro && J.vida > 0) { if (G.alvoMira) { E.fogo = true; E.auto = true; if (!ARMAS[J.arma].auto) E.fogoSegurado = false; } else if (E.auto) { E.fogo = E.auto = false; } }
     J.passo(dt, E); passoInimigos(dt); passoProjeteis(dt); if (G.modo === 'disputa') partida.passoDisputa(dt); else if (G.modo === 'treino') partida.passoTreino(dt); else rodadas(dt); itens(dt); if (G.fase === 'menu' || G.fase === 'fim') return;
@@ -103,13 +104,13 @@ function passo(dt) {
     fx.passoEfeitos(dt, renderer.domElement.height); fx.passoNumeros(dt); fx.desenharBalas(); const f = mundo.fonte;
     if (f && Math.random() < dt * 60) { const a = rnd(6.28); for (const [y, r, v] of [[f.y, 0, 1.6], [2.1, 1.35, 0.5]]) fx.nevoa(f.x + Math.cos(a) * r, y, f.z + Math.sin(a) * r, Math.cos(a) * 0.9, v, Math.sin(a) * 0.9, 0.9, 0.09, 0.3, 0xeaf6f4, 0.5); }
   }
-  grade.uniforms.vida.value = suave(grade.uniforms.vida.value, jogo && J.vida <= 0 ? 0 : jogo && J.vida < 30 ? 0.55 : 1, 4, dt); grade.uniforms.noite.value = suave(grade.uniforms.noite.value, jogo && G.noite > 0.4 ? 1 : 0, 4, dt); grade.uniforms.vel.value = jogo ? clamp((G.fovExtra || 0) / 10 + (G.dor || 0), 0, 2) : 0;
+  grade.uniforms.t.value = (G.tempo * 60) % 997 | 0; grade.uniforms.vida.value = suave(grade.uniforms.vida.value, jogo && J.vida <= 0 ? 0 : jogo && J.vida < 30 ? 0.55 : 1, 4, dt); grade.uniforms.noite.value = suave(grade.uniforms.noite.value, jogo && G.noite > 0.4 ? 1 : 0, 4, dt); grade.uniforms.vel.value = jogo ? clamp((G.fovExtra || 0) / 10 + (G.dor || 0), 0, 2) : 0;
   comp.passoArma.enabled = jogo; renderer.info.reset(); comp.render(dt);
 }
-const FORMACAO = [[0, -19], [1.35, -18], [-1.35, -18], [2.5, -17.1], [-2.5, -17.1], [0.1, -16.4]], posA = V();
+const FOCO = V(0, 0, -8), FORMACAO = [[0, -19], [1.35, -18], [-1.35, -18], [2.5, -17.1], [-2.5, -17.1], [0.1, -16.4]], posA = V();
 function cameraMenu(dt) {
   const ids = Object.keys(AGENTES), i = ids.indexOf(G.agente), linha = G.vista === 'agentes' || G.vista === 'selecao', alto = innerWidth / innerHeight < 0.95, desl = linha && !alto ? 0.95 : 0, t = G.tempo; let n = 1;
-  const inicio = G.vista === 'jogar'; agentes.forEach((m, k) => { m.visible = !inicio; if (inicio) return; const p = linha ? [(2.5 - k) * 1.5, -18.6] : k === i ? FORMACAO[0] : FORMACAO[n++]; posA.set(p[0], 0.02, p[1]); if (camMenu.pronto) m.position.lerp(posA, 1 - Math.exp(-7 * dt)); else m.position.copy(posA); m.rotation.y = Math.PI + (linha ? 0 : m.position.x * 0.09); m.userData.animar(t, k === i, dt); });
+  const inicio = G.vista === 'jogar'; G.cena.environmentIntensity = inicio ? G.cena.userData.reflexo : 1.7; agentes.forEach((m, k) => { m.visible = !inicio; if (inicio) return; const p = linha ? [(2.5 - k) * 1.5, -18.6] : k === i ? FORMACAO[0] : FORMACAO[n++]; posA.set(p[0], 0.02, p[1]); if (camMenu.pronto) m.position.lerp(posA, 1 - Math.exp(-7 * dt)); else m.position.copy(posA); m.rotation.y = Math.PI + (linha ? 0 : m.position.x * 0.09); m.userData.animar(t, k === i, dt); });
   const fx0 = linha ? (2.5 - i) * 1.5 : 0; camMenu.x = camMenu.pronto ? suave(camMenu.x, fx0, 5, dt) : fx0; camMenu.pronto = true; const dz = linha ? (alto ? 3.6 : 3.5) : alto ? 5.2 : 4.7;
   G.camera.position.set(camMenu.x + desl + Math.sin(t * 0.25) * 0.12, (linha ? 1.42 : 1.5) + Math.sin(t * 0.33) * 0.03, -18.8 - dz); G.camera.lookAt(camMenu.x + desl * 0.82, alto ? 0.55 : linha ? 1.13 : 1.02, -18.6); G.camera.fov = suave(G.camera.fov, alto ? 54 : linha ? 40 : 38, 5, dt); G.camera.updateProjectionMatrix(); if (inicio) { const w = t * 0.05; G.camera.position.set(Math.sin(w) * 5, 3.6, -27); G.camera.lookAt(Math.sin(w) * 2, 4.6, 0); G.camera.fov = alto ? 70 : 52; G.camera.updateProjectionMatrix(); camMenu.pronto = false; }
 }
@@ -197,7 +198,7 @@ function menus() {
   $('fimGo').onclick = () => { const s = guarda.ler('partida') || null; if (s) comecar(s); else { const J = G.jogador; $('fim').hidden = true; G.pausado = false; limpar(); J.vida = J.max; preparar(true); } };
   const op = $('opcoes'); for (const b of document.querySelectorAll('.abreOp')) b.onclick = () => { ligarSom(); op.showModal(); }; $('opFechar').onclick = () => op.close();
   const O = G.opcoes, sv = () => guarda.gravar('opcoes', O); $('opSens').value = O.sens; $('opVol').value = O.volume; $('opQual').value = O.qualidade; $('opAuto').checked = O.autoTiro; $('opSens').oninput = (e) => { O.sens = +e.target.value; sv(); }; $('opVol').oninput = (e) => { volume(+e.target.value); sv(); }; $('opAuto').onchange = (e) => { O.autoTiro = e.target.checked; sv(); };
-  $('opQual').onchange = (e) => { O.qualidade = e.target.value; sv(); q = QUAL[O.qualidade] || q; bloom.enabled = q.bloom; nivel = 1; mundo.sol.shadow.mapSize.setScalar(q.sombra); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; tamanho(); };
+  $('opQual').onchange = (e) => { O.qualidade = e.target.value; sv(); q = QUAL[O.qualidade] || q; bloom.enabled = q.bloom; oclusao.enabled = q.ao; nivel = 1; mundo.sol.shadow.mapSize.setScalar(q.sombra); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; tamanho(); };
 }
 window.jogo = { abrirAdmin, vestirAgente, nav: () => navAtual(), ferir, partida, disputa, treino, comecar, ver, G, E, nascer, combater, comprar, fecharLoja, passo, comp: () => comp, renderer: () => renderer };
 iniciar().catch((e) => { console.error(e); erroFatal('O jogo não conseguiu carregar. Recarregue a página para tentar de novo.'); });
