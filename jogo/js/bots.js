@@ -7,7 +7,7 @@ import { cortina } from './poderes.js';
 import * as fx from './efeitos.js';
 import { som } from './audio.js';
 
-export const TIMES = [{ nome: 'Aliados', cor: 0x35d6c0 }, { nome: 'Rivais', cor: 0xff4a3a }];
+export const TIMES = [{ nome: 'Aliados', cor: 0x4c9ff2 }, { nome: 'Rivais', cor: 0xff4a3a }];
 const campos = new Map(); let nav;
 export const definirNav = (n) => { nav = n; campos.clear(); };
 export function campo(x, z) { // campo de distâncias até um ponto, calculado uma vez
@@ -83,7 +83,7 @@ export function passoBot(e, dt) {
   if (quer && !A && Math.hypot(e.pos.x - x0, e.pos.z - z0) < vel * dt * 0.25) { if ((e.preso += dt) > 0.6) { e.preso = 0; if (e.noChao) e.vel.y = 6.5; e.empurra.set(rnd(-5, 5), 0, rnd(-5, 5)); } } else e.preso = 0;
   let dy = virar - e.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); e.yaw += dy * Math.min(1, dt * (A ? 10 : 6));
   // aparência
-  e.raiz.position.copy(e.pos); e.raiz.rotation.y = e.yaw + Math.PI; const f = e.flash * 0.8, zz = e.paralisa > 0 ? 0.3 : 0; e.mats.fosco.emissive.setRGB(f + zz, f * 0.7 + zz * 0.85, f * 0.55); e.mats.metal.emissive.copy(e.mats.fosco.emissive);
+  e.raiz.position.copy(e.pos); e.raiz.rotation.y = e.yaw + Math.PI; const f = e.flash * 0.8, zz = e.paralisa > 0 ? (Math.random() < 0.3 ? 0.1 : 0.02) : 0; if (zz && Math.random() < dt * 9) { const q = e.pos; fx.raioEletrico(V(q.x + rnd(-0.3, 0.3), q.y + rnd(0.4, 1.7), q.z + rnd(-0.3, 0.3)), V(q.x + rnd(-0.3, 0.3), q.y + rnd(0.4, 1.7), q.z + rnd(-0.3, 0.3)), 0xffe08a, 0.1, 0.03); }  e.mats.fosco.emissive.setRGB(f + zz, f * 0.7 + zz * 0.85, f * 0.55); e.mats.metal.emissive.copy(e.mats.fosco.emissive);
   const rx = e.revela > 0; if (rx !== e.rxAtivo) { e.rxAtivo = rx; for (const x of e.raiox) x.visible = rx; } if (e.cego > 0 && Math.random() < dt * 12) fx.brasa(e.pos.x + rnd(-0.15, 0.15), e.pos.y + e.h, e.pos.z + rnd(-0.15, 0.15), 0, 0.8, 0, 0.5, 0.12, 0, 0xffffff, 2.5);
   const v = Math.hypot(e.vx, e.vz); e.passo += v * dt * 2.1; e.anda = suave(e.anda || 0, Math.min(1, v / 3.5), 10, dt); e.frente = -Math.sin(e.yaw) * e.vx - Math.cos(e.yaw) * e.vz; e.pitch = suave(e.pitch, pitch, 9, dt); e.agacha = suave(e.agacha, agacha, 8, dt); e.pose(e);
   if (v > 3 && e.noChao && (e.tPasso = (e.tPasso || 0) + v * dt) > 2.2) { e.tPasso = 0; som('passo', e.pos, 1.5); }

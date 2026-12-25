@@ -5,7 +5,7 @@
 <title>DRN 5v5</title>
 <meta name="claude:search" content="DRN 5v5, jogo de tiro em primeira pessoa (FPS) em 3D no navegador, no estilo hero shooter. Tem lobby, seis agentes com poderes, seleção de time, partidas 5v5 contra bots com plantar e desarmar, sobrevivência contra invasores e treino, em dois mapas: a favela Cidade Alta e uma vila colonial à beira-mar. Lobby com o esquadrão em 3D, operadores táticos, armas detalhadas e tela cheia; funciona com teclado e mouse ou toque.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Saira+Condensed:wght@500;600;700;800&family=Saira+Extra+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Saira+Condensed:wght@500;600;700;800&family=Saira+Extra+Condensed:wght@700;800&family=Rajdhani:wght@600;700&display=swap">
 <link rel="stylesheet" href="estilo.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
@@ -56,8 +56,10 @@
   <div id="canto"><canvas id="mapa" width="200" height="200"></canvas><span id="creditos"></span><span id="admSelo" hidden>ADM</span></div>
   <div id="feed"></div>
   <div id="anuncio" role="status"></div><div id="grito"></div><div id="avisos" role="status"></div>
-  <div id="saude"><b id="vidaN"></b><em id="escudoN"></em><div class="bar"><i id="vida"></i></div><div class="bar fina"><i id="escudo"></i></div></div>
+  <div id="saude"><svg viewBox="0 0 24 24" role="img" aria-label="Vida"><path d="M8.5 2h7v6.5H22v7h-6.500V22h-7v-6.500H2v-7h6.500z"/></svg><b id="vidaN"></b><div class="bar"><i id="vida"></i></div><svg viewBox="0 0 24 24" role="img" aria-label="Colete"><path d="M12 1.500l9 3v7c0 5.500-3.700 9-9 11-5.300-2-9-5.500-9-11v-7zM12 5v14c3.500-1.600 5.800-4 5.800-7.500V6.800z" fill-rule="evenodd"/></svg><b id="escudoN"></b><div class="bar"><i id="escudo"></i></div></div>
+  <div id="chat" role="log"></div>
   <div id="poderes"></div>
+  <div id="slots"><div id="s1"></div><div id="s2"></div><div id="s3"></div></div>
   <div id="arma"><img id="armaSil" alt=""><span id="armaNome"></span><div><b id="pente"></b><em id="reserva"></em></div></div>
   <div id="toques">
     <div id="analogico"><i></i></div>

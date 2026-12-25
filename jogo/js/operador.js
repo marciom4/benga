@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { OPER, TEX } from './recursos.js';
 import { Lote, mat4 } from './lote.js';
 import { G, rnd } from './estado.js';
+import { iluminar } from './luminarias.js';
 import { GLSL, unifEstampa } from './estampas.js';
 import { criarArma, APOIO, OMBRO } from './armas.js';
 
@@ -56,7 +57,7 @@ function uniforme(a, corTime, fp) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.95,mix(.74,.97,zPano),mPl); roughnessFactor=mix(roughnessFactor,.36,mMe);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mMe*.8;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float fr=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),5.); totalEmissiveRadiance+=cT*kT*fr*.2+cEs*bEs*.8;');
-  }; m.customProgramCacheKey = () => 'operador'; return m;
+  }; m.customProgramCacheKey = () => 'operador'; return iluminar(m);
 }
 const matVisor = (cor) => new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: 0.12, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05, emissive: cor, emissiveIntensity: 0.025, envMapIntensity: 1.6 });
 let mEq; const matEq = () => (mEq ??= { pano: new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.tecido.map, normalMap: TEX.tecido.normalMap, roughness: 0.95, side: THREE.DoubleSide }), duro: new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.arma.map, roughnessMap: TEX.arma.roughnessMap, roughness: 0.8, metalness: 0.25 }), luz: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x4a4a4a, roughness: 0.16, metalness: 0.55, envMapIntensity: 1.5 }) });
@@ -154,9 +155,10 @@ const pegas = {};
 // se o alvo está longe, o ombro avança um pouco (até a folga)
 function alcancar(b, alvo, folga) { b.A.position.copy(b.p0); b.A.updateMatrixWorld(true); posM(b.A, _a); posM(b.B, _b); posM(b.C, _c); const m = (_a.distanceTo(_b) + _b.distanceTo(_c)) * 0.94, d = _a.distanceTo(alvo); if (d <= m) return; _a.lerp(alvo, Math.min(folga, d - m) / d); b.A.position.copy(b.A.parent.worldToLocal(_a)); b.A.updateMatrixWorld(true); }
 
-const matX = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 0.35, 0.22), transparent: true, opacity: 0.6, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false });
+const matX = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 0.26, 0.18), transparent: true, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false });
+matX.onBeforeCompile = (s) => { s.vertexShader = 'varying float bX;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{vec3 nX=normal;\n#ifdef USE_SKINNING\nnX=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix*vec4(nX,0.)).xyz;\n#endif\nbX=1.-abs(dot(normalize(normalMatrix*nX),normalize(-mvPosition.xyz)));}'); s.fragmentShader = 'varying float bX;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a=.08+.92*smoothstep(.45,.85,bX);\n#include <opaque_fragment>'); };
 // linha vermelha em volta dos rivais: a mesma malha, um pouco inflada e virada do avesso
-let mC; const contorno = (m) => { if (mC) return mC; m.geometry.computeBoundingBox(); const s = m.geometry.boundingBox.getSize(V()), k = Math.max(s.x, s.y, s.z) / 1.83; mC = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.05, 0.1, 0.09), side: THREE.BackSide, fog: false }); mC.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>').replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normal * ${(k * 0.0055).toFixed(6)};`); }; return mC; };
+let mC; const contorno = (m) => { if (mC) return mC; m.geometry.computeBoundingBox(); const s = m.geometry.boundingBox.getSize(V()), k = Math.max(s.x, s.y, s.z) / 1.83; mC = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.05, 0.045), side: THREE.BackSide, fog: false }); mC.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>').replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normal * ${(k * 0.0055).toFixed(6)};`); }; return mC; };
 export function criarOperador(a, corTime = 0) {
   preparar(); const raiz = new THREE.Group(), corpo = new THREE.Group(), giro = new THREE.Group(), modelo = clone(OPER.cena); raiz.add(corpo); corpo.rotation.y = Math.PI; corpo.add(giro); giro.add(modelo); raiz.scale.setScalar(a.forma.altura); raiz.rotation.order = 'YXZ';
   const ossos = {}, raiox = [], linhas = [], mU = uniforme(a, corTime), mV = matVisor(a.corHex), pecas = []; modelo.traverse((o) => { if (o.isBone) { const n = o.name.replace('mixamorig', ''); ossos[n] = o; const z = molde.o[n]; if (z) { o.quaternion.copy(z.q); o.position.copy(z.p); } } else if (o.isSkinnedMesh) pecas.push(o); });
@@ -164,7 +166,7 @@ export function criarOperador(a, corTime = 0) {
   for (const m of pecas) { m.material = /visor/i.test(m.name) ? mV : mU; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; const x = new THREE.SkinnedMesh(m.geometry, matX); x.bind(m.skeleton, m.bindMatrix); x.visible = false; x.frustumCulled = false; x.renderOrder = 5; m.parent.add(x); raiox.push(x); }
   if (corTime === 0xff4a3a) for (const m of pecas) { const c = new THREE.SkinnedMesh(m.geometry, contorno(m)); c.bind(m.skeleton, m.bindMatrix); c.frustumCulled = false; m.parent.add(c); linhas.push(c); }
   // prende o equipamento aos ossos na pose neutra
-  corpo.rotation.y = 0; raiz.updateMatrixWorld(true); const k0 = molde.o.Head.pw.y; const M = matEq(), eq = equipamento(a), mE = {}; for (const o in eq) { const g = new THREE.Group(); for (const k in eq[o]) { const me = new THREE.Mesh(eq[o][k].geometria(), (mE[k] ??= k === 'luz' ? M.luz : M[k].clone())); me.castShadow = k !== 'luz'; me.receiveShadow = true; g.add(me); } if (!g.children.length) continue; if (o === 'Spine2') g.scale.set(1 + (a.forma.tronco || 0) * 0.85, 1, 1 + (a.forma.tronco || 0) * 0.75); corpo.add(g); g.updateMatrixWorld(true); ossos[OSSO[o] || o].attach(g); } corpo.rotation.y = Math.PI;
+  corpo.rotation.y = 0; raiz.updateMatrixWorld(true); const k0 = molde.o.Head.pw.y; const M = matEq(), eq = equipamento(a), mE = {}; for (const o in eq) { const g = new THREE.Group(); for (const k in eq[o]) { const me = new THREE.Mesh(eq[o][k].geometria(), (mE[k] ??= k === 'luz' ? M.luz : iluminar(M[k].clone()))); me.castShadow = k !== 'luz'; me.receiveShadow = true; g.add(me); } if (!g.children.length) continue; if (o === 'Spine2') g.scale.set(1 + (a.forma.tronco || 0) * 0.85, 1, 1 + (a.forma.tronco || 0) * 0.75); corpo.add(g); g.updateMatrixWorld(true); ossos[OSSO[o] || o].attach(g); } corpo.rotation.y = Math.PI;
   const br = prepararBracos(ossos), mix = new THREE.AnimationMixer(modelo), ac = {}; for (const n in clipes) { ac[n] = mix.clipAction(clipes[n]); ac[n].play(); ac[n].setEffectiveWeight(n === 'Idle' ? 1 : 0); }
   const suporte = new THREE.Group(); corpo.add(suporte); let arma, idA, ult = performance.now(), giroA = 0, quadril = ossos.Hips.position.clone();
   const armar = (id, skin = null) => { if (id === idA) return; if (arma) suporte.remove(arma); idA = id; arma = criarArma(id, 0, skin, true); suporte.add(arma); };
@@ -188,7 +190,7 @@ export function criarOperador(a, corTime = 0) {
 }
 // ---------------------------------------------------------------- braços em primeira pessoa
 export function criarBracos(a) {
-  preparar(); const g = new THREE.Group(), m = clone(OPER.cena), ossos = {}; g.add(m); let malha; const fora = [];
+  preparar(); if (!a.traje) a = { ...a, uni: { ...a.uni, pano: 0x1b1c1e, placa: 0x1e2022, escuro: 0x0e0f10 } }; const g = new THREE.Group(), m = clone(OPER.cena), ossos = {}; g.add(m); let malha; const fora = [];
   m.traverse((o) => { if (o.isBone) { const n = o.name.replace('mixamorig', ''), z = molde.o[n]; ossos[n] = o; if (z) { o.quaternion.copy(z.q); o.position.copy(z.p); } } else if (o.isSkinnedMesh) /mesh/i.test(o.name) ? (malha = o) : fora.push(o); }); for (const o of fora) o.removeFromParent();
   malha.geometry = molde.bracos.clone(); malha.geometry.setAttribute('position', corpoDe(a, OPER.cena.getObjectByName(malha.name).geometry, malha.name).attributes.position); malha.material = uniforme(a); malha.frustumCulled = false; const br = prepararBracos(ossos); const y = molde.o.RightArm.pw.y; m.position.set(0, -y, 0);
   return { g, segurar: (arma, id, solta) => { g.updateMatrixWorld(true); segurar(br, arma, id, solta, 0.4); } };

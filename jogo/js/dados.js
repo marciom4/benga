@@ -3,7 +3,7 @@ export const ARMAS = {
   pardal: { nome: 'Pardal', tipo: 'Pistola', preco: 0, dano: 30, cabeca: 2.2, cad: 0.17, pente: 12, reserva: Infinity, recarga: 1.2, disp: 0.011, mira: 0.003, coice: 0.018, zoom: 1.25, auto: false, vel: 1.05, alt: 0.0745 },
   vespa: { nome: 'Vespa', tipo: 'Submetralhadora', preco: 1100, dano: 19, cabeca: 1.8, cad: 0.07, pente: 32, reserva: 192, recarga: 1.7, disp: 0.024, mira: 0.012, coice: 0.0085, zoom: 1.3, auto: true, vel: 1.03, alt: 0.14 },
   jiboia: { nome: 'Jiboia', tipo: 'Escopeta', preco: 1400, dano: 15, balins: 10, cabeca: 1.6, cad: 0.78, pente: 7, reserva: 42, recarga: 2.1, disp: 0.055, mira: 0.038, coice: 0.05, zoom: 1.2, auto: true, vel: 1, alt: 0.0925, queda: 14 },
-  carcara: { nome: 'Carcará', tipo: 'Fuzil', preco: 2600, dano: 36, cabeca: 2.4, cad: 0.102, pente: 30, reserva: 150, recarga: 2, disp: 0.017, mira: 0.003, coice: 0.0125, zoom: 1.5, auto: true, vel: 0.98, alt: 0.162 },
+  carcara: { nome: 'M4A1', tipo: 'Fuzil', preco: 2600, dano: 36, cabeca: 2.4, cad: 0.102, pente: 30, reserva: 90, recarga: 2, disp: 0.017, mira: 0.003, coice: 0.0125, zoom: 1.5, auto: true, vel: 0.98, alt: 0.162 },
   gaviao: { nome: 'Gavião', tipo: 'Precisão', preco: 3400, dano: 170, cabeca: 2.5, cad: 1.25, pente: 5, reserva: 30, recarga: 2.6, disp: 0.06, mira: 0.0002, coice: 0.06, zoom: 4.2, auto: false, vel: 0.93, alt: 0.125, luneta: true, perfura: true },
   onca: { nome: 'Onça', tipo: 'Metralhadora', preco: 4200, dano: 34, cabeca: 1.9, cad: 0.078, pente: 90, reserva: 270, recarga: 3.6, disp: 0.03, mira: 0.011, coice: 0.0115, zoom: 1.35, auto: true, vel: 0.86, alt: 0.16 },
 };
@@ -57,7 +57,7 @@ export const RODADAS = [
 export const DIFIC = { facil: { nome: 'Fácil', dano: 0.55, vida: 0.85 }, normal: { nome: 'Normal', dano: 1, vida: 1 }, dificil: { nome: 'Difícil', dano: 1.45, vida: 1.25 } };
 
 // ---- partida 5v5 ----
-export const REGRAS = { vencer: 5, metade: 4, compra: 22, rodada: 125, explode: 40, plantar: 3.2, desarmar: 5.5, inicio: 800, vitoria: 3000, derrota: 2000, abate: 200, planta: 300, teto: 9000 };
+export const REGRAS = { vencer: 7, metade: 6, compra: 22, rodada: 125, explode: 40, plantar: 3.2, desarmar: 5.5, inicio: 800, vitoria: 3000, derrota: 2000, abate: 200, planta: 300, teto: 9000 };
 export const IA = { facil: { reacao: 0.62, disp: 0.062, dano: 0.5 }, normal: { reacao: 0.38, disp: 0.042, dano: 0.75 }, dificil: { reacao: 0.22, disp: 0.028, dano: 1 } };
 export const APELIDOS = ['Corvo', 'Falcão', 'Sombra', 'Navalha', 'Dante', 'Kaique', 'Raposa', 'Tainá', 'Vulto', 'Ferro', 'Cobra', 'Moreno', 'Iara', 'Pólvora', 'Zulu', 'Farpa', 'Nômade', 'Cicatriz'];
 // skins de arma. c: cores das peças lisas; tipo e "e": estampa animada e suas cores; luz: traçante e clarão; eco: camada extra no som do tiro

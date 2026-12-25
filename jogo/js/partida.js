@@ -5,7 +5,7 @@ import { AGENTES, ARMAS, REGRAS as R, APELIDOS } from './dados.js';
 import { criarBot, campo, TIMES } from './bots.js';
 import { ferir, centro } from './inimigos.js';
 import { visao, raio } from './fisica.js';
-import { chaoEm } from './poderes.js';
+import { chaoEm, cortina } from './poderes.js';
 import * as fx from './efeitos.js';
 import * as hud from './hud.js';
 import { E, soltarTudo } from './entrada.js';
@@ -24,7 +24,7 @@ function letra(t) { const c = document.createElement('canvas'); c.width = c.heig
 export function prepararMapa() {
   for (const k in G.mapa.pontos) { const m = new THREE.Mesh(new THREE.PlaneGeometry(7, 7).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: letra(k), transparent: true, opacity: 0.62, color: 0xd9cdb8, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.y = Math.PI; m.position.set(G.mapa.pontos[k].x, G.mapa.topo + 0.035, G.mapa.pontos[k].z - 0.4); m.visible = false; G.cena.add(m); marcas[k] = m; }
   malhaN = new THREE.Group(); const a = new THREE.MeshStandardMaterial({ color: 0x23272d, metalness: 0.8, roughness: 0.3 }), l = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.9, 0.4) }); malhaN.add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.16, 6), a)); const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.17), l); c.position.y = 0.42; malhaN.add(c); for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 0.05), a); b.position.set(Math.sin(i * 2.094) * 0.22, 0.32, Math.cos(i * 2.094) * 0.22); malhaN.add(b); } malhaN.userData = { c, l }; malhaN.traverse((o) => (o.castShadow = true)); malhaN.visible = false; G.cena.add(malhaN);
-  for (const [z, y] of [[-43, 0], [44, 2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 5), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, c: { value: new THREE.Color(0x35d6c0) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t;uniform vec3 c;void main(){vec2 p=u*vec2(96.,4.);float l=smoothstep(.45,.5,max(abs(fract(p.x)-.5),abs(fract(p.y+t*.3)-.5)));float g=pow(1.-u.y,2.);gl_FragColor=vec4(c*(l*.7+g*.6),(l*.4+g*.5)*smoothstep(1.,.6,u.y));}' })); m.position.set(0, y + 2.5, z); m.visible = false; G.cena.add(m); paredes.push(m); }
+  for (const [z, y] of [[-43, 0], [44, 2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 5), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, c: { value: new THREE.Color(0x4c9ff2) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t;uniform vec3 c;void main(){vec2 p=u*vec2(96.,4.);float l=smoothstep(.45,.5,max(abs(fract(p.x)-.5),abs(fract(p.y+t*.3)-.5)));float g=pow(1.-u.y,2.);gl_FragColor=vec4(c*(l*.7+g*.6),(l*.4+g*.5)*smoothstep(1.,.6,u.y));}' })); m.position.set(0, y + 2.5, z); m.visible = false; G.cena.add(m); paredes.push(m); }
 }
 const barreira = (v) => paredes.forEach((m, i) => { m.visible = v; m.material.uniforms.c.value.setHex(TIMES[(i === 0) === (G.atacante === 0) ? 0 : 1].cor); });
 
@@ -88,7 +88,7 @@ const perseguidor = (l, p) => l.reduce((m, e) => (e.paralisa > 0 ? m : !m || dis
 function plantar(e, ponto) {
   const N = P.nucleo; Object.assign(N, { estado: 'plantado', dono: null, ponto, t: R.explode, bip: 0 }); N.pos.set(e.pos.x, G.mapa.topo, e.pos.z); if (e !== G.jogador) N.pos.addScaledVector(V(-Math.sin(e.yaw), 0, -Math.cos(e.yaw)), 0.5); malhaN.position.copy(N.pos); malhaN.visible = true; for (const s of P.slots[G.atacante]) s.creditos += R.planta; if (G.atacante === 0) G.creditos = Math.min(R.teto, G.creditos + R.planta); if (e === G.jogador) G.jogador.carga(15); fx.anel(N.pos, 0xff5a3a, 5, 0.8, 3); som('pronto'); hud.anunciar('Núcleo plantado', G.atacante === 0 ? `Proteja o ponto ${ponto}` : `Desarme no ponto ${ponto}`);
 }
-function desarmar(e) { P.nucleo.estado = 'fora'; malhaN.visible = false; fx.esferaLuz(P.nucleo.pos, 0x35d6c0, 5, 0.6, 2, 0.6); fimRodada(1 - G.atacante, 'Núcleo desarmado'); }
+function desarmar(e) { P.nucleo.estado = 'fora'; malhaN.visible = false; fx.esferaLuz(P.nucleo.pos, 0x4c9ff2, 5, 0.6, 2, 0.6); fimRodada(1 - G.atacante, 'Núcleo desarmado'); }
 function explodir() {
   const N = P.nucleo, p = N.pos.clone().setY(3); N.estado = 'fora'; malhaN.visible = false; fx.explosao(p, 13, 0xff6a2a); fx.esferaLuz(p, 0xffb060, 17, 0.9, 3, 0.8); fx.anel(N.pos, 0xffb060, 24, 1.1, 4); fx.tremer(1.6); som('explosao', null, 1.8); for (const e of [...G.inimigos, ...G.aliados]) if (dist2(e, N.pos) < 13) ferir(e, 999, { arma: 'nucleo', dono: { slot: null, pos: N.pos, time: G.atacante } }); if (dist2(G.jogador, N.pos) < 13) G.jogador.sofrer(999, N.pos, { arma: 'nucleo' }); fimRodada(G.atacante, 'Núcleo detonado');
 }
@@ -98,11 +98,18 @@ function largar(quem) { const N = P.nucleo; if (N.estado !== 'mao' || N.dono !==
 export function aoAbater(e, critico, info = {}) {
   if (G.modo === 'treino') { G.abates++; if (critico) G.criticos++; som('abate'); hud.feed('Alvo', critico, 0); P.renascer.push({ t: 1.4, p: e.casa }); return; }
   const J = G.jogador, d = info.dono, meu = d === J, s = meu ? eu() : d?.slot; e.slot.m++; e.slot.arma = 'pardal'; e.slot.colete = 0; if (s) { s.k++; s.creditos = Math.min(R.teto, s.creditos + R.abate); } largar(e);
+  if (d?.slot && d.time === 0 && !meu && Math.random() < 0.5) falar(d, sorteio(['peguei um', 'menos um', 'um a menos'])); if (e.time === 0 && !J.assistindo) falar(e, noMeio(e.pos) ? 'morri no meio' : `caí perto do ${e.pos.x > 0 ? 'A' : 'B'}`, true);
   if (meu) { G.abates++; if (critico) G.criticos++; G.creditos = Math.min(R.teto, G.creditos + R.abate); J.carga(critico ? 20 : 16); som('abate'); if (G.agente === 'brasa' && J.vida > 0) J.vida = Math.min(J.max, J.vida + 12); hud.abateMeu(critico); } else if (e.slot.danoMeu > 0 && e.time === 1) eu().a++;
   hud.feedMorte(s, e.slot, info.arma, critico, s ? P.slots[0].includes(s) : e.time === 1); hud.montarPlacar(P);
 }
 export function aoMorrer(p) { const s = p?.dono?.slot; eu().m++; if (s) { s.k++; s.creditos = Math.min(R.teto, s.creditos + R.abate); } largar(G.jogador); hud.feedMorte(s, eu(), p?.arma, false, false); Object.assign(G.jogador, { arsenal: ['pardal'], primaria: null, escudo: 0 }); som('derrota', null, 0.5); soltarTudo(); P.assistir = 1.3; hud.montarPlacar(P); }
 
+// recados do time no canto da tela
+let tFala = 0; const noMeio = (p) => Math.abs(p.x) < 24; const falar = (e, t, ja) => { if (!e?.slot || (!ja && G.tempo - tFala < 2.5)) return; tFala = G.tempo; hud.chat(e.slot.nome, t); };
+function recados() { // fumaça do time e aviso de contato
+  const at = G.atacante ? G.inimigos : G.aliados; if (!P.fumou && P.t > P.executa - 1.5 && P.nucleo.estado !== 'plantado') { const e = at.filter((x) => !x.morto).sort((a, b) => dist2(a, P.plantio) - dist2(b, P.plantio))[0]; if (e && dist2(e, P.plantio) < 46) { P.fumou = true; const q = espelho(P.alvo, sorteio(G.mapa.postos)); cortina(V(q.x, G.mapa.topo, q.z), 12, 3.8); if (e.time === 0) falar(e, `smoke no ${P.alvo}`, true); } }
+  const v = G.aliados.find((e) => !e.morto && e.alvo && !e.avisou); if (v) { v.avisou = true; falar(v, noMeio(v.alvo.pos) ? 'tem gente no meio' : `contato no ${v.alvo.pos.x > 0 ? 'A' : 'B'}`); }
+}
 export function fimRodada(venc, motivo) {
   if (G.fase !== 'combate') return; G.fase = 'intervalo'; P.t = 5; P.placar[venc]++; P.motivo = motivo; const g = venc === 0; for (const t of [0, 1]) for (const s of P.slots[t]) { s.creditos = Math.min(R.teto, s.creditos + (t === venc ? R.vitoria : R.derrota)); if (s.un && !s.un.morto) s.colete = Math.round(s.un.esc); } G.creditos = Math.min(R.teto, G.creditos + (g ? R.vitoria : R.derrota)); P.ator = null; som(g ? 'vitoria' : 'derrota'); hud.anunciar(g ? 'Rodada vencida' : 'Rodada perdida', motivo); hud.montarPlacar(P);
 }
@@ -117,7 +124,7 @@ export function passoDisputa(dt) {
   if (G.fase === 'preparo') { // ninguém sai da base durante a compra
     if (G.atacante === 0) { if (J.pos.z > -43.5) { J.pos.z = -43.5; J.vel.z = 0; } } else if (J.pos.z < 44.5) { J.pos.z = 44.5; J.vel.z = 0; } if ((G.relogio -= dt) <= 0) liberar();
   } else if (G.fase === 'combate') {
-    P.t += dt; if (P.alerta) P.alerta.t += dt; if ((P.tAtor -= dt) <= 0) { P.ator = null; P.prog = 0; }
+    P.t += dt; recados(); if (P.alerta) P.alerta.t += dt; if ((P.tAtor -= dt) <= 0) { P.ator = null; P.prog = 0; }
     if (N.estado === 'chao' && G.atacante === 0 && J.vida > 0 && dist2(J, N.pos) < 1.3) { N.estado = 'mao'; N.dono = J; malhaN.visible = false; som('pegar'); G.aviso('Você pegou o Núcleo'); } if (N.estado === 'mao') malhaN.visible = false;
     if (N.estado === 'plantado') { N.t -= dt; if ((N.bip -= dt) <= 0) { N.bip = clamp(N.t / 30, 0.13, 1); som('clique', N.pos, 2.4); fx.anel(N.pos, 0xff5a3a, 1.1, 0.35); } malhaN.userData.c.rotation.y += dt * (3 + (R.explode - N.t) * 0.3); if (N.t <= 0) explodir(); }
     // ação do jogador
@@ -129,7 +136,7 @@ export function passoDisputa(dt) {
   for (const e of G.aliados) if (!e.morto) e.raiz.visible = J.vida <= 0 || dist2(e, J) > 1.2; // aliado colado não tampa a câmera
   assistir(dt); hud.passoDisputaHud(P, dt);
 }
-export function liberar() { if (G.fase !== 'preparo') return; G.fecharLoja(); G.fase = 'combate'; P.t = 0; barreira(false); G.ordem = ordem; som('rodada'); G.aviso(G.atacante === 0 ? 'Você está com o Núcleo' : 'Segure os pontos A e B'); }
+export function liberar() { if (G.fase !== 'preparo') return; G.fecharLoja(); G.fase = 'combate'; P.t = 0; barreira(false); G.ordem = ordem; P.fumou = false; if (G.aliados[0]) falar(sorteio(G.aliados), G.atacante === 0 ? `vamos ${P.alvo}` : sorteio(['seguro o A', 'fico no meio', 'seguro o B']), true); som('rodada'); G.aviso(G.atacante === 0 ? 'Você está com o Núcleo' : 'Segure os pontos A e B'); }
 
 // ---------------------------------------------------------------- treino
 export function iniciarTreino() {

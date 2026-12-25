@@ -5,6 +5,7 @@ import { colisor } from './fisica.js';
 import { TEX } from './recursos.js';
 import { texturaFolha, texturaMato } from './texturas.js';
 import { Lote, mat4 } from './lote.js';
+import { assar, iluminarTudo } from './luminarias.js';
 
 export const SOL = V(-0.52, 0.44, -0.73).normalize();
 const tempo = { value: 0 }, tarde = { value: 0 }; // tarde: 0 = dia claro, 1 = fim de tarde
@@ -21,7 +22,9 @@ const GLSL_CEU = /* glsl */`
     c=mix(c,vec3(.30,.58,.82),smoothstep(.07,.42,y));
     c=mix(c,vec3(.12,.36,.70),smoothstep(.35,1.,y));
     vec3 q=mix(vec3(1.,.74,.50),vec3(.93,.68,.62),smoothstep(0.,.13,y)); q=mix(q,vec3(.50,.55,.74),smoothstep(.07,.42,y)); q=mix(q,vec3(.17,.29,.56),smoothstep(.35,1.,y));
-    c=mix(c,q,uTarde); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.62)*.88; c+=vec3(1.,.74,.46)*pow(s,5.)*.24+vec3(1.,.84,.6)*pow(s,40.)*.7;
+    c=mix(c,q,min(uTarde,1.)); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.62)*.88; c+=vec3(1.,.74,.46)*pow(s,5.)*.24+vec3(1.,.84,.6)*pow(s,40.)*.7;
+    float cr=clamp(uTarde-1.,0.,1.); vec3 e=mix(vec3(.62,.36,.36),vec3(.36,.25,.37),smoothstep(0.,.13,y)); e=mix(e,vec3(.17,.18,.33),smoothstep(.1,.36,y)); e=mix(e,vec3(.075,.1,.215),smoothstep(.32,.95,y));
+    e+=vec3(.36,.15,.08)*exp(-y*13.)*(.5+.5*d.z); c=mix(c,e,cr); // crepúsculo: rosa no horizonte, azul-violeta no alto
     return c;
   }`;
 
@@ -39,9 +42,10 @@ function ceu() {
           float n=fb(p*vec2(1.,1.7)), m=smoothstep(.52,.66,n), l=fb(p*vec2(1.,1.7)+uSol.xz*.16);
           vec3 luz=mix(vec3(.78,.84,.92),vec3(1.4,1.32,1.2),clamp((n-l)*4.+.45,0.,1.));
           luz=mix(luz,vec3(.70,.76,.86),smoothstep(.62,.92,n)*.6);
-          c=mix(c,luz+vec3(1.,.7,.45)*pow(s,8.)*.45,m*smoothstep(.015,.14,d.y)*.88);
+          float cr=clamp(uTarde-1.,0.,1.); vec3 nv=mix(vec3(.085,.088,.15),vec3(.38,.24,.29),clamp((n-l)*3.+.2,0.,1.)*smoothstep(.75,.05,d.y)); luz=mix(luz+vec3(1.,.7,.45)*pow(s,8.)*.45,nv,cr);
+          c=mix(c,luz,mix(m,smoothstep(.44,.7,n)*.8,cr)*smoothstep(.015,.14,d.y)*.88);
         }
-        c+=uDisco*vec3(1.,.82,.55)*smoothstep(.9992,.99965,dot(d,uSol))*18.;
+        c+=uDisco*(1.-clamp(uTarde-1.,0.,1.))*vec3(1.,.82,.55)*smoothstep(.9992,.99965,dot(d,uSol))*18.;
         gl_FragColor=vec4(c,1.);
       }`,
   });
@@ -209,13 +213,13 @@ export function oficina(cena, piso) {
     const a = sr() * 6.28, topo = V(x + Math.cos(a) * h * inc, y + h, z + Math.sin(a) * h * inc);
     const curva = new THREE.QuadraticBezierCurve3(V(x, y - 0.1, z), V(x, y + h * 0.55, z), topo);
     for (let k = 0; k < 14; k++) { const p = curva.getPoint(k / 14), q2 = curva.getPoint((k + 1) / 14), r = 0.24 - k * 0.0085, o = new THREE.Object3D(); o.position.copy(p).add(q2).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), q2.clone().sub(p).normalize()); o.updateMatrix(); L.madeira.geo(new THREE.CylinderGeometry(r * 1.12, r * 0.9, p.distanceTo(q2) * 1.05, 9), o.matrix, k % 2 ? 0x94775b : 0xa98a68); }
-    const nf = 13;
+    const nf = 30;
     for (let f = 0; f < nf; f++) {
-      const g = (f / nf) * 6.283 + sr() * 0.3, el = 0.75 - (f % 3) * 0.42, comp = 3.1 + sr() * 0.8, S = 7, dx = Math.cos(g), dz = Math.sin(g), pos = [], uv = [], idx = [], nor = [];
+      const g = (f / nf) * 6.283 + sr() * 0.3, el = 1.05 - (f % 5) * 0.36, comp = 2.5 + sr() * 0.7, S = 7, dx = Math.cos(g), dz = Math.sin(g), pos = [], uv = [], idx = [], nor = [];
       let px = 0, py = 0;
       for (let k = 0; k <= S; k++) {
-        const t = k / S, an = el - t * 1.75; if (k) { px += Math.cos(an) * comp / S; py += Math.sin(an) * comp / S; }
-        for (const s of [-1, 1]) { pos.push(topo.x + dx * px - dz * s * 0.5, topo.y + py - 0.14, topo.z + dz * px + dx * s * 0.5); uv.push(t, s * 0.5 + 0.5); nor.push(-Math.sin(an) * dx * 0.5, 1, -Math.sin(an) * dz * 0.5); }
+        const t = k / S, an = el - t * 1.55; if (k) { px += Math.cos(an) * comp / S; py += Math.sin(an) * comp / S; }
+        for (const s of [-1, 1]) { pos.push(topo.x + dx * px - dz * s * 0.42, topo.y + py - 0.14, topo.z + dz * px + dx * s * 0.42); uv.push(t, s * 0.5 + 0.5); nor.push(-Math.sin(an) * dx * 0.5, 1, -Math.sin(an) * dz * 0.5); }
         if (k < S) { const b = k * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
       }
       const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(idx);
@@ -232,13 +236,14 @@ export function oficina(cena, piso) {
     for (let k = 0; k < p.count; k++) { const a = p.getX(k), b = p.getY(k), d = p.getZ(k), n = 1 + 0.07 * Math.sin(a * 7 + z) + 0.06 * Math.sin(d * 9 + x) + 0.04 * Math.sin(b * 15 + a * 11) + 0.018 * Math.sin(a * 41 + d * 23) * Math.sin(b * 37 + d * 31) + 0.012 * Math.sin(a * 83 - d * 71); p.setXYZ(k, a * n, b * n, d * n); }
     g.computeVertexNormals(); L.planta.geo(g, mat4(x, -3, z, 0, 0, 0, r, h, r * 0.8), c);
   };
+  const lampadas = []; // luz de cada luminária do mapa
   const fechar = () => { // cada material vira uma malha só
   for (const [k, l] of Object.entries(L)) if (l.i.length) for (const m of l.fatias(40, !['luz', 'vidro', 'azulejo', 'mato'].includes(k))) { m.name = k; cena.add(m); }
   const ga = new THREE.BufferGeometry(); ga.setAttribute('position', new THREE.Float32BufferAttribute(ao.p, 3)); ga.setAttribute('color', new THREE.Float32BufferAttribute(ao.c, 4)); ga.setIndex(ao.i);
   const ma = new THREE.Mesh(ga, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }));
-  ma.renderOrder = 1; cena.add(ma);
+  ma.renderOrder = 1; cena.add(ma); iluminarTudo(cena); return lampadas.length ? assar(lampadas) : null;
   };
-  return { cena, L, contato, solido, sr, tufo, flor, arbusto, caixote, barril, conteiner, jersey, carro, sacos, poeira, canteiro, banco, barraca, palmeira, fio, morro, fechar };
+  return { cena, L, lampadas, contato, solido, sr, tufo, flor, arbusto, caixote, barril, conteiner, jersey, carro, sacos, poeira, canteiro, banco, barraca, palmeira, fio, morro, fechar };
 }
 
 // luz, céu e mar valem para todos os mapas; cada mapa só ajusta as cores
@@ -254,7 +259,7 @@ export function criarMundo(renderer, q) {
   return { cena, sol, atualizar(t, foco) { // a sombra acompanha quem joga, em passos fixos para não tremer
     tempo.value = t; if (!foco) return; const p = 92 / sol.shadow.mapSize.x * 8; alvo.set(Math.round(foco.x / p) * p, 0, Math.round(foco.z / p) * p); if (!alvo.equals(sol.target.position)) { sol.target.position.copy(alvo); sol.position.copy(alvo).add(dir); sol.target.updateMatrixWorld(); }
   }, ambiente(a) {
-    tarde.value = a.tarde; cena.fog.color.set(a.nevoa); cena.fog.density = a.densidade; sol.color.set(a.sol); sol.intensity = a.forca; hemi.color.set(a.ceu); hemi.groundColor.set(a.chao); hemi.intensity = a.hemi;
+    tarde.value = a.tarde; cena.fog.color.set(a.nevoa); cena.fog.density = a.densidade; sol.color.set(a.sol); sol.intensity = a.forca; hemi.color.set(a.ceu); hemi.groundColor.set(a.chao); hemi.intensity = a.hemi; piso.material.color.set(a.rebate ?? 0xa8967e);
     cena.environment?.dispose(); cena.environment = pm.fromScene(cs2, 0, 0.1, 100).texture; cena.environmentIntensity = cena.userData.reflexo = a.reflexo ?? 0.55;
   } };
 }

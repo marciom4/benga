@@ -7,11 +7,13 @@ import { criarBracos } from './operador.js';
 import { moverCorpo, raio } from './fisica.js';
 import { raioInimigos, ferir, centro } from './inimigos.js';
 import { SOL } from './cenario.js';
+import { uLum, iluminar } from './luminarias.js';
 import { PODERES } from './poderes.js';
 import * as fx from './efeitos.js';
 import { som, somSkin } from './audio.js';
 
 const vm = { cena: new THREE.Scene(), cam: new THREE.PerspectiveCamera(52, 1, 0.01, 10), raiz: new THREE.Group(), armas: {}, sol: new THREE.DirectionalLight(0xffe3c2, 4), amb: new THREE.HemisphereLight(0xaec4d8, 0x8a7a68, 1.15), luzTiro: new THREE.PointLight(0xffa050, 0, 3) };
+vm.cena.onBeforeRender = () => uLum.lOff.value.copy(G.camera.position); vm.cena.onAfterRender = () => uLum.lOff.value.set(0, 0, 0);
 vm.cena.add(vm.cam, vm.sol, vm.sol.target, vm.amb); vm.cam.add(vm.raiz, vm.luzTiro); vm.sol.position.copy(SOL); vm.luzTiro.position.set(0.1, 0, -0.8);
 export { vm };
 
@@ -110,14 +112,14 @@ export function criarJogador() {
   const p3 = V(), solta = V(), sombra = V(); let tS = 0, luz = 1, alvoLuz = 1;
   function animarArma(dt, a, b, correndo) {
     for (const id in vm.armas) vm.armas[id].visible = id === J.arma && !(a.luneta && J.mira > 0.8) && J.vida > 0; const g = vm.armas[J.arma]; if (!g) return;
-    const k = J.mira, B = J.bal, q = 1 - k * 0.92, estreito = vm.cam.aspect < 1 ? 0.55 : 1; p3.set(0.17 * estreito * (1 - k), lerp(-0.215, -a.alt, k), lerp(-0.56, J.arma === 'pardal' ? -0.6 : -0.26, k)); p3.x += Math.cos(B.fase) * 0.011 * b * q; p3.y += -Math.abs(Math.sin(B.fase)) * 0.013 * b * q + Math.sin(G.tempo * 1.5) * 0.0018 * q; p3.x -= B.rx * 0.28 * q; p3.y += B.ry * 0.28 * q; p3.y += clamp(-J.vel.y * 0.004, -0.04, 0.05) * q; B.y = suave(B.y, 0, 9, dt); p3.y += B.y;
+    const k = J.mira, B = J.bal, q = 1 - k * 0.92, estreito = vm.cam.aspect < 1 ? 0.55 : 1; const fz = J.arma === 'carcara'; p3.set((fz ? 0.155 : 0.17) * estreito * (1 - k), lerp(fz ? -0.213 : -0.215, -a.alt, k), lerp(fz ? -0.40 : -0.56, J.arma === 'pardal' ? -0.6 : -0.26, k)); p3.x += Math.cos(B.fase) * 0.011 * b * q; p3.y += -Math.abs(Math.sin(B.fase)) * 0.013 * b * q + Math.sin(G.tempo * 1.5) * 0.0018 * q; p3.x -= B.rx * 0.28 * q; p3.y += B.ry * 0.28 * q; p3.y += clamp(-J.vel.y * 0.004, -0.04, 0.05) * q; B.y = suave(B.y, 0, 9, dt); p3.y += B.y;
     p3.z += J.empurrao * 0.045 - (J.arma === 'onca' || J.arma === 'vespa' ? 0.09 : 0.05) * (1 - k); p3.x += 0.03 * (1 - k) * estreito; let rx = J.empurrao * 0.055 * (1 - k * 0.7) - B.ry * 0.7 * q, ry = B.rx * 1.1 * q + 0.02 * (1 - k), rz = B.rx * 0.8 * q; B.c = suave(B.c || 0, correndo ? 1 : 0, 10, dt); rx -= B.c * 0.35; ry += B.c * 0.55; p3.y -= B.c * 0.035; p3.x -= B.c * 0.03;
     if (J.troca > 0) { const t = J.troca / 0.35; p3.y -= t * 0.28; rx -= t * 0.9; } const ge = Math.sin(Math.min(1, (J.gesto || 0) / 0.45) * Math.PI); p3.y -= ge * 0.12; rx -= ge * 0.5; rz += ge * 0.3;
     const u = g.userData; let pe = 0; if (J.recarregando > 0) { const t = 1 - J.recarregando / J.tRec, e = Math.sin(Math.min(1, t * 1.05) * Math.PI) ** 0.6; rx += e * 0.32; rz += e * 0.42; p3.y -= e * 0.035; pe = t < 0.2 ? t / 0.2 : t < 0.5 ? 1 : t < 0.68 ? 1 - (t - 0.5) / 0.18 : 0; }
     u.pente.position.set(0, -pe * 0.3, pe * 0.05); u.pente.visible = pe < 0.97; solta.set(-pe * 0.06, -pe * 0.2, pe * (J.arma === 'pardal' ? 0.05 : 0.2));
     u.ferrolho.position.z = J.arma === 'jiboia' ? Math.sin(((J.bombeia || 0) / 0.3) * Math.PI) * 0.12 : Math.min(1, J.empurrao) * 0.045; if (J.arma === 'jiboia') solta.z += u.ferrolho.position.z;
     p3.x += 0.02 * (1 - k) * estreito; vm.raiz.position.copy(p3); vm.raiz.rotation.set(rx, ry, rz); J.clarT -= dt; clarao.visible = J.clarT > 0; vm.luzTiro.intensity = J.clarT > 0 ? 3 : 0;
-    vm.cam.quaternion.copy(G.camera.quaternion); vm.cam.updateMatrixWorld(); const br = vm.bracos; br.g.visible = g.visible; if (g.visible) { br.g.position.set(-0.02 + p3.x * 0.25, (J.arma === 'pardal' ? -0.55 : -0.27) + p3.y * 0.35 + 0.06, 0.06); br.segurar(g, J.arma, solta); } if ((tS -= dt) < 0) { tS = 0.12; sombra.copy(G.camera.position); alvoLuz = raio(sombra, SOL, 90) ? 0.12 : 1; } luz = suave(luz, alvoLuz, 7, dt); vm.sol.intensity = 4 * luz;
+    vm.cam.quaternion.copy(G.camera.quaternion); vm.cam.updateMatrixWorld(); const br = vm.bracos; br.g.visible = g.visible; if (g.visible) { br.g.position.set(-0.02 + p3.x * 0.25, (J.arma === 'pardal' ? -0.55 : -0.27) + p3.y * 0.35 + 0.06, 0.06); br.segurar(g, J.arma, solta); } if ((tS -= dt) < 0) { tS = 0.12; sombra.copy(G.camera.position); alvoLuz = raio(sombra, SOL, 90) ? 0.12 : 1; } luz = suave(luz, alvoLuz, 7, dt); const lz = G.mapa.luz; vm.sol.intensity = 0.77 * lz.forca * luz; vm.sol.color.set(lz.sol); vm.amb.intensity = lz.hemi * 1.05; vm.amb.color.set(lz.ceu); vm.amb.groundColor.set(lz.chao); vm.cena.environment = G.cena.environment; vm.cena.environmentIntensity = lz.reflexo * 1.5;
   }
   J.encher(); return J;
 }
