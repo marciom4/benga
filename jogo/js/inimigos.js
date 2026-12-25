@@ -3,6 +3,11 @@ import { G, V, clamp, suave, rnd, sorteio } from './estado.js';
 import { TIPOS, DIFIC } from './dados.js';
 import { passoBot, matarBot } from './bots.js';
 import { criarRobo } from './modelos.js';
+import { criarOperador, tombar } from './operador.js';
+// invasores da sobrevivência
+const uni = (placa, pano, escuro, altura) => ({ id: 'inv', corHex: 0xff3a24, uni: { placa, pano, escuro }, forma: { altura } });
+const INVASOR = { soldado: [uni(0x4a4a46, 0x33352f, 0x151515, 1.01), 'carcara'], corredor: [uni(0x5e4a3a, 0x3a2f28, 0x141313, 0.92), 'jiboia'], atirador: [uni(0x5c5a48, 0x4a4634, 0x171612, 1.06), 'gaviao'], pesado: [uni(0x3b3f44, 0x2a2c30, 0x101112, 1.31), 'onca'], colosso: [uni(0x5a2a22, 0x241f20, 0x0d0d0e, 2.3), 'onca'] };
+const criarInimigo = (t) => { if (!INVASOR[t]) return criarRobo(t); const o = criarOperador(INVASOR[t][0], 0xff4a3a); o.armar(INVASOR[t][1]); return o; };
 import { moverCorpo, visao, raio, Nav } from './fisica.js';
 import * as fx from './efeitos.js';
 import { som } from './audio.js';
@@ -16,7 +21,7 @@ export function nascer(tipo, lugar) {
   const d = TIPOS[tipo], p = G.jogador.pos, n = d.chefe ? navG : nav;
   if (!lugar) { const l = LUGARES.filter(([x, z]) => Math.hypot(x - p.x, z - p.z) > 15 && n.altura(x, z) < 2.5).sort(() => Math.random() - 0.5); lugar = l.find(([x, z]) => !visao(tmp.set(x, n.altura(x, z) + 1.5, z), G.camera.position)) || l[0]; }
   const [x, z] = [lugar[0] + rnd(-0.8, 0.8), lugar[1] + rnd(-0.8, 0.8)], y = Math.min(2, n.altura(x, z)), vida = d.vida * DIFIC[G.dificuldade].vida;
-  const m = criarRobo(tipo), e = {
+  const m = criarInimigo(tipo), e = {
     tipo, d, ...m, pos: V(x, y + (d.voa ? 3.6 : 0), z), vel: V(), r: d.r, h: d.h, noChao: true, vida, max: vida, yaw: rnd(6), nasce: 0.9, estado: 'anda', t: rnd(0.5, 1.4), tiros: 0, ve: false, tVe: rnd(0.2), lado: sorteio([-1, 1]), tLado: 1,
     lento: 0, paralisa: 0, queima: 0, tQueima: 0, revela: 0, empurra: V(), passo: rnd(6), flash: 0, coice: 0, especial: 6, mira: 0, altVoo: rnd(2.6, 4),
   };
@@ -43,6 +48,7 @@ function matar(e, critico, dir) {
   for (let i = 0; i < 6; i++) fx.nevoa(c.x + rnd(-0.3, 0.3), c.y + rnd(-0.4, 0.4), c.z + rnd(-0.3, 0.3), rnd(-1, 1), rnd(0.6, 2), rnd(-1, 1), rnd(0.7, 1.4), 0.4, 1.5, 0x4a4042, 0.45);
   for (const x of e.raiox) x.visible = false;
   e.mats.fosco.emissive.setScalar(0); e.mats.metal.emissive.setScalar(0);
+  if (e.pose) { tombar(e, dir); if (e.feixe) G.cena.remove(e.feixe); G.aoAbater?.(e, critico); return; }
   const base = Math.round(Math.min(2, Math.max(0, nav.piso(e.pos.x, e.pos.z))));
   for (const k in e.j) { const m = e.j[k]; m.userData.chao = base; fx.detrito(m, V(rnd(-2.5, 2.5) + (dir ? dir.x * 5 : 0), rnd(2, 6), rnd(-2.5, 2.5) + (dir ? dir.z * 5 : 0))); }
   G.cena.remove(e.raiz); if (e.feixe) G.cena.remove(e.feixe);
@@ -121,10 +127,11 @@ export function passoInimigos(dt) {
     moverCorpo(e, dt);
     // aparência
     let dy = virar - e.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); e.yaw += dy * Math.min(1, dt * (d.chefe ? 3.5 : 8));
-    e.raiz.position.copy(e.pos); e.raiz.rotation.y = e.yaw; e.flash = Math.max(0, e.flash - dt * 9); e.coice = Math.max(0, e.coice - dt * 9);
+    e.raiz.position.copy(e.pos); e.raiz.rotation.y = e.yaw + (e.pose ? Math.PI : 0); e.flash = Math.max(0, e.flash - dt * 9); e.coice = Math.max(0, e.coice - dt * 9);
     const em = e.flash * 0.9; e.mats.fosco.emissive.setRGB(em, em * 0.75, em * 0.6); if (e.paralisa > 0) e.mats.fosco.emissive.setRGB(0.35, 0.3, 0.05); e.mats.metal.emissive.copy(e.mats.fosco.emissive);
     const rx = e.revela > 0; if (rx !== e.rxAtivo) { e.rxAtivo = rx; for (const x of e.raiox) x.visible = rx; }
     const j = e.j, v = Math.hypot(e.vx, e.vz);
+    if (e.pose) { const pi = Math.atan2(G.camera.position.y - (e.pos.y + e.h * 0.85), Math.hypot(G.jogador.pos.x - e.pos.x, G.jogador.pos.z - e.pos.z) || 1), gp = d.corpo && e.estado === 'golpe' ? 1 : 0; e.pitch = suave(e.pitch || 0, e.ve ? clamp(pi, -0.6, 0.6) + gp * 0.4 : 0, 9, dt); e.baixa = suave(e.baixa || 0, e.ve || e.alerta ? 0 : 0.8, 8, dt); const V0 = [e.vx, e.vz]; e.vx /= S; e.vz /= S; e.pose(e); [e.vx, e.vz] = V0; continue; }
     if (d.voa) { j['helice1'].rotation.y += dt * 40; j['helice-1'].rotation.y -= dt * 40; j.corpo.rotation.x = suave(j.corpo.rotation.x, -v * 0.05, 6, dt); j.corpo.rotation.z = Math.sin(G.tempo * 3 + e.passo) * 0.08; continue; }
     e.passo += (v * dt * 2.7) / S; const a = Math.min(1, v / 2.5), s = Math.sin(e.passo), c = Math.cos(e.passo);
     j.coxa1.rotation.x = s * 0.75 * a; j['coxa-1'].rotation.x = -s * 0.75 * a; j.perna1.rotation.x = -Math.max(0, c) * 1.1 * a - 0.06; j['perna-1'].rotation.x = -Math.max(0, -c) * 1.1 * a - 0.06;

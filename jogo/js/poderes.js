@@ -125,7 +125,7 @@ export const PODERES = {
     },
     e() {
       const o = G.camera.position.clone(), d = olhar(); let melhor, m = 0.86; for (const e of G.inimigos) { const c = centro(e).sub(o), l = c.length(), a = c.divideScalar(l).dot(d); if (l < 30 && a > m && visao(o, centro(e))) { m = a; melhor = e; } }
-      if (!melhor) { G.aviso?.('Mire em um robô para soltar a Corrente'); som('negado'); return false; }
+      if (!melhor) { G.aviso?.('Mire em um inimigo para soltar a Corrente'); som('negado'); return false; }
       som('choque', null, 1.2); const feitos = new Set(); let de = o.clone().add(V(0, -0.3, 0)).addScaledVector(d, 0.6), at = melhor, dano = 120; const alvos = []; while (at && feitos.size < 5) { feitos.add(at); alvos.push(at); const c = centro(at); at = G.inimigos.filter((e) => !feitos.has(e) && centro(e).distanceTo(c) < 10).sort((a, b) => centro(a).distanceTo(c) - centro(b).distanceTo(c))[0]; }
       for (const e of alvos) { const c = centro(e); fx.raioEletrico(de, c, 0xffe45a, 0.3); fx.raioEletrico(de, c, 0xfff6c0, 0.2); fx.faisca(c, 0xffe45a, 14, 7, 0.1, 0.4, 5, 5); fx.clarao(c, 0xffe45a, 50, 9); e.paralisa = e.d.chefe ? 0.6 : 1.8; de = c; ferir(e, dano); dano *= 0.85; }
     },

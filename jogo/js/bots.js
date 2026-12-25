@@ -1,7 +1,7 @@
 // Bots do 5v5: enxergam, se movem por rotas, trocam tiros e cumprem o objetivo.
 import { G, V, clamp, suave, rnd, sorteio } from './estado.js';
 import { AGENTES, ARMAS, IA } from './dados.js';
-import { criarCombatente } from './modelos.js';
+import { criarOperador, tombar } from './operador.js';
 import { moverCorpo, visao } from './fisica.js';
 import { cortina } from './poderes.js';
 import * as fx from './efeitos.js';
@@ -16,16 +16,13 @@ export function campo(x, z) { // campo de distâncias até um ponto, calculado u
 const BOT = { nome: 'Rival', vida: 100, vel: 5, r: 0.34, h: 1.78, cab: 1.75, rc: 0.17, valor: 200 };
 
 export function criarBot(slot, time, x, z, y) {
-  const a = AGENTES[slot.agente], alt = a.forma.altura, m = criarCombatente(a, TIMES[time].cor), arma = slot.arma || 'pardal'; m.armar(arma);
+  const a = AGENTES[slot.agente], alt = a.forma.altura, m = criarOperador(a, TIMES[time].cor), arma = slot.arma || 'pardal'; m.armar(arma);
   const e = { bot: true, slot, time, d: { ...BOT, nome: slot.nome, h: 1.78 * alt, cab: 1.75 * alt }, ...m, pos: V(x, y, z), vel: V(), r: 0.34, h: 1.78 * alt, noChao: true, vida: 100, max: 100, esc: slot.colete || 0, yaw: time === G.atacante ? Math.PI : 0, nasce: 0, arma, pente: ARMAS[arma].pente, rec: 0, t: 0, tiros: 0, reacao: 0, alvo: null, tVe: rnd(0.2), lado: 1, tLado: 0, lento: 0, paralisa: 0, queima: 0, tQueima: 0, revela: 0, cego: 0, visto: 0, empurra: V(), passo: rnd(6), flash: 0, coice: 0, pitch: 0, poder: 1, preso: 0, rota: [], agacha: 0, varre: rnd(6), vx: 0, vz: 0, tOuve: 0 };
   e.raiz.position.copy(e.pos); G.cena.add(e.raiz); (time ? G.inimigos : G.aliados).push(e); slot.un = e; return e;
 }
 export function matarBot(e, info) {
   if (e.morto) return; e.morto = true; const l = e.time ? G.inimigos : G.aliados; l.splice(l.indexOf(e), 1); for (const x of e.raiox) x.visible = false;
-  const c = V(e.pos.x, e.pos.y + 1, e.pos.z), cr = TIMES[e.time].cor, q = Math.sign(rnd(-1, 1)) || 1; som('quebra', c, 0.7); fx.faisca(c, cr, 18, 6, 0.1, 0.6); let cai = 0;
-  fx.anel(e.pos, cr, 1.6, 0.6); const M = [e.mats.fosco, e.mats.metal]; for (const m of M) { m.transparent = true; m.emissive.setHex(cr); m.emissiveIntensity = 0; }
-  // o avatar tomba e se desfaz em luz
-  G.efeitos.push({ t: 0, dur: 1.5, passo: (k, dt) => { cai = Math.min(1.45, cai + dt * 4.5); e.raiz.rotation.set(-cai * q, e.yaw + Math.PI, 0, 'YXZ'); for (const m of M) { m.emissiveIntensity = k * 1.6; m.opacity = clamp((1 - k) * 2, 0, 1); } if (Math.random() < 0.7) fx.brasa(e.pos.x + rnd(-0.6, 0.6), e.pos.y + rnd(0.6), e.pos.z + rnd(-0.6, 0.6), 0, rnd(1, 3), 0, 0.7, 0.13, 0, cr, 2.5); }, fim: () => G.cena.remove(e.raiz) });
+  const c = V(e.pos.x, e.pos.y + 1, e.pos.z); som('quebra', c, 0.35); fx.faisca(c, 0xffb27a, 8, 4, 0.05, 0.4); tombar(e, info.dir);
   G.aoAbater?.(e, info.critico, info);
 }
 // quem ouve um tiro se vira para ele
