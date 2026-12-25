@@ -37,7 +37,7 @@ export function ferir(e, dano, { critico = false, p = null, dir = null, mudo = f
   if (e.bot) { if (!arma) { dano *= 0.5; arma = 'poder'; } if (G.fase !== 'combate' && G.modo !== 'treino') return; const ab = Math.min(e.esc, dano * 0.66); e.esc -= ab; e.vida -= dano - ab; e.ouve = dono.pos; e.tOuve = 1.6; if (meu) { e.slot.danoMeu = 6; if (G.agente === 'lince') e.revela = Math.max(e.revela, 2); } } else e.vida -= dano;
   e.flash = 1; if (!e.ve) e.tVe = 0; e.alerta = 1;
   if (!meu) { if (e.vida <= 0) e.bot ? matarBot(e, { critico, dono, arma }) : matar(e, critico, dir); return; }
-  if (!mudo) fx.numeroDano(p || centro(e, tmp).clone().setY(e.pos.y + e.h), dano, critico);
+  if (!mudo && G.modo !== 'disputa') fx.numeroDano(p || centro(e, tmp).clone().setY(e.pos.y + e.h), dano, critico);
   G.jogador.carga(dano * 0.035);
   if (e.vida <= 0) e.bot ? matarBot(e, { critico, dono, arma }) : matar(e, critico, dir);
 }

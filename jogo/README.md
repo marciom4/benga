@@ -12,7 +12,7 @@ Para rodar, sirva a pasta por HTTP e abra <http://localhost:8000> (o Three.js e 
 
 Não há partidas online. Nível, patente, skins e a escolha dos bots ficam salvos só no navegador.
 
-- **Painel ADM** (tecla O, ou pelo menu): vida e munição infinitas, voar, congelar rivais, liberar skins etc. Vale só no próprio navegador; partida com ele não conta XP nem patente. Código em `js/admin.js`.
+- **Painel ADM** (tecla O, ou pelo menu): vida e munição infinitas, voar, congelar rivais, liberar skins, trocar o nome dos agentes etc. Vale só no próprio navegador; partida com ele não conta XP nem patente. Código em `js/admin.js`.
 
 - Regras, armas, agentes, skins de arma e trajes: `js/dados.js`. Estampas animadas: `js/estampas.js`.
 - Sons: `js/audio.js`, todos sintetizados no próprio jogo.

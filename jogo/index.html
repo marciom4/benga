@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>DRN 5v5</title>
-<meta name="claude:search" content="DRN 5v5, jogo de tiro em primeira pessoa (FPS) em 3D no navegador, no estilo hero shooter. Tem lobby, seis agentes com poderes, seleção de time, partidas 5v5 contra bots com plantar e desarmar, sobrevivência contra invasores e treino, em dois mapas: a favela Cidade Alta e uma vila colonial à beira-mar. Lobby preto e verde, operadores táticos, armas detalhadas e tela cheia; funciona com teclado e mouse ou toque.">
+<meta name="claude:search" content="DRN 5v5, jogo de tiro em primeira pessoa (FPS) em 3D no navegador, no estilo hero shooter. Tem lobby, seis agentes com poderes, seleção de time, partidas 5v5 contra bots com plantar e desarmar, sobrevivência contra invasores e treino, em dois mapas: a favela Cidade Alta e uma vila colonial à beira-mar. Lobby com o esquadrão em 3D, operadores táticos, armas detalhadas e tela cheia; funciona com teclado e mouse ou toque.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira+Extra+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Saira+Condensed:wght@500;600;700;800&family=Saira+Extra+Condensed:wght@700;800&display=swap">
 <link rel="stylesheet" href="estilo.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
@@ -58,7 +58,7 @@
   <div id="anuncio" role="status"></div><div id="grito"></div><div id="avisos" role="status"></div>
   <div id="saude"><b id="vidaN"></b><em id="escudoN"></em><div class="bar"><i id="vida"></i></div><div class="bar fina"><i id="escudo"></i></div></div>
   <div id="poderes"></div>
-  <div id="arma"><span id="armaNome"></span><div><b id="pente"></b><em id="reserva"></em></div></div>
+  <div id="arma"><img id="armaSil" alt=""><span id="armaNome"></span><div><b id="pente"></b><em id="reserva"></em></div></div>
   <div id="toques">
     <div id="analogico"><i></i></div>
     <button id="tFogo">Fogo</button><button id="tUsar" hidden>Usar</button><button id="tMira">Mira</button><button id="tPulo">Pular</button><button id="tRec">Recarga</button><button id="tTroca">Trocar</button><button id="tLoja">Loja</button><button id="tPausa">Pausa</button>
@@ -89,6 +89,7 @@
   <p class="nota">Vale só para as suas partidas contra bots. Partida com o painel ligado não conta XP nem patente.</p><p id="admAviso" role="status"></p>
   <div id="admLiga"></div><div id="admFaixa"></div>
   <h3>Na partida</h3><p id="admFora" class="nota">Entre em uma partida para usar estes botões.</p><div id="admAcoes"></div>
+  <h3>Nomes dos agentes</h3><div id="admNomes"></div><button class="sec" id="admNomesZera">Voltar aos nomes originais</button>
   <h3>Perfil</h3><div id="admPerfil"><button class="sec" id="admLivre"></button><button class="sec" id="admNivel">Subir 5 níveis</button><button class="sec" id="admZera">Desligar tudo</button></div>
 </dialog>
 <script type="module" src="js/principal.js"></script>

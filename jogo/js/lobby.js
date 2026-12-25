@@ -21,18 +21,19 @@ export function iniciarLobby(c) {
   $('nome').value = perfil.nome; $('nome').onchange = (e) => { perfil.nome = e.target.value.trim().slice(0, 14) || 'Você'; e.target.value = perfil.nome; salvarPerfil(); };
   $('jogar').onclick = jogar; $('trocarAg').onclick = () => ver('agentes'); $('confirmar').onclick = confirmar; $('desistir').onclick = () => { S = null; ver('jogar'); };
   for (const b of document.querySelectorAll('.vaga')) b.onclick = () => { // cada vaga: sorteio ou um agente fixo para o bot
-    const i = +b.dataset.i, livre = IDS.filter((k) => k === vagas[i] || (k !== G.agente && !vagas.includes(k))); vagas[i] = livre[livre.indexOf(vagas[i]) + 1] || null; guarda.gravar('vagas', vagas); ligarSom(); som('clique'); cartazes(); };
+    const i = +b.dataset.i, livre = IDS.filter((k) => k === vagas[i] || (k !== G.agente && !vagas.includes(k))); vagas[i] = livre[livre.indexOf(vagas[i]) + 1] || null; guarda.gravar('esquadrao', vagas); ligarSom(); som('clique'); cartazes(); };
   $('chipFoto').onclick = () => ver('carreira'); mostrarMapa(); $('destaque').onclick = async () => { const ids = Object.keys(MAPAS), id = ids[(ids.indexOf(G.mapaId) + 1) % ids.length]; ligarSom(); som('clique'); botoes(); $('mapaNome').textContent = 'Montando…'; await new Promise((r) => setTimeout(r, 40)); await ctx.trocarMapa(id); mostrarMapa(); };
   escolher(guarda.ler('agente') || 'brisa', true); ver('jogar');
 }
 const mostrarMapa = () => { $('mapaNome').textContent = G.mapa.nome; if (G.mapaFoto) $('destaque').style.backgroundImage = `url(${G.mapaFoto})`; };
-let vagas = guarda.ler('vagas'); if (!Array.isArray(vagas) || vagas.length !== 4) vagas = [null, null, null, null]; vagas = vagas.map((k) => (AGENTES[k] ? k : null));
+let vagas = guarda.ler('esquadrao'); if (!Array.isArray(vagas) || vagas.length !== 4) vagas = ['trovao', 'nevoa', 'brasa', 'lince']; vagas = vagas.map((k) => (AGENTES[k] ? k : null));
 function cartazes() {
-  vagas = vagas.map((k) => (k === G.agente ? null : k)); const f = (k) => (G.cartaz?.[k] ? `url(${G.cartaz[k]})` : 'none'); $('meu').style.setProperty('--f', f(G.agente)); $('chipFoto').innerHTML = retrato(G.agente);
-  document.querySelectorAll('.vaga').forEach((b, i) => { const k = vagas[i]; b.classList.toggle('cheia', !!k); b.style.setProperty('--f', k ? f(k) : 'none'); b.innerHTML = k ? `<b>${AGENTES[k].nome}</b><small>Bot</small>` : '<i>+</i><small>Bot sorteado</small>'; b.setAttribute('aria-label', k ? `Bot com ${AGENTES[k].nome}. Trocar` : 'Escolher o agente deste bot'); });
+  vagas = vagas.map((k) => (k === G.agente ? IDS.find((q) => q !== G.agente && !vagas.includes(q)) || null : k)); G.esquadrao = [vagas[0], vagas[1], G.agente, vagas[2], vagas[3]]; $('chipFoto').innerHTML = retrato(G.agente);
+  document.querySelectorAll('.vaga').forEach((b, i) => { const k = vagas[i]; b.classList.toggle('cheia', !!k); b.innerHTML = k ? `<b>${AGENTES[k].nome}</b><small>Bot</small>` : '<i>+</i><small>sorteado</small>'; b.setAttribute('aria-label', k ? `Bot com ${AGENTES[k].nome}. Trocar` : 'Escolher o agente deste bot'); });
 }
 export function ver(v) {
   G.vista = v; $('menu').dataset.v = v; for (const b of document.querySelectorAll('#abas button[data-v]')) b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false');
+  for (const b of $('lista').children) b.querySelector('span').textContent = AGENTES[b.dataset.id].nome;
   $('chipNome').textContent = perfil.nome; $('chipNv').textContent = `${nivel()} · ${patente().nome}`; if (v === 'jogar') { escolher(guarda.ler('agente') || 'brisa', true); botoes(); cartazes(); $('missoes').innerHTML = missoes().map((q) => `<li class="${q.p >= q.alvo ? 'feita' : ''}"><span>${q.nome}</span><b>${q.p}/${q.alvo}</b><i style="--k:${q.p / q.alvo}"></i><small>${q.xp} XP</small></li>`).join(''); } if (v === 'arsenal') arsenal(); if (v === 'carreira') carreira();
 }
 function botoes() { busca = 0; $('jogar').textContent = 'Jogar'; $('jogar').classList.remove('busca'); const s = guarda.ler('partida'), b = $('continuar'); b.hidden = !(modo === 'sobrevivencia' && s && s.g.rodada > 1 && AGENTES[s.g.agente]); if (!b.hidden) { b.textContent = `Continuar da rodada ${s.g.rodada}`; b.onclick = () => ctx.sobrevivencia(s); }  }
@@ -64,7 +65,7 @@ export function passoLobby(dt) {
   if (S.pronto && S.time.every((t) => t.trancado)) { S.fim = (S.fim ?? 0.9) - dt; if (S.fim <= 0) { const t = S.time; S = null; confronto(montarTimes(G.agente, perfil.nome, t)); } }
 }
 function confronto(P) {
-  const l = (s) => `<li style="--c:${AGENTES[s.agente].css}"><span class="ic">${retrato(s.agente)}</span><div><b>${esc(s.nome)}</b><small>${AGENTES[s.agente].nome}</small></div></li>`; $('vs').innerHTML = `<ul class="nos">${P.slots[0].map(l).join('')}</ul><div><h2>${G.mapa.nome}</h2><p>Você começa ${G.atacante === 0 ? 'atacando' : 'defendendo'}</p></div><ul class="eles">${P.slots[1].map(l).join('')}</ul>`; $('vs').hidden = false; $('menu').hidden = true; som('suprema'); setTimeout(() => { ctx.disputa(); $('vs').hidden = true; }, 3200);
+  const l = (s) => `<li style="--c:${AGENTES[s.agente].css}"><span class="ic">${retrato(s.agente)}</span><div><b>${esc(s.nome)}</b><small>${AGENTES[s.agente].nome}</small></div></li>`; $('vs').style.setProperty('--mapa', G.mapaFoto ? `url(${G.mapaFoto})` : 'none'); $('vs').innerHTML = `<ul class="nos">${P.slots[0].map(l).join('')}</ul><div><h2>${G.mapa.nome}</h2><p>Você começa ${G.atacante === 0 ? 'atacando' : 'defendendo'}</p></div><ul class="eles">${P.slots[1].map(l).join('')}</ul>`; $('vs').hidden = false; $('menu').hidden = true; som('suprema'); setTimeout(() => { ctx.disputa(); $('vs').hidden = true; }, 3200);
 }
 // ---------- arsenal ----------
 function arsenal() {

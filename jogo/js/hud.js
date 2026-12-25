@@ -19,12 +19,12 @@ export const icone = (a, k) => `<svg viewBox="0 0 24 24" fill="none" stroke="cur
 export const retrato = (a) => (G.retrato?.[a] ? `<img src="${G.retrato[a]}" alt="">` : icone(a, 'x'));
 let mapa, mx, base; const El = {};
 export function iniciarHud() {
-  for (const i of ['hud', 'vida', 'vidaN', 'escudoN', 'escudo', 'pente', 'reserva', 'armaNome', 'rodada', 'relogio', 'creditos', 'mira', 'acerto', 'dor', 'avisos', 'grito', 'setas', 'feed', 'chefe', 'chefeB', 'luneta', 'recarga', 'placar', 'marcos', 'acao']) El[i] = $(i);
+  for (const i of ['hud', 'vida', 'vidaN', 'escudoN', 'escudo', 'pente', 'reserva', 'armaNome', 'armaSil', 'rodada', 'relogio', 'creditos', 'mira', 'acerto', 'dor', 'avisos', 'grito', 'setas', 'feed', 'chefe', 'chefeB', 'luneta', 'recarga', 'placar', 'marcos', 'acao']) El[i] = $(i);
   mapa = $('mapa'); mx = mapa.getContext('2d'); desenharMapa();
 }
 export function desenharMapa() { // planta do mapa atual, usada no minimapa
-  base = document.createElement('canvas'); base.width = base.height = 512; const b = base.getContext('2d'); b.fillStyle = '#8d9290'; b.fillRect(0, 0, 512, 512);
-  for (const c of [...G.colisores].sort((a, d) => a.y1 - d.y1)) { if (c.fantasma) continue; b.fillStyle = c.x1 - c.x0 > 40 && c.z1 - c.z0 > 10 ? (c.y1 > 3 ? '#b9bdbb' : '#a7abaa') : c.y1 - c.y0 > 2.9 ? '#1f2528' : c.degrau ? '#989d9b' : '#5c6568'; b.fillRect((c.x0 + 64) * 4, (c.z0 + 64) * 4, (c.x1 - c.x0) * 4, (c.z1 - c.z0) * 4); }
+  base = document.createElement('canvas'); base.width = base.height = 512; const b = base.getContext('2d'); b.fillStyle = '#5d6365'; b.fillRect(0, 0, 512, 512);
+  for (const c of [...G.colisores].sort((a, d) => a.y1 - d.y1)) { if (c.fantasma) continue; b.fillStyle = c.x1 - c.x0 > 40 && c.z1 - c.z0 > 10 ? (c.y1 > 3 ? '#8b9092' : '#727879') : c.y1 - c.y0 > 2.9 ? '#14171a' : c.degrau ? '#6b7173' : '#33393c'; b.fillRect((c.x0 + 64) * 4, (c.z0 + 64) * 4, (c.x1 - c.x0) * 4, (c.z1 - c.z0) * 4); }
 }
 export function montarPoderes() {
   const a = AGENTES[G.agente]; document.documentElement.style.setProperty('--ag', a.css);
@@ -41,7 +41,7 @@ export function feed(nome, critico, valor) { const e = document.createElement('p
 export function passoHud(dt, restam) {
   const J = G.jogador, a = ARMAS[J.arma], m = J.municao[J.arma];
   El.vida.style.transform = `scaleX(${J.vida / J.max})`; El.escudo.style.transform = `scaleX(${J.escudo / 100})`; txt(El.vidaN, String(Math.ceil(J.vida))); txt(El.escudoN, J.escudo > 0.5 ? `+${Math.ceil(J.escudo)}` : ''); El.vida.classList.toggle('baixa', J.vida < 30);
-  txt(El.pente, J.sobrecarga > 0 ? '∞' : String(m.pente)); txt(El.reserva, m.reserva === Infinity ? '∞' : String(m.reserva)); txt(El.armaNome, a.nome); El.pente.classList.toggle('baixa', m.pente <= a.pente * 0.25 && J.sobrecarga <= 0);
+  txt(El.pente, J.sobrecarga > 0 ? '∞' : String(m.pente)); txt(El.reserva, m.reserva === Infinity ? '∞' : String(m.reserva)); txt(El.armaNome, a.nome); if (El.armaSil._a !== J.arma && G.silhueta) { El.armaSil._a = J.arma; El.armaSil.src = G.silhueta[J.arma]; } El.pente.classList.toggle('baixa', m.pente <= a.pente * 0.25 && J.sobrecarga <= 0);
   if (G.modo === 'sobrevivencia') txt(El.rodada, G.rodada > RODADAS.length ? `Rodada ${G.rodada} · infinito` : `Rodada ${G.rodada} de ${RODADAS.length}`); if (G.modo === 'treino') { txt(El.rodada, 'Treino'); txt(El.relogio, `${G.abates} abates`); } else if (G.modo === 'sobrevivencia') txt(El.relogio, G.fase === 'preparo' ? `Começa em ${Math.ceil(G.relogio)} s` : `${restam} ${restam === 1 ? 'invasor' : 'invasores'}`); txt(El.creditos, `${G.creditos} créditos`);
   for (const k of 'qe') { const t = J.cd[k], T = AGENTES[G.agente].poderes[k].cd; El['i' + k].style.transform = `scaleY(${t / T})`; txt(El['b' + k], t > 0 ? String(Math.ceil(t)) : ''); El['p' + k].classList.toggle('ok', t <= 0); } El.ix.style.transform = `scaleY(${1 - J.ult / 100})`; txt(El.bx, J.ult < 100 ? `${Math.floor(J.ult)}%` : ''); El.px.classList.toggle('ok', J.ult >= 100);
   // mira dinâmica
@@ -51,9 +51,9 @@ export function passoHud(dt, restam) {
   for (let i = setas.length - 1; i >= 0; i--) { const s = setas[i]; if ((s.t -= dt) <= 0) { s.e.remove(); setas.splice(i, 1); continue; } const an = Math.atan2(s.o.x - J.pos.x, -(s.o.z - J.pos.z)) + J.yaw; s.e.style.transform = `rotate(${an}rad) translateY(-${Math.min(innerWidth, innerHeight) * 0.2}px)`; s.e.style.opacity = s.t; }
   const ch = G.inimigos.find((e) => e.d.chefe); El.chefe.hidden = !ch; if (ch) El.chefeB.style.transform = `scaleX(${ch.vida / ch.max})`;
   // minimapa: gira com o jogador
-  const S = mapa.width, z = 1.2; mx.setTransform(1, 0, 0, 1, 0, 0); mx.fillStyle = '#1f2528'; mx.fillRect(0, 0, S, S); mx.translate(S / 2, S * 0.62); mx.rotate(J.yaw); mx.scale(z, z); mx.translate(-(J.pos.x + 64) * 4, -(J.pos.z + 64) * 4); mx.drawImage(base, 0, 0);
+  const S = mapa.width, z = 1.2; mx.setTransform(1, 0, 0, 1, 0, 0); mx.fillStyle = '#14171a'; mx.fillRect(0, 0, S, S); mx.translate(S / 2, S * 0.62); mx.rotate(J.yaw); mx.scale(z, z); mx.translate(-(J.pos.x + 64) * 4, -(J.pos.z + 64) * 4); mx.drawImage(base, 0, 0);
   for (const it of G.itens) { mx.fillStyle = it.tipo === 'vida' ? '#2f9e5a' : '#2c6fb0'; mx.fillRect((it.pos.x + 64) * 4 - 3, (it.pos.z + 64) * 4 - 3, 6, 6); }
-  if (G.modo === 'disputa') { mx.font = '800 30px "Saira Condensed",sans-serif'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; for (const [k, x, z] of Object.entries(G.mapa.pontos).map(([k, p]) => [k, p.x, p.z])) { mx.save(); mx.translate((x + 64) * 4, (z + 64) * 4); mx.fillStyle = '#ef513655'; mx.fillRect(-26, -24, 52, 48); mx.rotate(-J.yaw); mx.fillStyle = '#ffffff'; mx.fillText(k, 0, 1); mx.restore(); } for (const e of G.aliados) { mx.fillStyle = '#0d8f86'; mx.beginPath(); mx.arc((e.pos.x + 64) * 4, (e.pos.z + 64) * 4, 5, 0, 7); mx.fill(); } }
+  if (G.modo === 'disputa') { mx.font = '800 30px "Barlow Condensed",sans-serif'; mx.textAlign = 'center'; mx.textBaseline = 'middle'; for (const [k, x, z] of Object.entries(G.mapa.pontos).map(([k, p]) => [k, p.x, p.z])) { mx.save(); mx.translate((x + 64) * 4, (z + 64) * 4); mx.fillStyle = '#d2493f40'; mx.fillRect(-26, -24, 52, 48); mx.rotate(-J.yaw); mx.fillStyle = '#ffffff'; mx.fillText(k, 0, 1); mx.restore(); } for (const e of G.aliados) { mx.fillStyle = '#86bf5f'; mx.beginPath(); mx.arc((e.pos.x + 64) * 4, (e.pos.z + 64) * 4, 5, 0, 7); mx.fill(); } }
   for (const e of G.inimigos) if (e.bot ? e.visto > 0 || e.revela > 0 : e.ve || e.revela > 0 || e.alerta || restam <= 3) { mx.fillStyle = '#fff'; mx.beginPath(); mx.arc((e.pos.x + 64) * 4, (e.pos.z + 64) * 4, e.d.chefe ? 9 : 5.4, 0, 7); mx.fill(); mx.fillStyle = '#e0261c'; mx.beginPath(); mx.arc((e.pos.x + 64) * 4, (e.pos.z + 64) * 4, e.d.chefe ? 7 : 4, 0, 7); mx.fill(); }
   mx.setTransform(1, 0, 0, 1, S / 2, S * 0.62); mx.fillStyle = '#ffffff'; mx.beginPath(); mx.moveTo(0, -10); mx.lineTo(8, 8); mx.lineTo(0, 4); mx.lineTo(-8, 8); mx.fill();
 }
@@ -75,7 +75,7 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export function montarPlacar(P) {
   const J = G.jogador, l = (s, t) => `<i class="${(s.eu ? J.vida > 0 : s.un && !s.un.morto) ? '' : 'morto'} ${s.eu ? 'eu' : ''}" style="--c:${AGENTES[s.agente].css}">${retrato(s.agente)}</i>`; $('pNos').innerHTML = P.slots[0].map(l).join(''); $('pEles').innerHTML = P.slots[1].map(l).join(''); $('sNos').textContent = P.placar[0]; $('sEles').textContent = P.placar[1];
 }
-export function feedMorte(s, v, arma, critico, bom) { const e = document.createElement('p'), n = ARMAS[arma]?.nome || (arma === 'nucleo' ? 'Núcleo' : 'poder'); e.className = 'morte ' + (bom ? 'bom' : 'ruim'); e.innerHTML = `<b>${s ? esc(s.nome) : 'Núcleo'}</b><em>${n}${critico ? ' ◎' : ''}</em><b>${esc(v.nome)}</b>`; El.feed.prepend(e); while (El.feed.children.length > 5) El.feed.lastChild.remove(); setTimeout(() => e.remove(), 3200); }
+export function feedMorte(s, v, arma, critico, bom) { const e = document.createElement('p'), n = ARMAS[arma]?.nome || (arma === 'nucleo' ? 'Núcleo' : 'poder'); e.className = 'morte ' + (bom ? 'bom' : 'ruim'); e.innerHTML = `<b>${s ? esc(s.nome) : 'Núcleo'}</b><em>${G.silhueta?.[arma] ? `<img src="${G.silhueta[arma]}" alt="${n}">` : n}${critico ? '<svg viewBox="0 0 16 16" role="img" aria-label="na cabeça" fill="none" stroke="#e9e8e3" stroke-width="1.6"><circle cx="8" cy="8" r="4.6"/><path d="M8 0v5M8 11v5M0 8h5M11 8h5"/></svg>' : ''}</em><b>${esc(v.nome)}</b>`; El.feed.prepend(e); while (El.feed.children.length > 5) El.feed.lastChild.remove(); setTimeout(() => e.remove(), 3200); }
 let seq = 0, tSeq = 0; export function abateMeu(critico) { const t = performance.now(); seq = t - tSeq < 9000 ? seq + 1 : 1; tSeq = t; const nomes = ['', 'Abate', 'Duplo', 'Triplo', 'Quádruplo', 'Limpou o time']; const e = $('selo'); e.innerHTML = `<b></b>${'<i></i>'.repeat(Math.min(5, seq))}`; e.firstChild.textContent = (nomes[Math.min(5, seq)]) + (critico ? ' na cabeça' : ''); e.className = ''; void e.offsetWidth; e.className = 'on'; }
 const marcos = new Map();
 function marco(id, x, y, z, texto, classe) {

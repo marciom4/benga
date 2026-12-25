@@ -44,13 +44,13 @@ async function iniciar() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
   definirAniso(renderer.capabilities.getMaxAnisotropy());
   await carregar((k) => { $('carregaT').textContent = `Carregando texturas e agentes… ${Math.round(k * 100)}%`; $('carregaB').style.width = k * 100 + '%'; });
-  await Promise.race([Promise.all(['800 60px "Saira Condensed"', '800 60px "Saira Extra Condensed"'].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]); // os grafites e placas usam essas fontes
+  await Promise.race([Promise.all(['800 60px "Saira Condensed"', '700 60px "Barlow Condensed"'].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]); // os grafites e placas usam essas fontes
   mundo = criarMundo(renderer, q); G.cena = mundo.cena; usarMapa(guarda.ler('mapa') || 'favela', mundo); G.camera = new THREE.PerspectiveCamera(74, 1, 0.08, 900); vm.cena.environment = G.cena.environment; vm.cena.environmentIntensity = 1.05;
   $('carregaT').textContent = 'Equipando os agentes…'; await quadro();
   criarJogador(); fx.iniciarEfeitos(G.cena); hud.iniciarHud(); partida.prepararMapa();
   Object.values(AGENTES).forEach((a) => { const m = agenteVestido(a); m.rotation.y = Math.PI; G.cena.add(m); agentes.push(m); });
   $('carregaT').textContent = 'Preparando as armas…'; await quadro();
-  retratos(); loja();
+  retratos(); silhuetas(); loja();
   const alvoR = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q.ms, depthTexture: new THREE.DepthTexture(4, 4) }); comp = new EffectComposer(renderer, alvoR);
   comp.addPass(new RenderPass(G.cena, G.camera)); oclusao = new Oclusao(G.camera); oclusao.enabled = q.ao; comp.addPass(oclusao); const pv = new RenderPass(vm.cena, vm.cam); pv.clear = false; pv.clearDepth = true; comp.addPass(pv); comp.passoArma = pv;
   bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.5, 1.6); bloom.enabled = q.bloom; comp.addPass(bloom); comp.addPass(new OutputPass());
@@ -64,7 +64,7 @@ async function iniciar() {
 
 const fotos = new Map(); let estudio;
 function foto(id, skin, grande) { // retrato de uma arma, usado na loja e no arsenal
-  const ch = id + skin + !!grande; if (fotos.has(ch)) return fotos.get(ch); if (!estudio) { const c = new THREE.Scene(); c.background = new THREE.Color(0x26333f); c.environment = G.cena.environment; c.environmentIntensity = 1.5; const l = new THREE.DirectionalLight(0xfff4e6, 9); l.position.set(-2, 3, 1.5); c.add(l); const r = new THREE.DirectionalLight(0xbcd6ff, 5); r.position.set(2.5, 2, -2); c.add(r, new THREE.HemisphereLight(0xffffff, 0x445048, 1.6)); estudio = c; }
+  const ch = id + skin + !!grande; if (fotos.has(ch)) return fotos.get(ch); if (!estudio) { const c = new THREE.Scene(); c.background = new THREE.Color(0x1b1f22); c.environment = G.cena.environment; c.environmentIntensity = 1.5; const l = new THREE.DirectionalLight(0xfff4e6, 9); l.position.set(-2, 3, 1.5); c.add(l); const r = new THREE.DirectionalLight(0xbcd6ff, 5); r.position.set(2.5, 2, -2); c.add(r, new THREE.HemisphereLight(0xffffff, 0x445048, 1.6)); estudio = c; }
   const w = grande ? 960 : 360, h = grande ? 400 : 150, cam = new THREE.PerspectiveCamera(22, 2.4, 0.1, 10); renderer.setPixelRatio(1); renderer.setSize(w, h, false); const g = criarArma(id, 0xff6a3a, SKINS[skin]), b = new THREE.Box3().setFromObject(g), s = b.getSize(V()), m = b.getCenter(V()); estudio.add(g); cam.position.set(-1, 0.22, 0.12).normalize().multiplyScalar(Math.max(s.z * 1.22, 0.5) / (2 * Math.tan(0.192) * 2.4) + 0.12).add(m); cam.lookAt(m); renderer.setRenderTarget(null); renderer.render(estudio, cam); const k = document.createElement('canvas'); k.width = w; k.height = h; k.getContext('2d').drawImage(renderer.domElement, 0, 0); estudio.remove(g); fotos.set(ch, k); if (comp) tamanho(); return k;
 }
 const agenteVestido = (a) => criarAgente(comTraje(a, perfil.trajes[a.id]), (arma) => SKINS[perfil.skins[arma]]);
@@ -74,7 +74,7 @@ function vestirAgente(id) { // troca o traje de um agente no lobby
 // retrato de cada agente, usado na seleção, no placar e no confronto
 function retratos(so) {
   const N = 320, cam = new THREE.PerspectiveCamera(20, 1, 0.1, 10); renderer.setPixelRatio(1); renderer.setSize(N, N, false); G.retrato ??= {}; G.cartaz ??= {}; foto('pardal', 'padrao'); const bg = estudio.background; renderer.setSize(N, N, false);
-  Object.values(AGENTES).forEach((a, i) => { if (so && a.id !== so) return; const m = agentes[i], vis = m.visible, p = m.position.clone(), y = m.rotation.y; estudio.background = new THREE.Color(a.corHex).lerp(new THREE.Color(0x101417), 0.95); estudio.add(m); m.visible = true; m.position.set(0, 0, 0); m.rotation.y = -0.35; m.updateMatrixWorld(true); const h = 1.6 * a.forma.altura; cam.position.set(-0.25, h + 0.06, 1.95); cam.lookAt(0.02, h - 0.03, 0); renderer.render(estudio, cam); G.retrato[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.88); estudio.background = new THREE.Color(0x07150c); renderer.setSize(600, 960, false); cam.aspect = 300 / 480; cam.updateProjectionMatrix(); cam.position.set(-0.5, 1.45, 4.1); cam.lookAt(0, 1.22, 0); renderer.render(estudio, cam); G.cartaz[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.86); renderer.setSize(N, N, false); cam.aspect = 1; cam.updateProjectionMatrix(); G.cena.add(m); m.visible = vis; m.position.copy(p); m.rotation.y = y; });
+  Object.values(AGENTES).forEach((a, i) => { if (so && a.id !== so) return; const m = agentes[i], vis = m.visible, p = m.position.clone(), y = m.rotation.y; estudio.background = new THREE.Color(0x24292c); estudio.add(m); m.visible = true; m.position.set(0, 0, 0); m.rotation.y = -0.35; m.updateMatrixWorld(true); const h = 1.6 * a.forma.altura; cam.position.set(-0.25, h + 0.06, 1.95); cam.lookAt(0.02, h - 0.03, 0); renderer.render(estudio, cam); G.retrato[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.88); estudio.background = new THREE.Color(0x14171a); renderer.setSize(600, 960, false); cam.aspect = 300 / 480; cam.updateProjectionMatrix(); cam.position.set(-0.5, 1.45, 4.1); cam.lookAt(0, 1.22, 0); renderer.render(estudio, cam); G.cartaz[a.id] = renderer.domElement.toDataURL('image/jpeg', 0.86); renderer.setSize(N, N, false); cam.aspect = 1; cam.updateProjectionMatrix(); G.cena.add(m); m.visible = vis; m.position.copy(p); m.rotation.y = y; });
   estudio.background = bg; if (!so) fotoMapa();
 }
 function fotoMapa() { // imagem do mapa em destaque no lobby
@@ -107,12 +107,22 @@ function passo(dt) {
   grade.uniforms.t.value = (G.tempo * 60) % 997 | 0; grade.uniforms.vida.value = suave(grade.uniforms.vida.value, jogo && J.vida <= 0 ? 0 : jogo && J.vida < 30 ? 0.55 : 1, 4, dt); grade.uniforms.noite.value = suave(grade.uniforms.noite.value, jogo && G.noite > 0.4 ? 1 : 0, 4, dt); grade.uniforms.vel.value = jogo ? clamp((G.fovExtra || 0) / 10 + (G.dor || 0), 0, 2) : 0;
   comp.passoArma.enabled = jogo; renderer.info.reset(); comp.render(dt);
 }
-const FOCO = V(0, 0, -8), FORMACAO = [[0, -19], [1.35, -18], [-1.35, -18], [2.5, -17.1], [-2.5, -17.1], [0.1, -16.4]], posA = V();
+const FOCO = V(0, 0, -8), posA = V(), RECUO = [1.15, 0.5, 0, 0.5, 1.15]; let placas;
 function cameraMenu(dt) {
-  const ids = Object.keys(AGENTES), i = ids.indexOf(G.agente), linha = G.vista === 'agentes' || G.vista === 'selecao', alto = innerWidth / innerHeight < 0.95, desl = linha && !alto ? 0.95 : 0, t = G.tempo; let n = 1;
-  const inicio = G.vista === 'jogar'; G.cena.environmentIntensity = inicio ? G.cena.userData.reflexo : 1.7; agentes.forEach((m, k) => { m.visible = !inicio; if (inicio) return; const p = linha ? [(2.5 - k) * 1.5, -18.6] : k === i ? FORMACAO[0] : FORMACAO[n++]; posA.set(p[0], 0.02, p[1]); if (camMenu.pronto) m.position.lerp(posA, 1 - Math.exp(-7 * dt)); else m.position.copy(posA); m.rotation.y = Math.PI + (linha ? 0 : m.position.x * 0.09); m.userData.animar(t, k === i, dt); });
-  const fx0 = linha ? (2.5 - i) * 1.5 : 0; camMenu.x = camMenu.pronto ? suave(camMenu.x, fx0, 5, dt) : fx0; camMenu.pronto = true; const dz = linha ? (alto ? 3.6 : 3.5) : alto ? 5.2 : 4.7;
-  G.camera.position.set(camMenu.x + desl + Math.sin(t * 0.25) * 0.12, (linha ? 1.42 : 1.5) + Math.sin(t * 0.33) * 0.03, -18.8 - dz); G.camera.lookAt(camMenu.x + desl * 0.82, alto ? 0.55 : linha ? 1.13 : 1.02, -18.6); G.camera.fov = suave(G.camera.fov, alto ? 54 : linha ? 40 : 38, 5, dt); G.camera.updateProjectionMatrix(); if (inicio) { const w = t * 0.05; G.camera.position.set(Math.sin(w) * 5, 3.6, -27); G.camera.lookAt(Math.sin(w) * 2, 4.6, 0); G.camera.fov = alto ? 70 : 52; G.camera.updateProjectionMatrix(); camMenu.pronto = false; }
+  const ids = Object.keys(AGENTES), i = ids.indexOf(G.agente), alto = innerWidth / innerHeight < 0.95, baixo = innerHeight < 521, t = G.tempo, C = G.camera; G.cena.environmentIntensity = 1.6;
+  if (G.vista === 'jogar') { // esquadrão em pé no mapa; cada plaqueta segue os pés do agente
+    const E = G.esquadrao || [], passo = alto ? 0.47 : Math.min(1, 0.52 * innerWidth / innerHeight); C.fov = 28; C.position.set(Math.sin(t * 0.2) * 0.07, 1.12, -19 - (alto ? 11.6 : 8.9)); C.lookAt(0, alto ? 0.5 : baixo ? 0.66 : 0.86, -19); C.updateProjectionMatrix(); C.updateMatrixWorld(); camMenu.pronto = false;
+    agentes.forEach((m, k) => { const s = E.indexOf(ids[k]); m.visible = s >= 0; if (s < 0) return; m.position.set((2 - s) * passo, 0.02, -19 + RECUO[s]); m.rotation.y = Math.PI - m.position.x * 0.1; m.userData.animar(t + k * 1.7, s === 2, dt); });
+    placas ??= $('cartazes').children; const yb = (-posA.set(0, 0, -19).project(C).y * 0.5 + 0.5) * innerHeight + (alto ? 12 : 18); for (let s = 0; s < 5; s++) { posA.set((2 - s) * passo, 0, -19 + RECUO[s]).project(C); const l = Math.min(150, passo * innerHeight / (alto ? 6.2 : 5.3)); placas[s].style.cssText = `--larg:${l | 0}px;transform:translate(${((posA.x * 0.5 + 0.5) * innerWidth - l / 2) | 0}px,${(yb + (s === 2 ? -6 : 0)) | 0}px)`; } return;
+  }
+  agentes.forEach((m, k) => { m.visible = true; posA.set((i - k) * 1.9, 0.02, -18.6 + Math.abs(k - i) * 0.5); if (camMenu.pronto) m.position.lerp(posA, 1 - Math.exp(-7 * dt)); else m.position.copy(posA); m.rotation.y = Math.PI; m.userData.animar(t, k === i, dt); });
+  const fx0 = 0, desl = alto ? 0 : 0.95; camMenu.x = camMenu.pronto ? suave(camMenu.x, fx0, 5, dt) : fx0; camMenu.pronto = true;
+  C.position.set(camMenu.x + desl + Math.sin(t * 0.25) * 0.08, 1.42, -18.8 - (alto ? 3.6 : 4.6)); C.lookAt(camMenu.x + desl * 0.9, alto ? 0.55 : 1.0, -18.6); C.fov = alto ? 54 : 30; C.updateProjectionMatrix();
+}
+function silhuetas() { // recorte branco de cada arma, para o placar de abates e a munição
+  const c = new THREE.Scene(), W = 420, H = 150, br = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }); c.background = new THREE.Color(0); c.overrideMaterial = br; G.silhueta = {}; renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+  for (const id of ORDEM_ARMAS) { const g = criarArma(id, 0xffffff, SKINS.padrao), b = new THREE.Box3().setFromObject(g), s = b.getSize(V()), m = b.getCenter(V()), k = Math.max(s.z / W, s.y / H) * 1.03, cam = new THREE.OrthographicCamera(-s.z * 0.515, s.z * 0.515, s.y * 0.515, -s.y * 0.515, 0.01, 10), w = Math.round(s.z / k), h = Math.round(s.y / k); renderer.setSize(w, h, false); cam.position.set(m.x + 3, m.y, m.z); cam.lookAt(m); c.add(g); renderer.setRenderTarget(null); renderer.render(c, cam); c.remove(g);
+    const t = document.createElement('canvas'); t.width = w; t.height = h; const x = t.getContext('2d'); x.drawImage(renderer.domElement, 0, 0); const d = x.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = d.data[i]; d.data[i] = d.data[i + 1] = 233; d.data[i + 2] = 227; } x.putImageData(d, 0, 0); G.silhueta[id] = t.toDataURL(); }
 }
 
 // ------------------------------------------------------------------ rodadas

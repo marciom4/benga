@@ -1,7 +1,7 @@
 // Painel de administrador (ADM): trapaças e controles da partida. Só vale para este navegador; partidas com ele não contam XP.
 import { G, V, sorteio } from './estado.js';
 import { AGENTES, ORDEM_ARMAS } from './dados.js';
-import { perfil, salvarPerfil, nivel } from './perfil.js';
+import { perfil, salvarPerfil, nivel, nomear, nomeOriginal } from './perfil.js';
 import { ferir } from './inimigos.js';
 import { criarBot } from './bots.js';
 import * as partida from './partida.js';
@@ -35,11 +35,15 @@ export function iniciarAdmin(c) {
   $('admLivre').onclick = () => { perfil.livre = !perfil.livre; salvarPerfil(); som('compra'); $('admAviso').textContent = perfil.livre ? 'Todas as skins e trajes estão liberados.' : 'As skins voltaram a depender do nível.'; estado(); ctx.mudou(); };
   $('admNivel').onclick = () => { perfil.xp += 5000; salvarPerfil(); som('compra'); $('admAviso').textContent = `Você está no nível ${nivel()}.`; ctx.mudou(); };
   $('admZera').onclick = () => { for (const [k] of LIGA) { A[k] = false; $('adm-' + k).checked = false; } for (const [k] of FAIXA) { A[k] = 1; for (const r of document.getElementsByName('adm-' + k)) r.checked = +r.value === 1; } pousar(); som('clique'); $('admAviso').textContent = 'Tudo desligado.'; };
+  const campos = () => { for (const k in AGENTES) $('admN-' + k).value = AGENTES[k].nome; $('admNomesZera').disabled = !Object.keys(perfil.nomes).length; };
+  $('admNomes').innerHTML = Object.keys(AGENTES).map((k) => `<label><span>${nomeOriginal(k)}</span><input id="admN-${k}" maxlength="14" autocomplete="off" spellcheck="false"></label>`).join(''); campos();
+  for (const k in AGENTES) { const i = $('admN-' + k); i.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') i.blur(); }; i.onchange = () => { const n = nomear(k, i.value); salvarPerfil(); campos(); som('compra'); $('admAviso').textContent = n === nomeOriginal(k) ? `${n} está com o nome original.` : `${nomeOriginal(k)} agora se chama ${n}.`; ctx.mudou(); }; }
+  $('admNomesZera').onclick = () => { for (const k in AGENTES) nomear(k, ''); salvarPerfil(); campos(); som('clique'); $('admAviso').textContent = 'Os agentes voltaram aos nomes originais.'; ctx.mudou(); };
   $('admFechar').onclick = () => d.close(); d.addEventListener('close', () => { if (!abriuPausado) ctx.retomar(); });
   for (const b of document.querySelectorAll('.abreAdm')) b.onclick = abrirAdmin;
 }
 function pousar() { const J = G.jogador; if (!lutando() || !J) return; J.vel.set(0, 0, 0); if (!ctx.livre(J.pos.x, J.pos.y, J.pos.z, J.r, J.h) || Math.abs(J.pos.x) > 59 || Math.abs(J.pos.z) > 59) J.pos.copy(G.atacante === 0 || G.modo !== 'disputa' ? V(0, 0, -50.5) : V(0.2, G.mapa.topo, 51.5)); }
-function estado() { for (const [k, , pode] of ACAO) $('admA-' + k).disabled = !pode(); $('admLivre').textContent = textoLivre(); $('admFora').hidden = lutando(); }
+function estado() { for (const [k, , pode] of ACAO) $('admA-' + k).disabled = !pode(); $('admLivre').textContent = textoLivre(); $('admFora').hidden = lutando(); $('admAcoes').hidden = !lutando(); }
 export function abrirAdmin() { ligarSom(); const d = $('adm'); if (d.open) return; $('opcoes').close(); abriuPausado = G.fase === 'menu' || G.pausado; if (!abriuPausado) ctx.pausar(); $('admAviso').textContent = ''; estado(); d.showModal(); }
 export function passoAdmin(dt) { // efeitos contínuos dos botões ligados
   const J = G.jogador; if (A.poder) { J.cd.q = J.cd.e = 0; J.ult = 100; } if (A.dinheiro) G.creditos = 9000; if (A.ver) for (const e of G.inimigos) e.revela = Math.max(e.revela || 0, 0.2); if (A.gelo) for (const e of G.inimigos) if (!e.bot) e.paralisa = Math.max(e.paralisa || 0, 0.15);

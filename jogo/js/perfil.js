@@ -1,9 +1,13 @@
 // Perfil salvo neste navegador: nível, patente, histórico, missões e skins.
 import { G } from './estado.js';
-import { PATENTES } from './dados.js';
+import { PATENTES, AGENTES } from './dados.js';
 export const guarda = { ler(k) { try { return JSON.parse(localStorage.getItem('marealta-' + k)); } catch { return null; } }, gravar(k, v) { try { localStorage.setItem('marealta-' + k, JSON.stringify(v)); } catch { /* sem armazenamento */ } } };
-export const perfil = Object.assign({ nome: 'Você', xp: 0, pr: 0, v: 0, d: 0, ab: 0, mo: 0, cab: 0, hist: [], skins: {}, trajes: {}, livre: false, missoes: null }, guarda.ler('perfil') || {});
+export const perfil = Object.assign({ nome: 'Você', xp: 0, pr: 0, v: 0, d: 0, ab: 0, mo: 0, cab: 0, hist: [], skins: {}, trajes: {}, nomes: {}, livre: false, missoes: null }, guarda.ler('perfil') || {});
 G.skins = perfil.skins; G.trajes = perfil.trajes;
+// nomes dos agentes trocados no painel ADM; vazio volta ao original
+const NOMES = Object.fromEntries(Object.entries(AGENTES).map(([k, a]) => [k, a.nome])); export const nomeOriginal = (k) => NOMES[k];
+export function nomear(k, t) { const n = String(t ?? '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); if (!n || n === NOMES[k]) { delete perfil.nomes[k]; AGENTES[k].nome = NOMES[k]; } else { perfil.nomes[k] = n; AGENTES[k].nome = n; } return AGENTES[k].nome; }
+for (const k in NOMES) if (perfil.nomes[k]) nomear(k, perfil.nomes[k]);
 export const salvarPerfil = () => guarda.gravar('perfil', perfil);
 export const nivel = () => 1 + Math.floor(perfil.xp / 1000);
 export const liberado = (s) => perfil.livre || nivel() >= s.nivel;

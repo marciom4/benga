@@ -59,7 +59,7 @@ export function montarVila(grupo) {
           }
           const acesa = sr() < 0.05;
           cx('reboco', s, yb + 1.85, 1.24, 1.72, 0.18, 0, 0xcdc6b8);
-          cx(acesa ? 'luz' : 'vidro', s, yb + 1.85, 0.94, 1.42, 0.22, 0, acesa ? 0xffc98a : 0x3a5870);
+          cx(acesa ? 'luz' : 'vidro', s, yb + 1.85, 0.94, 1.42, 0.22, 0, acesa ? 0x74512c : 0x3a5870); if (acesa) for (const q of [-1, 1]) for (let f = 0; f < 3; f++) cx('liso', s + q * (0.41 - f * 0.09), yb + 1.85, 0.085, 1.42, 0.226 + (f % 2) * 0.01, 0, [0x7a6d58, 0x877a64, 0x6d614e][f]);
           cx('reboco', s, yb + 1.85, 0.06, 1.42, 0.26, 0, 0xcdc6b8); cx('reboco', s, yb + 2.05, 0.94, 0.06, 0.26, 0, 0xcdc6b8);
           for (const q2 of [-1, 1]) cx('madeira', s + q2 * 0.87, yb + 1.85, 0.5, 1.56, 0.1, 0.05, venez);
           cx('cantaria', s, yb + 0.95, 1.5, 0.12, 0.42, 0.08, 0xe9dcc6);
