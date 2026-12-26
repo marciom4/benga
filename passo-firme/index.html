@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Passo Firme</title>
+<meta name="claude:search" content="Aplicativo de treino em português para quem está acima do peso, começando ou só quer treinar. Monta um plano semanal, guia cada exercício com boneco animado e cronômetro, e registra peso, água, passos e conquistas. Visual coral e ameixa. Também: app de exercícios, treino em casa, fitness, caminhada.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff7a5a">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav id="nav" aria-label="Principal"></nav>
+<main id="tela"></main>
+<div id="player"></div>
+<dialog id="dlg"></dialog>
+<div id="aviso" role="status"></div>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const Nivel = { 1: 'Leve', 2: 'Moderado', 3: 'Intenso' };
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${{
+  hoje: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', treinos: 'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12', exercicios: 'M12 6a2 2 0 100-4 2 2 0 000 4zM4 9l8 1 8-1M12 10v5M12 15l-4 7M12 15l4 7', progresso: 'M4 20V11M10 20V4M16 20v-6M21 20H3', perfil: 'M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 4-7 8-7s7 2 8 7',
+  x: 'M6 6l12 12M18 6L6 18', ok: 'M5 13l5 5L20 7', prox: 'M9 5l7 7-7 7', ant: 'M15 5l-7 7 7 7', mais: 'M12 5v14M5 12h14', menos: 'M5 12h14', pausa: 'M8 5v14M16 5v14', lapis: 'M4 20l1-5L16 4l4 4L9 19z', lixo: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', sobe: 'M12 19V5M6 11l6-6 6 6', cad: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3' }[n]}"/></svg>`;
+</script>
+<script src="figura.js"></script>
+<script src="exercicios.js"></script>
+<script src="plano.js"></script>
+<script src="dados.js"></script>
+<script src="player.js"></script>
+<script src="app.js"></script>
+<script>
+if (window === top && !window.claude) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.webmanifest">');
+</script>
+</body>
+</html>
