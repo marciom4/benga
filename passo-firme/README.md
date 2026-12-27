@@ -22,3 +22,5 @@ Depois acesse http://localhost:8000. Hospedado em qualquer site com HTTPS (GitHu
 - `teste.js`: `node teste.js` confere as regras em todas as combinações de perfil
 
 As calorias são estimativas por MET. O app não substitui avaliação médica.
+
+Para gerar uma cópia em arquivo único (`passo-firme.html`), que abre sem servidor: `python3 empacota.py`.
