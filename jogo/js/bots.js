@@ -7,7 +7,7 @@ import { cortina } from './poderes.js';
 import * as fx from './efeitos.js';
 import { som } from './audio.js';
 
-export const TIMES = [{ nome: 'Aliados', cor: 0x4c9ff2 }, { nome: 'Rivais', cor: 0xff4a3a }];
+export const TIMES = [{ nome: 'Aliados', cor: 0x35c2b4 }, { nome: 'Rivais', cor: 0xff4a3a }];
 const campos = new Map(); let nav;
 export const definirNav = (n) => { nav = n; campos.clear(); };
 export function campo(x, z) { // campo de distâncias até um ponto, calculado uma vez

@@ -32,7 +32,7 @@ export function iluminar(mat) {
     s.vertexShader = 'varying vec3 vLum;uniform vec3 lOff;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vLum=(modelMatrix*vec4(transformed,1.)).xyz+lOff;');
     s.fragmentShader = 'varying vec3 vLum;uniform highp sampler3D lv,ld;uniform float lOn;uniform vec3 lOrg,lTam;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       if(lOn>.5){ vec3 nW=inverseTransformDirection(normal,viewMatrix), q=(vLum+inverseTransformDirection(nonPerturbedNormal,viewMatrix)*.42-lOrg)/lTam;
-        if(all(greaterThan(q,vec3(0.)))&&all(lessThan(q,vec3(1.)))){ vec3 e=texture(lv,q).rgb; e*=e*${FORCA.toFixed(1)}; vec3 dl=texture(ld,q).xyz*2.-1.; float L=length(dl); dl/=max(L,.001);
+        if(all(greaterThan(q,vec3(0.)))&&all(lessThan(q,vec3(1.)))){ vec3 e=texture(lv,q).rgb; e*=e*lOn*${FORCA.toFixed(1)}; vec3 dl=texture(ld,q).xyz*2.-1.; float L=length(dl); dl/=max(L,.001);
           float nl=mix(.5,max(dot(nW,dl),0.)*.92+.08,clamp(L*1.15,0.,1.)); reflectedLight.directDiffuse+=e*nl*material.diffuseColor;
           vec3 vW=inverseTransformDirection(normalize(vViewPosition),viewMatrix),hv=normalize(dl+vW); float g=mix(90.,6.,material.roughness); reflectedLight.directSpecular+=e*pow(max(dot(nW,hv),0.),g)*L*max(dot(nW,dl),0.)*material.specularColor*(1.+g*.12); } }`);
   }; mat.customProgramCacheKey = () => (chave ? chave() : '') + 'lum'; return mat;

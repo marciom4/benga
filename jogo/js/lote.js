@@ -9,7 +9,7 @@ const FACES = [ // normal, eixo u, eixo v
 ];
 
 export class Lote {
-  constructor(mat, esc = 1) { this.mat = mat; this.esc = esc; this.sat = 1; this.ganho = 1; this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
+  constructor(mat, esc = 1) { this.mat = mat; this.esc = esc; this.sat = 1; this.ganho = 1; this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.b = []; }
   tinta(c) { _c.set(c); if (this.sat < 1) { const l = _c.r * 0.25 + _c.g * 0.65 + _c.b * 0.1; _c.r = (l + (_c.r - l) * this.sat) * this.ganho; _c.g = (l + (_c.g - l) * this.sat) * this.ganho; _c.b = (l + (_c.b - l) * this.sat) * this.ganho; } }
   vert(x, y, z, nx, ny, nz, u, v, c) { this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(u, v); this.c.push(c.r, c.g, c.b); }
   caixa(cx, cy, cz, sx, sy, sz, cor = 0xffffff) { // UV em escala do mundo
@@ -19,7 +19,7 @@ export class Lote {
       const o = this.p.length / 3;
       for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
         const x = cx + ((n[0] + a[0] * s + b[0] * t) * sx) / 2, y = cy + ((n[1] + a[1] * s + b[1] * t) * sy) / 2, z = cz + ((n[2] + a[2] * s + b[2] * t) * sz) / 2;
-        this.vert(x, y, z, n[0], n[1], n[2], (n[1] ? x : n[0] ? z : x) * e, (n[1] ? z : y) * e, _c);
+        this.vert(x, y, z, n[0], n[1], n[2], (n[1] ? x : n[0] ? z : x) * e, (n[1] ? z : y) * e, _c); const hu = (n[0] ? sz : sx) / 2, hv = (n[1] ? sz : sy) / 2; this.b[(this.p.length / 3 - 1) * 4] = s * hu; this.b.push(t * hv, hu, hv);
       }
       this.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
     }
@@ -50,6 +50,7 @@ export class Lote {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    if (this.b.length) { const b = new Float32Array(this.p.length / 3 * 4); for (let k = 0; k < this.b.length; k++) b[k] = this.b[k] || 0; g.setAttribute('borda', new THREE.BufferAttribute(b, 4)); }
     g.setIndex(this.i);
     return g;
   }

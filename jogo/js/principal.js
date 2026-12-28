@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Oclusao, passoPulso } from './oclusao.js';
 import { G, V, clamp, lerp, suave, rnd, efeito } from './estado.js';
@@ -30,9 +31,9 @@ import { tempoEst } from './estampas.js';
 
 const $ = (i) => document.getElementById(i);
 Object.assign(G.opcoes, guarda.ler('opcoes') || {});
-const QUAL = { baixa: { pr: 0.8, ms: 0, sombra: 1024, bloom: false, ao: false }, media: { pr: 1, ms: 2, sombra: 2048, bloom: true, ao: true }, alta: { pr: 1.6, ms: 4, sombra: 4096, bloom: true, ao: true } };
-let q = QUAL[G.opcoes.qualidade] || (G.toque ? { ...QUAL.media, ms: 0, ao: false } : { ...QUAL.alta, pr: 1.5 });
-const quadro = () => new Promise((r) => setTimeout(r, 30));
+const QUAL = { baixa: { pr: 1, ms: 0, sombra: 1024, bloom: false, ao: false }, media: { pr: 1.25, ms: 4, sombra: 2048, bloom: true, ao: true }, alta: { pr: 2, ms: 4, sombra: 4096, bloom: true, ao: true } };
+let q = QUAL[G.opcoes.qualidade] || (G.toque ? { ...QUAL.media, pr: 1.75, ao: false } : { ...QUAL.alta, pr: 1.75 });
+let quadroN = 0; const quadro = () => new Promise((r) => setTimeout(r, 30));
 
 const fotosMapa = {}; let renderer, comp, oclusao, bloom, grade, mundo, agentes = [], nivel = 1, fila = [], tFila = 0, camMenu = { x: 0, pronto: false };
 
@@ -41,7 +42,7 @@ function erroFatal(m) { $('carrega').innerHTML = '<p></p>'; $('carrega').firstCh
 async function iniciar() {
   $('carregaT').textContent = 'Preparando o mapa…'; await quadro();
   try { renderer = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: false, powerPreference: 'high-performance' }); } catch { erroFatal('Este navegador não conseguiu abrir o WebGL 2, que o jogo usa para desenhar em 3D. Tente outro navegador ou ative a aceleração de hardware.'); return; }
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
   definirAniso(renderer.capabilities.getMaxAnisotropy());
   await carregar((k) => { $('carregaT').textContent = `Carregando texturas e agentes… ${Math.round(k * 100)}%`; $('carregaB').style.width = k * 100 + '%'; });
   await Promise.race([Promise.all(['800 60px "Saira Condensed"', '700 60px "Barlow Condensed"'].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]); // os grafites e placas usam essas fontes
@@ -53,8 +54,8 @@ async function iniciar() {
   retratos(); silhuetas(); loja();
   const alvoR = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q.ms, depthTexture: new THREE.DepthTexture(4, 4) }); comp = new EffectComposer(renderer, alvoR);
   comp.addPass(new RenderPass(G.cena, G.camera)); oclusao = new Oclusao(G.camera); oclusao.ao = q.ao; comp.addPass(oclusao); const pv = new RenderPass(vm.cena, vm.cam); pv.clear = false; pv.clearDepth = true; comp.addPass(pv); comp.passoArma = pv;
-  bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.5, 1.6); bloom.enabled = q.bloom; comp.addPass(bloom); comp.addPass(new OutputPass());
-  grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, noite: { value: 0 }, vida: { value: 1 }, vel: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D tDiffuse;uniform float vida,vel,noite,t;varying vec2 u;void main(){vec2 d=u-.5;float r=dot(d,d);vec3 c=texture2D(tDiffuse,u).rgb;if(vel>.01){c.r=texture2D(tDiffuse,u-d*r*vel*.05).r;c.b=texture2D(tDiffuse,u+d*r*vel*.05).b;}float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,mix(.1,.96,vida));c=mix(c,c*c*(3.-2.*c),.3);c*=mix(vec3(.93,1.,1.05),vec3(1.02,1.,.97),smoothstep(.1,.75,l));c+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;c=mix(c,vec3(l*.42,l*.32,l*.75)+c*.12,noite*.8);c*=1.-smoothstep(.16,.62,r)*(.2+noite*.6);gl_FragColor=vec4(c,1.);}` }); comp.addPass(grade);
+  bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.5, 1.6); bloom.enabled = q.bloom; comp.addPass(bloom); comp.addPass(new OutputPass()); comp.addPass(new SMAAPass());
+  grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, noite: { value: 0 }, vida: { value: 1 }, vel: { value: 0 }, t: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D tDiffuse;uniform float vida,vel,noite,t;varying vec2 u;void main(){vec2 d=u-.5;float r=dot(d,d);vec3 c=texture2D(tDiffuse,u).rgb;if(vel>.01){c.r=texture2D(tDiffuse,u-d*r*vel*.05).r;c.b=texture2D(tDiffuse,u+d*r*vel*.05).b;}float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,mix(.1,.96,vida));c=mix(c,c*c*(3.-2.*c),.12);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.004;c=mix(c,vec3(l*.42,l*.32,l*.75)+c*.12,noite*.8);c*=1.-smoothstep(.2,.7,r)*(.12+noite*.6);gl_FragColor=vec4(c,1.);}` }); comp.addPass(grade);
   addEventListener('resize', tamanho); tamanho();
   menus(); iniciarEntrada({ tecla, pausar, roda, poder: (k) => G.jogador.poder(k), placar });
   G.camera.position.set(0, 1.5, -23.5);
@@ -85,8 +86,13 @@ function tamanho() {
   const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, q.pr) * nivel; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); comp.setPixelRatio(pr); comp.setSize(w, h);
   for (const c of [G.camera, vm.cam]) { c.aspect = w / h; c.updateProjectionMatrix(); }
 }
-let sm = 0, nm = 0; // resolução adaptativa quando o FPS cai
-function medir(dt) { if (dt > 0.5 || G.semAdaptar) return; sm += dt; if (++nm < 70) return; const f = nm / sm; sm = nm = 0; const a = nivel; if (f < 42) nivel = Math.max(0.5, nivel - 0.12); else if (f > 57 && nivel < 1) nivel = Math.min(1, nivel + 0.04); if (a !== nivel) tamanho(); }
+// Quando o FPS cai, primeiro saem os efeitos caros; a resolução só baixa depois e nunca fica quadriculada.
+let sm = 0, nm = 0, degrau = 0, quedas = 0; const DEGRAUS = [[1, 1, 1], [0.88, 1, 1], [0.88, 0, 1], [0.78, 0, 1], [0.78, 0, 0], [0.7, 0, 0]];
+function medir(dt) {
+  if (dt > 0.5 || G.semAdaptar) return; sm += dt; if (++nm < 80) return; const f = nm / sm; sm = nm = 0; const a = degrau;
+  if (f < 45 && degrau < DEGRAUS.length - 1) { degrau++; quedas++; } else if (f > 58 && degrau > 0 && quedas < 4) degrau--; if (a !== degrau) aplicarDegrau();
+}
+function aplicarDegrau() { const [r, ao, bl] = DEGRAUS[degrau], base = Math.min(devicePixelRatio || 1, q.pr); nivel = Math.min(1, Math.max(r, 0.8 / base)); oclusao.ao = q.ao && !!ao; bloom.enabled = q.bloom && !!bl; tamanho(); }
 
 // ------------------------------------------------------------------ quadro
 const o = V(), d = V(), olho = V(), mira = V();
@@ -105,7 +111,7 @@ function passo(dt) {
     if (f && Math.random() < dt * 60) { const a = rnd(6.28); for (const [y, r, v] of [[f.y, 0, 1.6], [2.1, 1.35, 0.5]]) fx.nevoa(f.x + Math.cos(a) * r, y, f.z + Math.sin(a) * r, Math.cos(a) * 0.9, v, Math.sin(a) * 0.9, 0.9, 0.09, 0.3, 0xeaf6f4, 0.5); }
   }
   grade.uniforms.t.value = (G.tempo * 60) % 997 | 0; grade.uniforms.vida.value = suave(grade.uniforms.vida.value, jogo && J.vida <= 0 ? 0 : jogo && J.vida < 30 ? 0.55 : 1, 4, dt); grade.uniforms.noite.value = suave(grade.uniforms.noite.value, jogo && G.noite > 0.4 ? 1 : 0, 4, dt); grade.uniforms.vel.value = jogo ? clamp((G.fovExtra || 0) / 10 + (G.dor || 0), 0, 2) : 0;
-  comp.passoArma.enabled = jogo; renderer.info.reset(); comp.render(dt);
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (quadroN++ & 1) === 0 || G.semAdaptar; comp.passoArma.enabled = jogo; renderer.info.reset(); comp.render(dt);
 }
 const FOCO = V(0, 0, -8), posA = V(), RECUO = [1.15, 0.5, 0, 0.5, 1.15]; let placas;
 function cameraMenu(dt) {
@@ -208,7 +214,7 @@ function menus() {
   $('fimGo').onclick = () => { const s = guarda.ler('partida') || null; if (s) comecar(s); else { const J = G.jogador; $('fim').hidden = true; G.pausado = false; limpar(); J.vida = J.max; preparar(true); } };
   const op = $('opcoes'); for (const b of document.querySelectorAll('.abreOp')) b.onclick = () => { ligarSom(); op.showModal(); }; $('opFechar').onclick = () => op.close();
   const O = G.opcoes, sv = () => guarda.gravar('opcoes', O); $('opSens').value = O.sens; $('opVol').value = O.volume; $('opQual').value = O.qualidade; $('opAuto').checked = O.autoTiro; $('opSens').oninput = (e) => { O.sens = +e.target.value; sv(); }; $('opVol').oninput = (e) => { volume(+e.target.value); sv(); }; $('opAuto').onchange = (e) => { O.autoTiro = e.target.checked; sv(); };
-  $('opQual').onchange = (e) => { O.qualidade = e.target.value; sv(); q = QUAL[O.qualidade] || q; bloom.enabled = q.bloom; oclusao.ao = q.ao; nivel = 1; mundo.sol.shadow.mapSize.setScalar(q.sombra); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; tamanho(); };
+  $('opQual').onchange = (e) => { O.qualidade = e.target.value; sv(); q = QUAL[O.qualidade] || q; degrau = quedas = 0; aplicarDegrau(); mundo.sol.shadow.mapSize.setScalar(q.sombra); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; tamanho(); };
 }
 window.jogo = { abrirAdmin, vestirAgente, nav: () => navAtual(), ferir, partida, disputa, treino, comecar, ver, G, E, nascer, combater, comprar, fecharLoja, passo, comp: () => comp, renderer: () => renderer };
 iniciar().catch((e) => { console.error(e); erroFatal('O jogo não conseguiu carregar. Recarregue a página para tentar de novo.'); });

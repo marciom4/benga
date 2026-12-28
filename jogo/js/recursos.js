@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const base = new URL('../', import.meta.url), TL = new THREE.TextureLoader();
-let aniso = 8; export const definirAniso = (a) => (aniso = Math.min(a, 8));
+let aniso = 8; export const definirAniso = (a) => (aniso = Math.min(a, 16));
 const uma = async (arq, srgb, inverte = true) => { const t = await TL.loadAsync(new URL(arq, base).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.flipY = inverte; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 export const TEX = {}, OPER = {};
 const NOMES = ['reboco', 'tijolo', 'pedra', 'calcada', 'telha', 'madeira', 'cantaria', 'concreto', 'chapa', 'arma', 'tecido'];

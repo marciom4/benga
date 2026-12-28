@@ -10,7 +10,7 @@ import { uLum } from './luminarias.js';
 import { luzFumaca } from './particulas.js';
 
 // [x, z] e para onde olhar, em volta do ponto A; em B é espelhado
-const ANOITECER = { tarde: 2, nevoa: 0x4d465c, densidade: 0.0058, sol: 0xf0b088, forca: 0.55, ceu: 0xa9a3b2, chao: 0x6e6560, hemi: 2.7, reflexo: 1.0, rebate: 0x5a504a };
+const ANOITECER = { tarde: 2, nevoa: 0xe3b496, densidade: 0.0042, sol: 0xffbd80, forca: 4.7, ceu: 0xa9b2dc, chao: 0xa98a78, hemi: 1.75, reflexo: 0.6, rebate: 0xb08474 };
 const PONTOS = { A: { x: 46, z: 24 }, B: { x: -46, z: 24 } };
 export const MAPAS = {
   distrito: {
@@ -41,7 +41,7 @@ export function usarMapa(id, mundo) { // monta na primeira vez e depois só alte
   if (!MAPAS[id]) id = 'distrito'; const m = MAPAS[id];
   if (!prontos[id]) { const grupo = new THREE.Group(); G.colisores = []; const r = m.montar(grupo); G.cena.add(grupo); G.mapa = m; prontos[id] = { grupo, ...r, colisores: G.colisores, navs: null }; }
   const p = prontos[id]; for (const k in prontos) prontos[k].grupo.visible = k === id;
-  G.mapa = m; G.mapaId = id; G.colisores = p.colisores; mundo.fonte = p.fonte; mundo.ambiente(m.luz); luzFumaca.corSol.value.set(m.luz.sol).multiplyScalar(0.12 + m.luz.forca * 0.28); luzFumaca.corCeu.value.set(m.luz.ceu).multiplyScalar(0.12 + m.luz.hemi * 0.22); uLum.lOn.value = p.luz ? 1 : 0; if (p.luz) { uLum.lv.value = p.luz.lv; uLum.ld.value = p.luz.ld; } p.navs = iniciarNav(p.navs); definirNav(p.navs[0]);
+  G.mapa = m; G.mapaId = id; G.colisores = p.colisores; mundo.fonte = p.fonte; mundo.ambiente(m.luz); luzFumaca.corSol.value.set(m.luz.sol).multiplyScalar(0.12 + m.luz.forca * 0.28); luzFumaca.corCeu.value.set(m.luz.ceu).multiplyScalar(0.12 + m.luz.hemi * 0.22); uLum.lOn.value = p.luz ? 0.7 : 0; if (p.luz) { uLum.lv.value = p.luz.lv; uLum.ld.value = p.luz.ld; } p.navs = iniciarNav(p.navs); definirNav(p.navs[0]);
 }
 export const animarMapa = (t, dt) => prontos[G.mapaId]?.animar?.(t, dt);
 export const navAtual = () => prontos[G.mapaId].navs[0];

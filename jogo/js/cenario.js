@@ -23,8 +23,8 @@ const GLSL_CEU = /* glsl */`
     c=mix(c,vec3(.12,.36,.70),smoothstep(.35,1.,y));
     vec3 q=mix(vec3(1.,.74,.50),vec3(.93,.68,.62),smoothstep(0.,.13,y)); q=mix(q,vec3(.50,.55,.74),smoothstep(.07,.42,y)); q=mix(q,vec3(.17,.29,.56),smoothstep(.35,1.,y));
     c=mix(c,q,min(uTarde,1.)); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.62)*.88; c+=vec3(1.,.74,.46)*pow(s,5.)*.24+vec3(1.,.84,.6)*pow(s,40.)*.7;
-    float cr=clamp(uTarde-1.,0.,1.); vec3 e=mix(vec3(.62,.36,.36),vec3(.36,.25,.37),smoothstep(0.,.13,y)); e=mix(e,vec3(.17,.18,.33),smoothstep(.1,.36,y)); e=mix(e,vec3(.075,.1,.215),smoothstep(.32,.95,y));
-    e+=vec3(.36,.15,.08)*exp(-y*13.)*(.5+.5*d.z); c=mix(c,e,cr); // crepúsculo: rosa no horizonte, azul-violeta no alto
+    float cr=clamp(uTarde-1.,0.,1.); vec3 e=mix(vec3(1.,.62,.34),vec3(.92,.55,.42),smoothstep(0.,.12,y)); e=mix(e,vec3(.42,.52,.66),smoothstep(.08,.34,y)); e=mix(e,vec3(.10,.30,.52),smoothstep(.28,.85,y));
+    e+=vec3(1.,.50,.18)*pow(s,6.)*.55; c=mix(c,e,cr);
     return c;
   }`;
 
@@ -42,7 +42,7 @@ function ceu() {
           float n=fb(p*vec2(1.,1.7)), m=smoothstep(.52,.66,n), l=fb(p*vec2(1.,1.7)+uSol.xz*.16);
           vec3 luz=mix(vec3(.78,.84,.92),vec3(1.4,1.32,1.2),clamp((n-l)*4.+.45,0.,1.));
           luz=mix(luz,vec3(.70,.76,.86),smoothstep(.62,.92,n)*.6);
-          float cr=clamp(uTarde-1.,0.,1.); vec3 nv=mix(vec3(.085,.088,.15),vec3(.38,.24,.29),clamp((n-l)*3.+.2,0.,1.)*smoothstep(.75,.05,d.y)); luz=mix(luz+vec3(1.,.7,.45)*pow(s,8.)*.45,nv,cr);
+          float cr=clamp(uTarde-1.,0.,1.); vec3 nv=mix(vec3(.50,.40,.46),vec3(1.05,.74,.56),clamp((n-l)*4.+.4,0.,1.)); nv=mix(nv,vec3(1.1,.72,.5),pow(s,4.)*.6); luz=mix(luz+vec3(1.,.7,.45)*pow(s,8.)*.45,nv,cr);
           c=mix(c,luz,mix(m,smoothstep(.44,.7,n)*.8,cr)*smoothstep(.015,.14,d.y)*.88);
         }
         c+=uDisco*(1.-clamp(uTarde-1.,0.,1.))*vec3(1.,.82,.55)*smoothstep(.9992,.99965,dot(d,uSol))*18.;
@@ -92,37 +92,44 @@ function balanco(mat, forca, cond) { // vento no vertex shader
   return mat;
 }
 
-// desgaste: escorrido de chuva, umidade na base, tinta descascada, poeira e manchas no piso
-function sujeira(mat, piso, tinta, cor = 0.9) { // piso: expressão GLSL com a altura do chão em cada ponto
+// material pintado: cor chapada com pinceladas, tijolo à mostra onde o reboco caiu, lajotas no chão e quina clara.
+// Os desenhos são feitos por fórmula, então continuam nítidos de perto. tipo: 0 reboco, 1 tijolo, 2 só textura
+const RUIDO = `float hs(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}float hz(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  // fiada de blocos: x dentro (0..1), y luz da quina, z sorteio do bloco
+  vec3 fiada(vec2 p,vec2 t,float g,float rr){float l=floor(p.y/t.y);p.x+=t.x*(.5*mod(l,2.)+hz(vec2(l,3.))*.24);vec2 c=floor(p/t),f=(fract(p/t)-.5)*t,b=t*.5-g-rr-(hz(c)-.3)*g*.7;vec2 q=abs(f)-b;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-rr,w=length(fwidth(p))*.7+1e-4;return vec3(1.-smoothstep(-w,w,d),smoothstep(-.035-w,-.004,d)*sign(f.y+f.x*.3)*(1.-smoothstep(.012,.05,w)),hz(c+7.));}\n`;
+function pintura(mat, piso, tipo, det = 1, tom = 0) {
   mat.onBeforeCompile = (s) => {
-    s.vertexShader = 'varying vec3 vMu,vNu;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMu=(modelMatrix*vec4(position,1.)).xyz;vNu=normal;');
-    s.fragmentShader = `varying vec3 vMu,vNu;float gRug;float hs(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      float pa=1.-smoothstep(.5,.8,abs(vNu.y)), alt=vMu.y-(${piso}), g1=ns(vMu*.31), g2=ns(vMu*vec3(1.7,.5,1.7)), g3=ns(vMu*7.3), g4=ns(vMu*23.); gRug=0.;
-      float mancha=g1*.5+g2*.32+g3*.18; diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.28,.6,.12))),diffuseColor.rgb,${cor.toFixed(2)});
-      ${tinta ? `float desc=smoothstep(.6,.615,mancha*.82+g3*.12+(1.-smoothstep(0.,2.2,alt))*.1+g4*.03)*pa, borda=smoothstep(.575,.6,mancha*.82+g3*.12+(1.-smoothstep(0.,2.2,alt))*.1+g4*.03)*pa*(1.-desc);
-      vec3 massa=vec3(.33,.305,.27)*(.62+.5*g3+.25*g4)*dot(texture2D(map,vMapUv).rgb,vec3(.4)); diffuseColor.rgb=mix(diffuseColor.rgb*(1.-borda*.4),massa,desc);` : ''}
-      float esc=smoothstep(.5,.86,ns(vec3(vMu.x*3.1,vMu.y*.22,vMu.z*3.1))*.62+ns(vec3(vMu.x*11.,vMu.y*.5,vMu.z*11.))*.38)*pa; diffuseColor.rgb*=1.-esc*.5;
-      float um=(1.-smoothstep(.05,.45+g2*1.5,alt))*pa*step(.02,alt); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.42,.41,.35)+vec3(.006,.008,.003),um*.85);
-      diffuseColor.rgb*=.74+.42*smoothstep(.22,.78,mancha); diffuseColor.rgb*=.9+.2*g4;
-      float ch=1.-pa; float oleo=smoothstep(.62,.8,ns(vMu*.83+7.)*.6+g3*.4)*ch; diffuseColor.rgb*=1.-oleo*.45; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.12,1.02,.88),ch*smoothstep(.4,.7,g1)*.4); gRug=oleo*.4+um*.15;`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor-gRug,.25,1.);');
-  }; mat.customProgramCacheKey = () => 'sujeira' + piso + !!tinta + cor; return mat;
+    s.vertexShader = 'attribute vec4 borda;varying vec4 vBo;varying vec3 vMu,vNu;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMu=(modelMatrix*vec4(position,1.)).xyz;vNu=normal;vBo=borda;');
+    s.fragmentShader = 'varying vec4 vBo;varying vec3 vMu,vNu;float gRug,gQ;vec3 gN;\n' + RUIDO + s.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', `
+      vec3 cor=vColor, an=abs(vNu); float pa=1.-smoothstep(.5,.8,an.y), alt=vMu.y-(${piso}); vec2 pw=an.y>.6?vMu.xz:an.x>an.z?vMu.zy:vMu.xy; bool gr=vBo.w>.45&&vBo.z>.45||vBo.w<.001; gRug=0.;gN=vec3(0.);
+      vec3 tx=texture2D(map,vMapUv).rgb,tm=texture2D(map,vMapUv,7.).rgb; float lm=max(dot(tm,vec3(.3,.59,.11)),.02); vec3 rel=mix(tx/tm,tx/lm,${tom.toFixed(2)}); cor*=mix(vec3(1.),rel,${det.toFixed(2)});
+      float n1=ns(vMu*.62),n2=ns(vMu*2.3+9.),n3=ns(vMu*7.1);
+      ${tipo < 2 ? `if(pa>.5&&gr){ float k=n1*.62+n2*.26+n3*.12+.13*(1.-smoothstep(0.,1.5,alt))${tipo === 1 ? '+.36' : ''},w=fwidth(k)+.002, ex=smoothstep(.655-w,.655+w,k);
+        if(k>.6){ vec3 b=fiada(pw,vec2(.46,.2),.012,.022); vec3 tj=${tipo === 1 ? 'cor' : 'mix(cor,vec3(.52,.235,.17),.55)'}*(.72+.42*b.z)*mix(vec3(1.08,.96,.9),vec3(.92,.97,1.08),hz(vec2(b.z*91.,2.))); tj=tj*(1.+b.y*.26)*(.93+.14*n3); tj=mix(tj*.42,tj,b.x); vec3 resto=cor*1.12; float q=smoothstep(.615-w,.65,k)*(1.-ex); cor=mix(cor,resto,q); cor=mix(cor,tj,ex); cor*=1.-.35*ex*(1.-smoothstep(.655,.672,k)); } }
+      if(pa<.5&&vNu.y>.5&&gr&&alt<.06){ vec3 b=fiada(pw,vec2(.94,.52),.014,.05); float v=abs(ns(vec3(pw*.55,3.))-.5)+abs(ns(vec3(pw*1.9,8.))-.5)*.22, terra=smoothstep(.60,.66,ns(vec3(pw*.23,5.))*.7+n2*.3); vec3 lj=cor*(.8+.34*b.z)*mix(vec3(1.05,.98,.93),vec3(.95,.96,1.07),hz(vec2(b.z*37.,5.))); lj*=(1.+b.y*.2)*(.94+.12*n3); lj=mix(lj*.45,lj,b.x); vec3 cim=cor*(.86+.24*n1)*(.95+.1*n3); float tr=smoothstep(.0035,.012+fwidth(v),v); cim*=mix(.48,1.,tr); cor=mix(lj,cim,smoothstep(.49,.5,ns(vec3(pw*.12,1.))*.75+n1*.25)); cor=mix(cor,vec3(.27,.17,.115)*(.85+.3*n3),terra*.8); gRug=.05; }` : ''}
+      cor*=mix(vec3(.93,.94,1.05),vec3(1.05,1.01,.95),smoothstep(.35,.65,n1)); cor*=1.-.07*smoothstep(.5,.53,n2); cor*=mix(1.,mix(.74,1.03,smoothstep(0.,2.4,alt)),pa);
+      gQ=0.; if(vBo.z>.035&&vBo.w>.035){ vec2 d=vBo.zw-abs(vBo.xy); float m=min(min(vBo.z,vBo.w)*.12,.035),e=min(d.x,d.y),w=fwidth(e); float q=1.-smoothstep(m*.55-w,m*.55+w,e); gQ=q; cor=mix(cor,cor*1.32+.02,q*(.45+.55*smoothstep(.35,.6,n3))); cor*=1.-.16*(1.-smoothstep(m,m*4.,e))*(1.-q);
+        vec3 a=an.x>.5?vec3(0.,0.,-sign(vNu.x)):an.y>.5?vec3(1.,0.,0.):vec3(sign(vNu.z),0.,0.),b=an.y>.5?vec3(0.,0.,-sign(vNu.y)):vec3(0.,1.,0.); vec2 o=smoothstep(m*1.2+w,0.,d)*sign(vBo.xy); gN=(a*o.x+b*o.y)*.75; }
+      diffuseColor.rgb=cor;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness*mix(.86,.72,gQ)-gRug,.3,1.);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(normal+(viewMatrix*vec4(gN,0.)).xyz);');
+  }; mat.customProgramCacheKey = () => 'pint' + piso + tipo + det + tom; return mat;
 }
 
 export function oficina(cena, piso) {
-  const P = (t, o = {}, nf = 1.5) => sujeira(new THREE.MeshStandardMaterial({ ...TEX[t], normalScale: new THREE.Vector2(nf, nf), vertexColors: true, roughness: 1, ...o }), piso, t === 'reboco', t === 'tijolo' ? 0.6 : 0.9);
+  const P = (t, o = {}, tipo = 2, det = 0.5, tom = 0, nf = 0.5) => pintura(new THREE.MeshStandardMaterial({ map: TEX[t].map, normalMap: TEX[t].normalMap, normalScale: new THREE.Vector2(nf, nf), vertexColors: true, roughness: 0.92, ...o }), piso, tipo, det, tom);
   const liso = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, ...o });
   const L = {
-    reboco: new Lote(P('reboco'), 4), pedra: new Lote(P('pedra'), 3.2), calcada: new Lote(P('calcada'), 4.2), tijolo: new Lote(P('tijolo'), 2.7),
-    telha: new Lote(P('telha'), 2), madeira: new Lote(P('madeira'), 1.4), cantaria: new Lote(P('cantaria'), 2.4), concreto: new Lote(P('concreto'), 3), chapa: new Lote(P('chapa', { metalness: 0.25 }), 1.6),
-    azulejo: new Lote(P('concreto'), 1.6), liso: new Lote(P('concreto', {}, 0.6), 2), metal: new Lote(liso({ metalness: 0.7, roughness: 0.5 })),
+    reboco: new Lote(P('reboco', {}, 0, 0.35, 0, 0.35), 4), pedra: new Lote(P('pedra', {}, 2, 0.8, 0.6, 0.7), 3.2), calcada: new Lote(P('calcada', {}, 2, 0.9, 1, 0.6), 4.2), tijolo: new Lote(P('tijolo', {}, 1, 0.12, 0, 0.2), 2.7),
+    telha: new Lote(P('telha', {}, 2, 0.75, 0.5, 0.8), 2), madeira: new Lote(P('madeira', {}, 2, 0.7, 0.4, 0.7), 1.4), cantaria: new Lote(P('cantaria', {}, 2, 0.6, 0.3, 0.6), 2.4), concreto: new Lote(P('concreto', {}, 0, 0.3, 0, 0.35), 3), chapa: new Lote(P('chapa', { metalness: 0.12, roughness: 0.7 }, 2, 0.35, 0, 0.7), 1.6),
+    azulejo: new Lote(P('concreto', {}, 2, 0.3), 1.6), liso: new Lote(P('concreto', {}, 2, 0.12, 0, 0.15), 2), metal: new Lote(liso({ metalness: 0.35, roughness: 0.55 })),
     vidro: new Lote(liso({ metalness: 0.9, roughness: 0.08, envMapIntensity: 1.5 })), planta: new Lote(liso({ roughness: 1 })), mato: new Lote(balanco(new THREE.MeshStandardMaterial({ map: texturaMato(), alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, roughness: 0.75 }), 0.04, 'uv.y')),
     luz: new Lote(new THREE.MeshBasicMaterial({ vertexColors: true })),
     folha: new Lote(balanco(new THREE.MeshStandardMaterial({ map: texturaFolha(), alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, roughness: 0.6 }), 0.16, 'uv.x*uv.x')),
     pano: new Lote(balanco(new THREE.MeshStandardMaterial({ map: TEX.tecido.map, normalMap: TEX.tecido.normalMap, side: THREE.DoubleSide, vertexColors: true, roughness: 0.95 }), 0.05, 'uv.y')),
   };
-  L.lataria = new Lote(sujeira(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.3, envMapIntensity: 1.3 }), piso, false, 0.95));
-  L.luz.mat.color.setScalar(2.4); for (const [k, l] of Object.entries(L)) if (k !== 'luz') { l.sat = { madeira: 0.42, tijolo: 0.5, reboco: 0.7, chapa: 0.95, liso: 0.8, telha: 0.5, folha: 0.6, mato: 0.55, planta: 0.55, pano: 0.5 }[k] ?? 0.52; l.ganho = { madeira: 0.62, tijolo: 0.66, chapa: 1.15, telha: 0.6, folha: 0.62, mato: 0.55, vidro: 0.7, concreto: 0.82, pano: 0.8 }[k] ?? 0.78; }
+  L.lataria = new Lote(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.25 }));
+  L.luz.mat.color.setScalar(1.9); for (const k of ['folha', 'mato']) L[k].mat.alphaToCoverage = true; for (const [k, l] of Object.entries(L)) if (k !== 'luz') { l.sat = 0.8; l.ganho = 0.86; }
 
   // ---- oclusão falsa: sombra suave ao redor da base das coisas ----
   const ao = { p: [], c: [], i: [] };
@@ -229,7 +236,7 @@ export function oficina(cena, piso) {
     colisor(x - 0.2, y, z - 0.2, x + 0.2, y + 5, z + 0.2); contato(x - 0.15, z - 0.15, x + 0.15, z + 0.15, y, 0.7);
   };
   // fios de luz
-  const fio = (a, b, folga = 0.6) => { const pt = (t) => { const p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * folga; return p; }; for (let k = 0; k < 14; k++) { const p = pt(k / 14), q2 = pt((k + 1) / 14), o = new THREE.Object3D(); o.position.copy(p).add(q2).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), q2.clone().sub(p).normalize()); o.updateMatrix(); L.metal.geo(new THREE.CylinderGeometry(0.014, 0.014, p.distanceTo(q2) * 1.02, 5), o.matrix, 0x17191a); } };
+  const fio = (a, b, folga = 0.6) => { const pt = (t) => { const p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * folga; return p; }; for (let k = 0; k < 14; k++) { const p = pt(k / 14), q2 = pt((k + 1) / 14), o = new THREE.Object3D(); o.position.copy(p).add(q2).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), q2.clone().sub(p).normalize()); o.updateMatrix(); L.metal.geo(new THREE.CylinderGeometry(0.02, 0.02, p.distanceTo(q2) * 1.02, 5), o.matrix, 0x17191a); } };
   // morros e casinhas ao longe
   const morro = (x, z, r, h, c) => {
     const g = new THREE.SphereGeometry(1, 90, 46, 0, 6.29, 0, Math.PI / 2), p = g.attributes.position;

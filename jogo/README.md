@@ -1,6 +1,6 @@
 # DRN 5v5
 
-Jogo de tiro em primeira pessoa no navegador, com lobby, agentes, armas e poderes. São três mapas: Distrito (galpões ao anoitecer, o padrão), Cidade Alta (favela no morro) e Vila Maré Alta; a troca é no cartão do mapa, no lobby. Three.js, sem etapa de build.
+Jogo de tiro em primeira pessoa no navegador, com lobby, agentes, armas e poderes. São três mapas: Distrito (bairro colorido no fim da tarde, o padrão), Cidade Alta (favela no morro) e Vila Maré Alta; a troca é no cartão do mapa, no lobby. Three.js, sem etapa de build.
 
 Para rodar, sirva a pasta por HTTP e abra <http://localhost:8000> (o Three.js e as fontes vêm da internet):
 
@@ -22,6 +22,6 @@ Não há partidas online. Nível, patente, skins e a escolha dos bots ficam salv
 
 ## Mapa Distrito e luz
 
-- `js/distrito.js`: mapa padrão, galpões de concreto ao anoitecer.
+- `js/distrito.js`: mapa padrão, bairro colorido no fim da tarde.
 - `js/luminarias.js`: soma as lâmpadas do mapa em uma grade 3D no carregamento.
 - `js/particulas.js` e `js/efeitos.js`: fogo, fumaça, faíscas e raios.

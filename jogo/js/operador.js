@@ -48,19 +48,19 @@ function uniforme(a, corTime, fp) {
       vec3 c0=cE*(.7+min(l0*14.,.75)); c0=mix(c0,cP*(.6+min(l0*16.,.8)),mVerde*.92); c0=mix(c0,cA*(.52+.95*smoothstep(.08,.62,l0))*.86,mBege); c0=mix(c0,mix(cD,vec3(.2),.55)*.3*(.3+t0.r*1.4),mVerm); c0=mix(c0,vec3(.09,.1,.11)+t0*1.2,mMe);
       // zonas do corpo em pose T, em cm: farda nos membros, colete no tronco, luva e bota de couro
       float ax=abs(vRw.x), bota=1.-smoothstep(27.,31.,vRw.z), luva=smoothstep(70.,73.,ax), capa=smoothstep(151.,154.,vRw.z)*step(ax,16.), colete=smoothstep(97.,99.,vRw.z)*(1.-smoothstep(18.,21.,ax))*(1.-capa); zPano=(1.-bota)*(1.-luva)*(1.-capa)*(1.-colete);
-      float sb=.34+.85*smoothstep(.04,.62,l0), mc=ef(vRw.xz*.075+vRw.y*.05), md=ef(vRw.xz*.13+40.), tr=.9+.2*en(vRw.xz*5.+vRw.y*3.);
-      vec3 farda=mix(cP,mix(cP,cA,.6)*.78,smoothstep(.47,.5,mc)); farda=mix(farda,cE*1.7,smoothstep(.55,.58,md)*.75); farda*=(.5+.7*smoothstep(.02,.5,l0+mVerde*.2))*tr;
-      c0=mix(c0*.9,farda,zPano*max(mPl,mVerde*.9)); c0=mix(c0,cA*sb*tr*.85,colete*mPl); c0=mix(c0,mix(cA,cE,.35)*sb*.9,capa*mPl); c0=mix(c0,vec3(.022,.018,.014)*(.5+1.1*l0+.5*en(vRw.xz*2.)),bota); c0=mix(c0,vec3(.022,.022,.023)*(.6+1.8*l0),luva);
-      float po=ef(vRw.xz*.05+9.)*(1.-smoothstep(10.,95.,vRw.z)); c0=mix(c0,vec3(.16,.125,.09),po*.3);
+      float sb=.62+.6*smoothstep(.04,.62,l0), tr=.95+.08*en(vRw.xz*3.);
+      vec3 farda=cP*(.66+.62*smoothstep(.02,.5,l0+mVerde*.2))*tr; farda=mix(farda,cA*sb*.95,smoothstep(39.,40.,ax)*(1.-smoothstep(46.,47.,ax))*.9*step(100.,vRw.z)); // faixa da cor principal no braço
+      c0=mix(c0*1.1,farda,zPano*max(mPl,mVerde*.9)); c0=mix(c0,cA*sb*tr,colete*mPl); c0=mix(c0,mix(cA,cE,.25)*sb,capa*mPl); c0=mix(c0,cE*(1.+1.6*l0),bota); c0=mix(c0,mix(cE,vec3(.12),.25)*(1.+2.2*l0),luva);
+      c0*=mix(vec3(.86,.9,1.06),vec3(1.05,1.02,.96),smoothstep(10.,150.,vRw.z));
       bEs=0.;cEs=vec3(0.);if(eT>.5){vec4 es=estampa(vPe,vNe);float me=max(mBege,mVerde*.85)*(1.-bota)*(1.-luva)*.94;es.rgb=mix(vec3(dot(es.rgb,vec3(.33))),es.rgb,.75)*.5;c0=mix(c0,es.rgb*(.35+.9*smoothstep(.03,.5,l0+mVerde*.2)),me);bEs=es.a*me;cEs=es.rgb;}
       diffuseColor.rgb*=c0;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.95,mix(.74,.97,zPano),mPl); roughnessFactor=mix(roughnessFactor,.36,mMe);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mMe*.8;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float fr=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),5.); totalEmissiveRadiance+=cT*kT*fr*.2+cEs*bEs*.8;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float fr=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),5.); totalEmissiveRadiance+=cT*kT*fr*.25+cEs*bEs*.8+vec3(.30,.27,.24)*pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),3.)*.35;');
   }; m.customProgramCacheKey = () => 'operador'; return iluminar(m);
 }
 const matVisor = (cor) => new THREE.MeshPhysicalMaterial({ color: 0x0b0d10, roughness: 0.12, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05, emissive: cor, emissiveIntensity: 0.025, envMapIntensity: 1.6 });
-let mEq; const matEq = () => (mEq ??= { pano: new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.tecido.map, normalMap: TEX.tecido.normalMap, roughness: 0.95, side: THREE.DoubleSide }), duro: new THREE.MeshStandardMaterial({ vertexColors: true, map: TEX.arma.map, roughnessMap: TEX.arma.roughnessMap, roughness: 0.8, metalness: 0.25 }), luz: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x4a4a4a, roughness: 0.16, metalness: 0.55, envMapIntensity: 1.5 }) });
+let mEq; const matEq = () => (mEq ??= { pano: new THREE.MeshStandardMaterial({ vertexColors: true, normalMap: TEX.tecido.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.9, side: THREE.DoubleSide }), duro: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.12 }), luz: new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x4a4a4a, roughness: 0.16, metalness: 0.55, envMapIntensity: 1.5 }) });
 
 // ---------------------------------------------------------------- equipamento que muda a silhueta de cada agente (modelo olha para -z)
 const rb = (w, h, d, r = 0.015) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), esf = new THREE.SphereGeometry(1, 28, 18), cil = new THREE.CylinderGeometry(1, 1, 1, 20);
@@ -70,7 +70,7 @@ function equipamento(a) {
   const mochila = (w, h, d, c) => { cx('Spine2', 'pano', w, h, d, 0, 1.3, 0.2 + d / 2, c, 0.04, 0, 0, 0.05); cx('Spine2', 'pano', w * 0.8, h * 0.38, d * 0.5, 0, 1.2, 0.2 + d * 1.12, c, 0.04, 0, 0, 0.035); for (const s of [-1, 1]) cx('Spine2', 'pano', 0.07, h * 0.5, d * 0.7, s * (w / 2 + 0.03), 1.24, 0.2 + d / 2, c, 0, 0, 0, 0.025); for (const y of [1.2, 1.4]) cx('Spine2', 'duro', w * 1.02, 0.022, d * 1.04, 0, y, 0.2 + d / 2, 0x1c1d1e, 0.04, 0, 0, 0.004); };
   const bolsos = (n, c) => { for (let k = 0; k < n; k++) cx('Spine2', 'pano', 0.072, 0.13, 0.045, (k - (n - 1) / 2) * 0.082, 1.14, -0.185, c, 0.12, 0, 0, 0.014); };
   const LD = [[-1, 'E'], [1, 'D']], w3 = (o) => molde.o[o].pw, om = w3('LeftArm'), co = w3('LeftForeArm'), jo = w3('LeftLeg'), ax = Math.abs(om.x), cx1 = Math.abs(co.x), F = 1 + (a.forma.braco || 0), FP = 1 + (a.forma.perna || 0);
-  const AC = new THREE.Color(a.corHex).lerp(new THREE.Color(0x3a3c3a), 0.8).multiplyScalar(0.42).getHex(); // cor do agente, só em panos e detalhes
+  const AC = new THREE.Color(a.corHex).lerp(new THREE.Color(0x3a3c3a), 0.3).multiplyScalar(0.7).getHex(); // cor do agente, só em panos e detalhes
   // ombreira em gomos sobre o braço estendido
   const ombreira = (n, t, c, lados = LD) => { for (const [s, l] of lados) for (let k = 0; k < n; k++) add('Braco' + l, 'duro', rb(0.085 * t, 0.026, 0.15 * t * F, 0.012), mat4(s * (ax + 0.03 + k * 0.062 * t), om.y + 0.072 * F - k * 0.012, om.z, 0, 0, s * -(0.16 + k * 0.13)), k % 2 ? U.escuro : c); };
   const joelheira = (c, t = 1) => { for (const [s, l] of LD) { cx('Canela' + l, 'duro', 0.105 * t * FP, 0.13 * t, 0.05, s * Math.abs(jo.x), jo.y + 0.005, jo.z - 0.068 * FP, c, 0.08, 0, 0, 0.022); cx('Canela' + l, 'duro', 0.07 * t * FP, 0.05, 0.03, s * Math.abs(jo.x), jo.y + 0.005, jo.z - 0.093 * FP, U.escuro, 0.08, 0, 0, 0.012); } };
@@ -158,7 +158,7 @@ function alcancar(b, alvo, folga) { b.A.position.copy(b.p0); b.A.updateMatrixWor
 const matX = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 0.26, 0.18), transparent: true, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false });
 matX.onBeforeCompile = (s) => { s.vertexShader = 'varying float bX;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{vec3 nX=normal;\n#ifdef USE_SKINNING\nnX=(bindMatrixInverse*(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*bindMatrix*vec4(nX,0.)).xyz;\n#endif\nbX=1.-abs(dot(normalize(normalMatrix*nX),normalize(-mvPosition.xyz)));}'); s.fragmentShader = 'varying float bX;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a=.08+.92*smoothstep(.45,.85,bX);\n#include <opaque_fragment>'); };
 // linha vermelha em volta dos rivais: a mesma malha, um pouco inflada e virada do avesso
-let mC; const contorno = (m) => { if (mC) return mC; m.geometry.computeBoundingBox(); const s = m.geometry.boundingBox.getSize(V()), k = Math.max(s.x, s.y, s.z) / 1.83; mC = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.05, 0.045), side: THREE.BackSide, fog: false }); mC.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>').replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normal * ${(k * 0.0055).toFixed(6)};`); }; return mC; };
+let mC; const contorno = (m) => { if (mC) return mC; m.geometry.computeBoundingBox(); const s = m.geometry.boundingBox.getSize(V()), k = Math.max(s.x, s.y, s.z) / 1.83; mC = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 0.07, 0.05), side: THREE.BackSide, fog: false }); mC.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>').replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normal * ${(k * 0.0055).toFixed(6)};`); }; return mC; };
 export function criarOperador(a, corTime = 0) {
   preparar(); const raiz = new THREE.Group(), corpo = new THREE.Group(), giro = new THREE.Group(), modelo = clone(OPER.cena); raiz.add(corpo); corpo.rotation.y = Math.PI; corpo.add(giro); giro.add(modelo); raiz.scale.setScalar(a.forma.altura); raiz.rotation.order = 'YXZ';
   const ossos = {}, raiox = [], linhas = [], mU = uniforme(a, corTime), mV = matVisor(a.corHex), pecas = []; modelo.traverse((o) => { if (o.isBone) { const n = o.name.replace('mixamorig', ''); ossos[n] = o; const z = molde.o[n]; if (z) { o.quaternion.copy(z.q); o.position.copy(z.p); } } else if (o.isSkinnedMesh) pecas.push(o); });
@@ -190,7 +190,7 @@ export function criarOperador(a, corTime = 0) {
 }
 // ---------------------------------------------------------------- braços em primeira pessoa
 export function criarBracos(a) {
-  preparar(); if (!a.traje) a = { ...a, uni: { ...a.uni, pano: 0x1b1c1e, placa: 0x1e2022, escuro: 0x0e0f10 } }; const g = new THREE.Group(), m = clone(OPER.cena), ossos = {}; g.add(m); let malha; const fora = [];
+  preparar(); const g = new THREE.Group(), m = clone(OPER.cena), ossos = {}; g.add(m); let malha; const fora = [];
   m.traverse((o) => { if (o.isBone) { const n = o.name.replace('mixamorig', ''), z = molde.o[n]; ossos[n] = o; if (z) { o.quaternion.copy(z.q); o.position.copy(z.p); } } else if (o.isSkinnedMesh) /mesh/i.test(o.name) ? (malha = o) : fora.push(o); }); for (const o of fora) o.removeFromParent();
   malha.geometry = molde.bracos.clone(); malha.geometry.setAttribute('position', corpoDe(a, OPER.cena.getObjectByName(malha.name).geometry, malha.name).attributes.position); malha.material = uniforme(a); malha.frustumCulled = false; const br = prepararBracos(ossos); const y = molde.o.RightArm.pw.y; m.position.set(0, -y, 0);
   return { g, segurar: (arma, id, solta) => { g.updateMatrixWorld(true); segurar(br, arma, id, solta, 0.4); } };
