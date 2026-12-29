@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Caderninho da Cleusa</title>
+<meta name="claude:search" content="Caderninho de dinheiro para costureira, em português. A pessoa anota cada Pix recebido e o app separa o dízimo, desconta as contas do mês (luz, água, gás) e mostra quanto sobra. Letras e botões grandes, com fitas métricas amarelas sobre vinho. Também: controle de Pix, calculadora de dízimo, orçamento mensal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7d1238">
+<meta name="apple-mobile-web-app-title" content="Caderninho">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<style>
+@font-face{font-family:Atk;src:url(fonte-400.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Atk;src:url(fonte-700.woff2);font-weight:700;font-display:swap}
+:root{color-scheme:light;--vinho:#7d1238;--fundo:#fff;--tinta:#2a0a16;--fita:#ffd02e;--rosa:#fbe3ea;--suave:#6b3f4e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:20px/1.4 Atk,Verdana,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font-size:22px;line-height:1.1}h2{font-size:28px;line-height:1.1}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:52px;border:2px solid var(--vinho);border-radius:12px;background:#fff;color:var(--vinho);font-weight:700;padding:8px 18px}
+button.forte{background:var(--vinho);color:#fff}
+:focus-visible{outline:4px solid #1467d6;outline-offset:2px}
+.miolo{max-width:1100px;margin:auto;padding-inline:max(5vw,16px)}
+header{background:var(--vinho);color:#fff;padding-block:14px 30px}
+header button{background:transparent;color:#fff;border-color:#ffffff80}
+.topo,.mes{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mes{margin-block:14px 18px}.mes b{font-size:24px;text-align:center}
+.mes button{font-size:28px;line-height:1;width:60px;padding:0}
+#total{font-size:clamp(42px,12vw,64px);font-weight:700;line-height:1.05;display:block}
+.tira{margin-top:18px}
+.tira div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.tira b{font-size:24px}
+.fita{display:block;height:34px;min-width:12px;margin-top:4px;border-radius:0 3px 3px 0;border-left:9px solid #d9dde0;
+ background:repeating-linear-gradient(90deg,#2a0a16 0 2px,transparent 2px 50px) 0 0/100% 20px no-repeat,repeating-linear-gradient(90deg,#2a0a16 0 1px,transparent 1px 10px) 0 0/100% 10px no-repeat,linear-gradient(#ffdb5c,#f5bf12);transition:width .4s}
+.fita.zero{background:none;border:2px dashed #ffffff70;width:100%!important}
+main{display:grid;gap:44px;padding-block:34px}
+section>p{margin-top:6px;color:var(--suave)}
+section>button{margin-top:14px;width:100%}
+li{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--rosa);padding-block:6px}
+li button.item{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;border:0;padding:8px 0;text-align:left;font-weight:400;color:var(--tinta);background:none;overflow-wrap:anywhere}
+li small{display:block;font-size:17px;color:var(--suave)}
+li b{white-space:nowrap}
+li button.pago{flex:none;width:112px;padding:4px;font-size:18px}
+li button.pago[aria-pressed=true]{background:#1d6b3c;border-color:#1d6b3c;color:#fff}
+.rodape{position:fixed;inset:auto 0 0;background:#fff;border-top:2px solid var(--rosa);padding:12px max(5vw,16px) max(12px,env(safe-area-inset-bottom,0px))}
+.rodape button{display:block;width:100%;max-width:600px;margin:auto;min-height:68px;font-size:25px;background:var(--fita);color:var(--tinta);border-color:var(--tinta)}
+#aviso{position:fixed;inset:auto 16px 108px;margin:auto;max-width:560px;background:var(--tinta);color:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:2}
+#aviso button{flex:none}
+.alerta{background:#fff0c2;padding:12px max(5vw,16px);font-weight:700}
+dialog{border:0;border-radius:18px;padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--tinta);background:#fff}
+dialog::backdrop{background:#2a0a16b0}
+form{display:grid;gap:16px}
+label{display:grid;gap:4px;font-weight:700}
+input:not([type=checkbox]){width:100%;min-height:58px;border:2px solid var(--suave);border-radius:12px;padding:8px 14px;background:#fff;font-weight:400}
+#valor{font-size:34px;font-weight:700}
+.marca{display:flex;align-items:center;gap:12px;min-height:48px}
+.marca input{width:32px;height:32px;flex:none;accent-color:var(--vinho)}
+.sugestoes{display:flex;flex-wrap:wrap;gap:8px}.sugestoes button{font-size:18px;padding:4px 14px;min-height:46px}
+.previa{background:var(--rosa);border-radius:12px;padding:12px 14px}
+.erro{color:#b00020;font-weight:700}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acoes .forte{min-height:60px}
+.apagar{border-color:#b00020;color:#b00020}
+@media(min-width:900px){main{grid-template-columns:1fr 1fr}.tiras{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<p class="alerta" id="problema" role="alert" hidden></p>
+<header><div class="miolo">
+ <div class="topo"><h1>Caderninho da Cleusa</h1><button id="ajustes">Ajustes</button></div>
+ <div class="mes"><button id="antes" aria-label="Mês anterior">‹</button><b id="nomeMes" aria-live="polite"></b><button id="depois" aria-label="Próximo mês">›</button></div>
+ <p>Recebi de Pix neste mês</p><strong id="total"></strong>
+ <div class="tiras" id="tiras"></div>
+</div></header>
+<main class="miolo">
+ <section><h2>Contas para pagar</h2><p id="resumoContas"></p><ul id="contas"></ul><button id="repetir" class="forte" hidden></button><button id="novaConta">Colocar uma conta</button></section>
+ <section><h2>Dízimo da igreja</h2><p id="resumoDizimo"></p><ul id="entregas"></ul><button id="entregar" class="forte">Entreguei na igreja</button></section>
+ <section><h2>Pix que recebi</h2><p id="resumoPix"></p><ul id="pix"></ul></section>
+</main>
+<div class="rodape"><button id="novoPix">Recebi um Pix</button></div>
+<div id="aviso" role="status" hidden><span></span><button>Desfazer</button></div>
+
+<dialog id="ficha" aria-labelledby="fTitulo"><form novalidate>
+ <h2 id="fTitulo"></h2>
+ <label for="valor">Quanto foi? (R$)<input id="valor" inputmode="decimal" autocomplete="off" placeholder="50,00"></label>
+ <p class="previa" id="previa" aria-live="polite" hidden></p>
+ <label for="nome" id="campoNome"><span></span><input id="nome" autocomplete="off" maxlength="60"></label>
+ <div class="sugestoes" id="sugestoes"></div>
+ <label class="marca" for="separa" id="campoSepara"><input type="checkbox" id="separa"><span>Separar o dízimo deste Pix</span></label>
+ <label for="data" id="campoData">Que dia foi?<input id="data" type="date"></label>
+ <p class="erro" id="erro" role="alert" hidden></p>
+ <div class="acoes"><button type="button" class="fechar">Voltar</button><button class="forte">Guardar</button></div>
+ <button type="button" class="apagar" id="apagar">Apagar</button>
+</form></dialog>
+
+<dialog id="config" aria-labelledby="cTitulo"><form novalidate>
+ <h2 id="cTitulo">Ajustes</h2>
+ <label for="pct">Dízimo: quantos por cento?<input id="pct" inputmode="decimal" autocomplete="off"></label>
+ <p>Vale para os próximos Pix. Os que já foram anotados não mudam.</p>
+ <p class="erro" id="erroPct" role="alert" hidden></p>
+ <div class="acoes"><button type="button" class="fechar">Voltar</button><button class="forte">Guardar</button></div>
+ <div id="copia" style="display:grid;gap:10px"><h2>Cópia de segurança</h2><p>As anotações ficam só neste aparelho. Guarde uma cópia de vez em quando.</p>
+ <button type="button" id="salvarCopia">Guardar uma cópia</button><button type="button" id="abrirCopia">Trazer uma cópia de volta</button><input type="file" id="arquivo" accept=".txt,.json,text/plain,application/json" hidden></div>
+ <p id="teste" hidden>Esta é a versão de teste. As anotações ficam só neste navegador e podem se perder.</p>
+</form></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id), CHAVE='caderninho-cleusa-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const reais=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const semSimbolo=c=>(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const p2=n=>String(n).padStart(2,'0');
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const mesDe=d=>d.slice(0,7);
+const nomeMes=m=>new Date(+m.slice(0,4),m.slice(5)-1,1).toLocaleDateString('pt-BR',{month:'long'});
+const dia=d=>d.slice(8)+'/'+d.slice(5,7);
+const soma=(l,f)=>l.reduce((t,x)=>t+f(x),0);
+const dizimo=p=>Math.round(p.valor*p.pct/100);
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const vazio=()=>({pct:10,pix:[],contas:[],entregas:[]});
+
+// Valores ficam em centavos inteiros. "50" vale R$ 50,00; "1.250" vale R$ 1.250,00.
+function lerValor(t){
+  t=t.replace(/R\$|\s/g,'');
+  if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t))t=t.replace(/\./g,'');
+  if(!/^\d{1,8}([.,]\d{1,2})?$/.test(t))return null;
+  const [r,c='']=t.split(/[.,]/);
+  return (+r*100+ +c.padEnd(2,'0'))||null;
+}
+function valido(d){
+  const val=x=>x&&typeof x.id==='string'&&Number.isSafeInteger(x.valor)&&x.valor>0;
+  const dt=x=>/^\d{4}-\d\d-\d\d$/.test(x.data), pc=n=>typeof n==='number'&&n>=0&&n<=100;
+  return !!d&&pc(d.pct)&&['pix','contas','entregas'].every(k=>Array.isArray(d[k])&&d[k].every(val))
+    &&d.pix.every(x=>dt(x)&&pc(x.pct)&&typeof x.nome==='string')&&d.entregas.every(dt)
+    &&d.contas.every(x=>/^\d{4}-\d\d$/.test(x.mes)&&typeof x.nome==='string');
+}
+function problema(t){$('problema').textContent=t;$('problema').hidden=!t}
+function carregar(){
+  let bruto;
+  try{bruto=localStorage.getItem(CHAVE)}catch{problema('Este navegador não deixa guardar as anotações. O que você anotar vai se perder ao fechar.');return vazio()}
+  if(!bruto)return vazio();
+  try{const d=JSON.parse(bruto);if(valido(d))return d}catch{}
+  try{localStorage.setItem(CHAVE+'-estragado-'+Date.now(),bruto)}catch{}
+  problema('Não consegui ler as anotações antigas. Peça ajuda para trazer a cópia de segurança.');
+  return vazio();
+}
+let dados=carregar(), mes=mesDe(hoje()), diaVisto=hoje();
+function gravar(novo){
+  dados=novo;
+  try{localStorage.setItem(CHAVE,JSON.stringify(dados));problema('')}
+  catch{problema('Não consegui guardar. O que você anotou agora vai se perder ao fechar.')}
+  desenhar();
+}
+let relogio;
+function mudar(novo,texto){
+  const antigo=dados;gravar(novo);
+  const a=$('aviso');a.firstElementChild.textContent=texto;a.hidden=false;
+  a.lastElementChild.onclick=()=>{a.hidden=true;gravar(antigo)};
+  clearTimeout(relogio);relogio=setTimeout(()=>a.hidden=true,10000);
+}
+
+function desenhar(){
+  const pix=dados.pix.filter(x=>mesDe(x.data)===mes).sort((a,b)=>b.data.localeCompare(a.data)||b.id.localeCompare(a.id));
+  const contas=dados.contas.filter(x=>x.mes===mes), entregas=dados.entregas.filter(x=>mesDe(x.data)===mes);
+  const total=soma(pix,x=>x.valor), diz=soma(pix,dizimo), aPagar=soma(contas,x=>x.valor), sobra=total-diz-aPagar;
+  const n=nomeMes(mes);
+  $('nomeMes').textContent=n[0].toUpperCase()+n.slice(1)+' de '+mes.slice(0,4);
+  $('total').textContent=reais(total);
+  const tira=(nome,v,mostra=v)=>{const w=total?Math.min(100,Math.max(0,v)/total*100):0;
+    return `<div class="tira"><div><span>${nome}</span><b>${reais(mostra)}</b></div><span class="fita ${w?'':'zero'}" style="width:${w}%"></span></div>`};
+  $('tiras').innerHTML=tira('Dízimo da igreja',diz)+tira('Contas do mês',aPagar)+tira(sobra<0?'Falta para as contas':'Sobra para mim',sobra,Math.abs(sobra));
+
+  const falta=soma(contas.filter(x=>!x.paga),x=>x.valor);
+  $('resumoContas').textContent=!contas.length?'Nenhuma conta neste mês.':falta?'Ainda falta pagar '+reais(falta)+'.':'Tudo pago neste mês.';
+  $('contas').innerHTML=contas.map(x=>`<li><button class="item" data-tipo="contas" data-id="${esc(x.id)}"><span>${esc(x.nome)}</span><b>${reais(x.valor)}</b></button><button class="pago" data-pagar="${esc(x.id)}" aria-pressed="${!!x.paga}" aria-label="${esc(x.nome)}: ${x.paga?'paga':'marcar como paga'}">${x.paga?'✓ Paga':'Já paguei'}</button></li>`).join('');
+  const ant=dados.contas.map(x=>x.mes).filter(m=>m<mes).sort().pop();
+  $('repetir').hidden=!!contas.length||!ant;
+  if(ant)$('repetir').textContent='Repetir as contas de '+nomeMes(ant);
+  $('repetir').dataset.mes=ant||'';
+
+  const deve=pendente();
+  $('resumoDizimo').textContent=deve>0?'Falta entregar '+reais(deve)+', somando todos os meses.':deve<0?'Você já entregou '+reais(-deve)+' a mais.':dados.pix.length?'Dízimo todo entregue.':'Quando chegar um Pix, a parte da igreja aparece aqui.';
+  $('entregar').hidden=deve<=0;
+  $('entregas').innerHTML=entregas.map(x=>`<li><button class="item" data-tipo="entregas" data-id="${esc(x.id)}"><span>Entreguei dia ${dia(x.data)}</span><b>${reais(x.valor)}</b></button></li>`).join('');
+
+  $('resumoPix').textContent=pix.length?'Toque em um Pix para corrigir ou apagar.':'Nenhum Pix neste mês. Toque no botão amarelo para anotar.';
+  $('pix').innerHTML=pix.map(x=>`<li><button class="item" data-tipo="pix" data-id="${esc(x.id)}"><span>${esc(x.nome||'Pix')}<small>Dia ${dia(x.data)} · ${x.pct?'dízimo '+reais(dizimo(x)):'sem dízimo'}</small></span><b>${reais(x.valor)}</b></button></li>`).join('');
+}
+const pendente=()=>soma(dados.pix,dizimo)-soma(dados.entregas,x=>x.valor);
+
+let ficha=null;
+const TITULOS={pix:['Recebi um Pix','Corrigir o Pix'],contas:['Colocar uma conta','Corrigir a conta'],entregas:['Entreguei na igreja','Corrigir a entrega']};
+const pctFicha=()=>!$('separa').checked?0:ficha.item?.pct||dados.pct;
+function abrir(tipo,item){
+  ficha={tipo,item,dataMexida:!!item};
+  $('fTitulo').textContent=TITULOS[tipo][item?1:0];
+  $('valor').value=item?semSimbolo(item.valor):tipo==='entregas'?semSimbolo(pendente()):'';
+  $('nome').value=item?.nome||'';
+  $('data').value=item?.data||hoje();
+  $('separa').checked=item?item.pct>0:true;
+  $('campoNome').hidden=tipo==='entregas';
+  $('campoNome').firstElementChild.textContent=tipo==='pix'?'De quem? (se quiser)':'Qual conta?';
+  $('sugestoes').hidden=tipo!=='contas';
+  $('campoSepara').hidden=tipo!=='pix';
+  $('campoData').hidden=tipo==='contas';
+  $('apagar').hidden=!item;$('erro').hidden=true;
+  previa();$('ficha').showModal();$('valor').focus();
+}
+function previa(){
+  const v=lerValor($('valor').value), el=$('previa');
+  el.hidden=ficha.tipo!=='pix'||!v;
+  if(!el.hidden){const d=dizimo({valor:v,pct:pctFicha()});el.innerHTML=`Dízimo: <b>${reais(d)}</b><br>Fica para as contas: <b>${reais(v-d)}</b>`}
+}
+$('sugestoes').innerHTML=['Luz','Água','Gás','Internet','Aluguel','Mercado','Remédio','Linha e tecido'].map(x=>`<button type="button">${x}</button>`).join('');
+$('sugestoes').onclick=e=>{if(e.target.matches('button'))$('nome').value=e.target.textContent};
+$('valor').oninput=()=>{$('erro').hidden=true;previa()};$('separa').onchange=previa;
+$('data').oninput=()=>ficha.dataMexida=true;
+$('ficha').querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const {tipo,item}=ficha, valor=lerValor($('valor').value), nome=$('nome').value.trim(), data=ficha.dataMexida?$('data').value:hoje();
+  const erro=!valor?'Escreva o valor, por exemplo 50 ou 50,00.':tipo==='contas'&&!nome?'Escreva qual é a conta.':tipo!=='contas'&&!/^\d{4}-\d\d-\d\d$/.test(data)?'Escolha o dia.':'';
+  $('erro').textContent=erro;$('erro').hidden=!erro;
+  if(erro)return;
+  const x={id:item?.id||novoId(),valor};
+  if(tipo==='pix')Object.assign(x,{nome,data,pct:pctFicha()});
+  if(tipo==='contas')Object.assign(x,{nome,mes:item?.mes||mes,paga:!!item?.paga});
+  if(tipo==='entregas')x.data=data;
+  $('ficha').close();
+  if(x.data)mes=mesDe(x.data);
+  mudar({...dados,[tipo]:item?dados[tipo].map(y=>y.id===x.id?x:y):[...dados[tipo],x]},'Guardado: '+reais(valor));
+};
+$('apagar').onclick=()=>{const {tipo,item}=ficha;$('ficha').close();mudar({...dados,[tipo]:dados[tipo].filter(y=>y.id!==item.id)},'Apagado: '+reais(item.valor))};
+document.querySelectorAll('.fechar').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+document.querySelector('main').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tipo)abrir(b.dataset.tipo,dados[b.dataset.tipo].find(x=>x.id===b.dataset.id));
+  if(b.dataset.pagar){
+    const id=b.dataset.pagar,c=dados.contas.find(x=>x.id===id);
+    mudar({...dados,contas:dados.contas.map(x=>x.id===id?{...x,paga:!x.paga}:x)},c.nome+(c.paga?': voltou para pagar':': paga'));
+    [...document.querySelectorAll('[data-pagar]')].find(x=>x.dataset.pagar===id)?.focus();
+  }
+};
+$('novoPix').onclick=()=>abrir('pix');$('novaConta').onclick=()=>abrir('contas');$('entregar').onclick=()=>abrir('entregas');
+$('repetir').onclick=e=>{const m=e.target.dataset.mes;mudar({...dados,contas:[...dados.contas,...dados.contas.filter(x=>x.mes===m).map(x=>({...x,id:novoId(),mes,paga:false}))]},'Contas repetidas. Confira os valores.')};
+const andar=n=>{const d=new Date(+mes.slice(0,4),mes.slice(5)-1+n,1);mes=d.getFullYear()+'-'+p2(d.getMonth()+1);desenhar()};
+$('antes').onclick=()=>andar(-1);$('depois').onclick=()=>andar(1);
+
+$('ajustes').onclick=()=>{$('pct').value=String(dados.pct).replace('.',',');$('erroPct').hidden=true;$('config').showModal()};
+$('config').querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const t=$('pct').value.replace('%','').trim().replace(',','.'), n=+t;
+  if(!/^\d+(\.\d+)?$/.test(t)||n<=0||n>100){$('erroPct').textContent='Escreva um número de 1 a 100.';$('erroPct').hidden=false;return}
+  $('config').close();if(n!==dados.pct)mudar({...dados,pct:n},'Dízimo agora é '+t.replace('.',',')+'%');
+};
+$('salvarCopia').onclick=async()=>{
+  const f=new File([JSON.stringify(dados)],'caderninho-'+hoje()+'.txt',{type:'text/plain'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+};
+$('abrirCopia').onclick=()=>$('arquivo').click();
+$('arquivo').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch{}
+  if(!valido(d)){$('erroPct').textContent='Este arquivo não é uma cópia do caderninho.';$('erroPct').hidden=false;return}
+  $('config').close();mudar(d,'Cópia trazida de volta: '+d.pix.length+' Pix');
+};
+addEventListener('storage',e=>{if(e.key===CHAVE){$('aviso').hidden=true;dados=carregar();desenhar()}});
+document.addEventListener('visibilitychange',()=>{const h=hoje();if(!document.hidden&&h!==diaVisto){if(mes===mesDe(diaVisto))mes=mesDe(h);diaVisto=h;desenhar()}});
+if(window.claude){$('copia').style.display='none';$('teste').hidden=false}
+else{navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+desenhar();
+}
+</script>
+</body>
+</html>
