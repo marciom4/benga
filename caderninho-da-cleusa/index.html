@@ -271,7 +271,7 @@ $('arquivo').onchange=async e=>{
 };
 addEventListener('storage',e=>{if(e.key===CHAVE){$('aviso').hidden=true;dados=carregar();desenhar()}});
 document.addEventListener('visibilitychange',()=>{const h=hoje();if(!document.hidden&&h!==diaVisto){if(mes===mesDe(diaVisto))mes=mesDe(h);diaVisto=h;desenhar()}});
-if(window.claude){$('copia').style.display='none';$('teste').hidden=false}
+if(window.claude||self!==top){$('copia').style.display='none';$('teste').hidden=false}
 else{navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
 desenhar();
 }
