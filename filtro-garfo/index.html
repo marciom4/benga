@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Filtro do garfo</title>
+<meta name="claude:search" content="Filtro de câmera que transforma a pessoa num garfo de plástico com peruca de franja, terno branco e rosa na lapela, num palco de premiação. Os olhos e a boca vêm da câmera ao vivo. Feito pra usar no OBS, com fundo verde ou transparente e modo limpo. Tipo filtro do Snapchat ou do TikTok.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Titan+One&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="tela"></canvas>
+
+<section id="inicio">
+  <h1>Vire um garfo</h1>
+  <p id="texto">Sua cara, num garfo de plástico, de terno. A imagem da câmera não sai do seu aparelho.</p>
+  <button id="ligar" class="principal">Ligar câmera</button>
+</section>
+
+<section id="painel" hidden>
+  <div class="linha"><span id="l-cenario">Cenário</span><div class="opcoes" data-chave="cenario" role="group" aria-labelledby="l-cenario"></div></div>
+  <div class="linha"><span id="l-cabelo">Cabelo</span><div class="opcoes" data-chave="cabelo" role="group" aria-labelledby="l-cabelo"></div></div>
+  <div class="linha"><span id="l-terno">Terno</span><div class="opcoes" data-chave="terno" role="group" aria-labelledby="l-terno"></div></div>
+  <div class="linha"><label for="cara">Tamanho da cara</label><input id="cara" type="range" min="0.7" max="1.5" step="0.05"></div>
+  <div class="linha"><label for="camera">Câmera</label><select id="camera"></select></div>
+  <div class="opcoes">
+    <button id="espelho">Espelhar</button>
+    <button id="microfone">Microfone</button>
+  </div>
+  <button id="limpo" class="principal">Modo limpo pro OBS</button>
+</section>
+<p id="aviso" role="status"></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>
